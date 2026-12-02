@@ -25,7 +25,8 @@ device to use with no connection. No account, no ads, no analytics.
 | Turn-by-turn navigation | Follows your position along the route, speaks each turn, re-routes when you leave the route; "Preview drive" plays a route back without GPS (`js/nav.js`) | Position stays in the page |
 | Emergency (SOS) tab | Your coordinates in large type, the country's emergency number, and the nearest hospitals, clinics, pharmacies, police, fire stations, shelters and fuel with one-tap directions. Inside a downloaded area it all works with no connection; elsewhere it asks Photon | Nothing sent inside a downloaded area. "Share position" uses the phone's own share sheet or SMS |
 | Open in Google Maps / Apple Maps | Links on every place card and route hand the place or trip to another maps app | Opens that app; it needs its own connection |
-| Typical traffic | A time-of-day and day-of-week congestion model by road type, applied to on-device driving times. A model, not a feed | Nothing sent |
+| Typical traffic | A time-of-day and day-of-week congestion model by road type (`js/traffic.js`), applied to on-device driving times and to Valhalla driving routes. A model, not a feed | Nothing sent |
+| Best time to leave | For a driving route with typical traffic, a chart of the predicted trip time for departures every 15 minutes over three hours; tap a bar to plan for that time | Nothing sent |
 | Live traffic (optional) | With your own TomTom key: traffic-aware driving routes and a flow and incident overlay | TomTom, only once a key is saved |
 | Search anywhere | Photon geocoder, biased to the map centre; falls back to downloaded areas and the city catalog when offline | Photon (komoot public server) |
 | Directions anywhere | Valhalla routing with turn-by-turn steps and alternatives, when the trip is not inside one downloaded area | Valhalla on the FOSSGIS public server |
@@ -34,9 +35,11 @@ device to use with no connection. No account, no ads, no analytics.
 | Shareable links | The address bar holds the view, the open place, a route (with stops, mode and avoid options) or a search; **Share** copies it or opens the phone's share sheet. See [Link format](#link-format) | Nowhere, unless you send the link |
 | Map point menu (right-click, or long-press on touch) | What's here, directions from or to here, add as a stop, reachable from here, measure, share, copy coordinates | Photon to name the point, or the device inside a downloaded area |
 | Multi-stop routes (up to 5 stops) | Each leg goes through the same chain as any route (live traffic, on-device, Valhalla) and the legs are joined; navigation announces each stop and a reroute skips stops already reached | As for each leg |
+| Best stop order | With 2 or more stops, measures the travel time between every pair of points and tries every order of the stops between a fixed start and destination (`js/optimize.js`) | Nothing sent inside one downloaded area; otherwise one Valhalla `sources_to_targets` request; straight lines with no connection |
 | Reachable from here | Valhalla isochrones: 5/10/15 min on foot, 10/20/30 min by bike or car, honouring the avoid options | Valhalla (`/isochrone`); needs a connection |
 | Measure distance | Great-circle distance along points you tap, with undo | Nothing sent |
 | Saved places and recent searches | `localStorage` in this browser; listed on the search home and offered as quick picks in directions | Nothing sent |
+| Trip history | The last 30 routes you planned, in `localStorage`; listed on the empty Directions tab, tap one to plan it again. After real navigation (not Preview drive) it also keeps how long the trip took against the estimate | Nothing sent |
 | Terrain | Hillshade and 3D relief from Terrain Tiles (Terrarium encoding) | AWS Open Data (`elevation-tiles-prod`) |
 | Ottawa–Gatineau region pack (3.9 MB) | 11,487 places with phone and web details from Overture; routed by the same on-device router | Nothing sent after download |
 
@@ -48,6 +51,7 @@ worker. `vercel.json` sets cache and security headers for Vercel; any static hos
 ```sh
 npm start          # python3 -m http.server 8080
 npm test           # engine tests, Node 20+, no dependencies
+node tests/e2e/plan.e2e.js   # browser test of traffic, stop order and history; needs Playwright
 ```
 
 Offline storage, the service worker and geolocation need `https://` or `localhost`.
@@ -108,9 +112,16 @@ missing or out of date.
 There is no free, keyless live traffic feed for the whole world, so DATUM is explicit
 about what it shows:
 
-- **Typical traffic** (default for driving on-device): a rush-hour curve by time and
+- **Typical traffic** (default for driving): a rush-hour curve by time and
   weekday scaled by road type and by whether the road runs through a built-up area. Pick
-  a departure time under Directions → Options. It is an estimate.
+  a departure time under Directions → Options, or tap a bar under **Best time to leave**.
+  It is an estimate. The model is in `js/traffic.js`, shared by the on-device router and
+  the page. Each driving route carries its *road mix* (free-flow seconds by road class and
+  urban/rural, in driving order), so the page predicts the trip at other departure times
+  without routing again. On-device routes know each road's class; Valhalla's public server
+  returns none, so DATUM guesses the class of each manoeuvre from Valhalla's speed. Those
+  times are rougher, and the panel says so. On a multi-stop route each leg is timed for
+  when you reach it.
 - **Live traffic**: paste a TomTom API key under Directions → Options. Driving routes
   then come from the TomTom Routing API with `traffic=true`, and the map gains flow and
   incident tiles. The key is stored in the browser's `localStorage`; restrict it to your

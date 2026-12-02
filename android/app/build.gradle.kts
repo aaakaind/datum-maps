@@ -87,7 +87,7 @@ android {
 }
 
 /**
- * Copies the web app (index.html, data/, packs/) from the repository root into the
+ * Copies the web app (index.html, js/, data/, packs/) from the repository root into the
  * APK's assets at build time, so the app always ships the same site as the repo.
  */
 abstract class SyncWebAssets @Inject constructor(private val fs: FileSystemOperations) : DefaultTask() {
@@ -111,7 +111,7 @@ abstract class SyncWebAssets @Inject constructor(private val fs: FileSystemOpera
     }
 
     companion object {
-        val SITE = listOf("index.html", "data/**", "packs/**")
+        val SITE = listOf("index.html", "js/**", "data/**", "packs/**")
     }
 }
 

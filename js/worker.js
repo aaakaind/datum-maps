@@ -1,7 +1,7 @@
 // DATUM · engine worker. Builds road graphs from stored tiles, keeps them in
 // memory, and answers route and search requests off the main thread.
 'use strict';
-importScripts('idb.js', 'mvt.js', 'graph.js', 'router.js', 'search.js');
+importScripts('idb.js', 'mvt.js', 'graph.js', 'traffic.js', 'router.js', 'search.js');
 const { idb, graph: GR, router: RT, search: SE } = self.DATUM;
 const areas = new Map(); // id → { meta, router, index }
 
