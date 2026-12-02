@@ -270,6 +270,19 @@ button,input{font:inherit;color:inherit}
 .meter i.on{background:var(--red)}
 .traf{border:1.5px solid var(--rule);border-radius:14px;padding:9px 12px;font-size:12.5px;line-height:1.5;color:var(--ink-2)}
 .traf b{color:var(--ink);font-weight:600}
+.depchart{display:flex;flex-direction:column;gap:6px;margin-top:9px;padding-top:9px;border-top:1px solid var(--rule)}
+.depchart .hd{display:flex;justify-content:space-between;gap:8px;font:500 10.5px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.depchart .bars{display:flex;align-items:flex-end;gap:2px;height:64px}
+.depchart .bar{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;border:0;background:transparent;padding:0;cursor:pointer;position:relative}
+.depchart .bar i{display:block;background:var(--rule);border-radius:4px 4px 0 0;min-height:3px}
+.depchart .bar:hover i,.depchart .bar:focus-visible i{background:var(--ink-2)}
+.depchart .bar[aria-pressed="true"] i{background:var(--ink)}
+.depchart .bar.best i{background:var(--olive)}
+.depchart .bar.best[aria-pressed="true"] i{background:var(--ink)}
+.depchart .bar b{position:absolute;left:50%;transform:translateX(-50%);font:600 9px/1 var(--mono);letter-spacing:.06em;color:var(--ink);white-space:nowrap}
+.depchart .ax{display:flex;justify-content:space-between;font:500 10px/1.2 var(--mono);color:var(--ink-2);font-variant-numeric:tabular-nums}
+.depchart .base{height:1.5px;background:var(--ink);margin-top:-6px}
+.trip-act{display:flex;gap:14px;align-items:center}
 .opts{display:flex;flex-direction:column;gap:8px;border:2px solid var(--ink);border-radius:16px;padding:12px;background:var(--ground)}
 .field input[type="datetime-local"]{font-size:13px}
 .field label.w{width:auto}
@@ -410,7 +423,7 @@ a.btn.primary{color:var(--on-red)}
           <li>Searches go to Photon, komoot's public geocoder, when you type 3 or more characters. Tapping the map sends that point to Photon to look up the nearest address.</li>
           <li>Routes go to Valhalla on the FOSSGIS public server when you ask for directions, and so do the start points of <b>Reachable from here</b> areas.</li>
           <li>Terrain relief, when you switch it on, loads elevation tiles from the Terrain Tiles dataset on AWS Open Data.</li>
-          <li>Saved places and recent searches are kept in this browser's local storage and never leave your device.</li>
+          <li>Saved places, recent searches and your trip history are kept in this browser's local storage and never leave your device. Clear trips from the Directions tab.</li>
           <li>The address bar holds the view, place or route you are looking at, so a link you copy or share opens the same thing. That link is only sent where you send it.</li>
           <li>Inside a downloaded area, search and routing run on your device and nothing is sent. Downloading an area fetches its map tiles from OpenFreeMap, and label fonts from the same server.</li>
           <li>Your position, when you turn it on, stays in the page. It is only sent as a route start if you ask for directions from it outside a downloaded area.</li>
@@ -439,7 +452,9 @@ a.btn.primary{color:var(--on-red)}
       <section>
         <h3>How times are estimated, and traffic</h3>
         <p>On-device routes search road by road with turn and junction delays: walking 4.9 km/h, cycling 15 to 19 km/h by surface, driving at a speed for the road type and whether it runs through a built-up area. In checks against Valhalla on the same trips the times agree to within about 10%. Turn restrictions are not in the map tiles and are not applied.</p>
-        <p>There is no free live traffic feed for the whole world. By default driving times use a typical-traffic model: a rush-hour curve by time of day and day of week, applied by road type. It is an estimate, not a measurement. Add your own TomTom key to use live traffic instead. Valhalla routes from the public server carry no traffic.</p>
+        <p>There is no free live traffic feed for the whole world. By default driving times use a typical-traffic model: a rush-hour curve by time of day and day of week, applied by road type. It is an estimate, not a measurement. Valhalla routes from the public server carry no traffic, so DATUM applies the same model to them, guessing each stretch's road type from Valhalla's speed. <b>Best time to leave</b> runs the model for departures every 15 minutes over the next three hours. Add your own TomTom key to use live traffic instead.</p>
+        <h3>Best stop order</h3>
+        <p>With two or more stops, <b>Best order</b> measures the travel time between every pair of points (on your device inside a downloaded area, otherwise with Valhalla's matrix service, or by straight-line distance with no connection) and tries every order of the stops between your start and destination. The start and destination stay where they are.</p>
       </section>
       <section>
         <h3>Data and licences</h3>
@@ -466,6 +481,8 @@ a.btn.primary{color:var(--on-red)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
 <script src="js/idb.js"></script>
 <script src="js/nav.js"></script>
+<script src="js/traffic.js"></script>
+<script src="js/optimize.js"></script>
 <script src="js/offline.js"></script>
 <script>
 (() => {
@@ -479,6 +496,7 @@ const CONFIG = {
   search: 'https://photon.komoot.io',
   route:  'https://valhalla1.openstreetmap.de/route',
   isochrone: 'https://valhalla1.openstreetmap.de/isochrone',
+  matrix: 'https://valhalla1.openstreetmap.de/sources_to_targets',
   terrain: 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png',
   // Live traffic is optional and needs the user's own key (Directions → Options). Nothing is requested without one.
   traffic: { route: 'https://api.tomtom.com/routing/1/calculateRoute', flow: 'https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?tileSize=256&key=', incidents: 'https://api.tomtom.com/traffic/map/4/tile/incidents/s3/{z}/{x}/{y}.png?tileSize=256&key=' },
@@ -572,6 +590,22 @@ function toggleSave(c) {
 function addRecent(c) {
   if (!c || c.kind === 'pin') return;
   const k = keyOf(c); S.recent = [slim(c), ...S.recent.filter(x => keyOf(x) !== k)].slice(0, 8); store.set('recent', S.recent);
+}
+// ---- trip history: localStorage only, never sent anywhere
+const epSlim = (p) => p ? { label: p.label || 'Point', ll: [+(+p.lon).toFixed(6), +(+p.lat).toFixed(6)] } : null;
+const epOf = (x) => ({ lon: x.ll[0], lat: x.ll[1], label: x.label });
+const tripKey = (t) => [t.mode, ...[t.from, ...(t.stops || []), t.to].map(p => p.label === 'My location' ? 'me' : `${p.ll[0].toFixed(4)},${p.ll[1].toFixed(4)}`)].join('|');
+S.trips = store.get('trips', []).filter(t => t && t.from && t.to && Array.isArray(t.from.ll) && Array.isArray(t.to.ll));
+function currentTrip(r) { return { at: Date.now(), mode: S.mode, from: epSlim(S.from), to: epSlim(S.to), stops: S.stops.filter(Boolean).map(epSlim), dist: Math.round(r.dist), sec: Math.round(r.seconds) }; }
+function recordTrip(r) {
+  if (!r || !r.coords || !S.from || !S.to) return;
+  const t = currentTrip(r), k = tripKey(t), old = S.trips.find(x => tripKey(x) === k);
+  if (old && old.done) t.done = old.done;
+  S.trips = [t, ...S.trips.filter(x => x !== old)].slice(0, 30); store.set('trips', S.trips);
+}
+function tripMark(patch) {
+  const t = NAV.tripKey && S.trips.find(x => tripKey(x) === NAV.tripKey); if (!t) return;
+  Object.assign(t, patch); store.set('trips', S.trips);
 }
 function cardFromSlim(x) { return { kind: x.kind || 'place', src: 'saved', name: x.name, cat: x.cat, g: x.g, addr: x.addr, ll: x.ll }; }
 const asItems = (list, src) => list.map(x => ({ ...x, src, sub: [x.cat, x.addr].filter(Boolean).join(' · '), m: geoDist(centerLL(), x.ll) }));
@@ -988,10 +1022,17 @@ let routeCtl, routeSeq = 0;
 const TURN = { 1:'Start', 2:'Start', 3:'Start', 4:'Arrive', 5:'Arrive', 6:'Arrive', 7:'Continue', 8:'Continue', 9:'Slight right', 10:'Turn right', 11:'Sharp right', 12:'U-turn', 13:'U-turn', 14:'Sharp left', 15:'Turn left', 16:'Slight left', 17:'Ramp', 18:'Ramp right', 19:'Ramp left', 20:'Exit right', 21:'Exit left', 22:'Keep straight', 23:'Keep right', 24:'Keep left', 25:'Merge', 26:'Roundabout', 27:'Leave roundabout', 28:'Ferry', 29:'Leave ferry', 37:'Merge right', 38:'Merge left' };
 function modOf(turn) { const t = turn.toLowerCase(), side = t.includes('left') ? 'left' : t.includes('right') ? 'right' : ''; return !side ? '' : /slight|keep|bear|exit|ramp|merge/.test(t) ? 'slight ' + side : t.includes('sharp') ? 'sharp ' + side : side; }
 function departISO() { const d = new Date(S.opts.depart), p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; }
-function routeOpts() {
+const departAt = () => S.opts.depart || Date.now();
+function routeOpts(offsetSec = 0) {
   const o = { mode: S.mode, alternatives: 2, avoid: S.opts.avoid, traffic: 'none' };
-  if (S.mode === 'car' && S.opts.typical) { o.traffic = 'typical'; o.depart = S.opts.depart || Date.now(); }
+  if (S.mode === 'car' && S.opts.typical) { o.traffic = 'typical'; o.depart = departAt() + offsetSec * 1000; }
   return o;
+}
+// Valhalla's public server has no traffic: put the typical model on its driving times.
+function typicalOnValhalla(r, offsetSec) {
+  if (!r || r.error || r.engine !== 'valhalla' || S.mode !== 'car' || !S.opts.typical) return r;
+  for (const x of [r, ...(r.alts || [])]) if (x.mix) { x.free = x.seconds; x.seconds = DATUM.traffic.predict(x.mix, departAt() + offsetSec * 1000); x.est = true; }
+  return r;
 }
 function parseTrip(trip) {
   const coords = [], steps = [], names = new Map();
@@ -1006,7 +1047,8 @@ function parseTrip(trip) {
     }
   }
   let via = '', vl = 0; for (const [n, l] of names) if (l > vl) { vl = l; via = n; }
-  return { engine:'valhalla', coords, dist: trip.summary.length * 1000, seconds: trip.summary.time, steps, via };
+  const mix = DATUM.traffic.mixFromManeuvers(trip.legs.flatMap(l => l.maneuvers), coords.length ? coords[0][0] : 0);
+  return { engine:'valhalla', coords, dist: trip.summary.length * 1000, seconds: trip.summary.time, steps, via, mix };
 }
 async function routeValhalla(from, to, mode, signal) {
   const costing = MODES[mode].costing, av = S.opts.avoid, co = {};
@@ -1048,7 +1090,7 @@ const activeRoute = () => { const r = S.route; return r && r.coords ? (S.alt > 0
 const coveredOnDevice = (pt) => OFF.covering(pt.lon, pt.lat, S.mode).length > 0 || (S.pack.status === 'ready' && inBBox(pt, PACK.bbox));
 const routeEps = (all) => { const l = [S.from, ...S.stops, S.to]; return all ? l : l.filter(Boolean); };
 // One leg, through the same chain as before: live traffic → on-device → Valhalla. null when superseded.
-async function routePair(from, to, signal, stale) {
+async function routePair(from, to, signal, stale, offsetSec = 0) {
   const online = navigator.onLine !== false, device = coveredOnDevice(from) && coveredOnDevice(to);
   let r = null;
   if (S.mode === 'car' && S.live.key && online) {
@@ -1057,12 +1099,12 @@ async function routePair(from, to, signal, stale) {
     if (r && r.error) { S.live.err = r.error; r = null; } else if (r) S.live.err = null;
   }
   if (!r && device) {
-    try { r = await OFF.engine('route', { from, to, opts: routeOpts() }); } catch (e) { r = { error: e.message }; }
+    try { r = await OFF.engine('route', { from, to, opts: routeOpts(offsetSec) }); } catch (e) { r = { error: e.message }; }
     if (stale()) return null;
     if (r && (r.none || (r.error && online))) { S.deviceErr = r.error || null; r = null; }
   }
   if (!r) {
-    try { r = await routeValhalla(from, to, S.mode, signal); }
+    try { r = typicalOnValhalla(await routeValhalla(from, to, S.mode, signal), offsetSec); }
     catch (e) {
       if (e.name === 'AbortError') throw e;
       r = { error: online ? 'Routing service unreachable. Check your connection and try again.' : 'You are offline and this trip is not inside one downloaded area. Download an area that covers both ends from the Offline tab.' };
@@ -1090,6 +1132,7 @@ function joinLegs(parts, stops) {
   });
   let vl = 0; for (const [n, l] of names) if (l > vl) { vl = l; out.via = n; }
   if (hasFree) out.free = free; out.ms = ms;
+  out.mix = DATUM.traffic.joinMixes(parts.map(p => p.mix || null)); if (parts.some(p => p.est)) out.est = true;
   return out;
 }
 async function planRoute(fit = true, quiet = false) {
@@ -1105,11 +1148,12 @@ async function planRoute(fit = true, quiet = false) {
     if (locs.length === 2) r = await routePair(S.from, S.to, signal, stale);
     else {
       const parts = [];
+      let offset = 0;
       for (let i = 0; i < locs.length - 1; i++) {
-        const p = await routePair(locs[i], locs[i + 1], signal, stale);
+        const p = await routePair(locs[i], locs[i + 1], signal, stale, offset);
         if (!p) return;
         if (p.error) { r = { error: `Leg ${i + 1} of ${locs.length - 1}: ${p.error}` }; break; }
-        parts.push(p);
+        parts.push(p); offset += p.seconds;
       }
       if (!r) r = joinLegs(parts, locs.slice(1, -1));
     }
@@ -1117,7 +1161,59 @@ async function planRoute(fit = true, quiet = false) {
   if (!r || stale()) return;
   if (r.coords) { S.alt = Math.min(S.altWant || 0, (r.alts || []).length); }
   S.altWant = 0;
-  S.route = r; syncRoute(); render(); if (fit) fitRoute();
+  S.route = r; if (!quiet && r.coords) recordTrip(r);
+  syncRoute(); render(); if (fit) fitRoute();
+}
+// ---- best stop order: travel times between every pair of points, then try every order.
+// Inside one downloaded area the times come from the on-device router (nothing sent);
+// online, from Valhalla's matrix service; otherwise straight lines at a typical speed.
+async function travelMatrix(pts) {
+  const n = pts.length, M = pts.map(() => pts.map(() => Infinity));
+  for (let i = 0; i < n; i++) M[i][i] = 0;
+  if (pts.every(coveredOnDevice)) {
+    const o = Object.assign(routeOpts(), { alternatives: 0 });
+    for (let i = 0; i < n - 1; i++) for (let j = 1; j < n; j++) {
+      if (i === j || (i === 0 && j === n - 1)) continue;
+      const r = await OFF.engine('route', { from: pts[i], to: pts[j], opts: o }).catch(() => null);
+      if (r && r.seconds != null) M[i][j] = r.seconds;
+    }
+    if (M.every((row, i) => row.every((v, j) => i === j || (i === 0 && j === n - 1) || j === 0 || i === n - 1 || Number.isFinite(v)))) return { M, src: 'device' };
+  }
+  if (navigator.onLine !== false) {
+    try {
+      const body = { sources: pts.map(p => ({ lat: p.lat, lon: p.lon })), targets: pts.map(p => ({ lat: p.lat, lon: p.lon })), costing: MODES[S.mode].costing };
+      const res = await fetch(`${CONFIG.matrix}?json=${encodeURIComponent(JSON.stringify(body))}`), j = await res.json();
+      const rows = j.sources_to_targets;
+      if (res.ok && Array.isArray(rows)) {
+        rows.forEach((row, i) => row.forEach((c, k) => { const jx = c.to_index != null ? c.to_index : k; if (c && c.time != null) M[i][jx] = c.time; }));
+        return { M, src: 'valhalla' };
+      }
+    } catch {}
+  }
+  return { M: DATUM.optimize.straightMatrix(pts, { walk: 4.9, bike: 16, car: 40 }[S.mode]), src: 'straight' };
+}
+async function bestStopOrder() {
+  if (S.ordering) return;
+  const stops = S.stops.slice(), pts = [S.from, ...stops, S.to];
+  S.ordering = true; render();
+  let res;
+  try { res = await travelMatrix(pts); } finally { S.ordering = false; }
+  if (S.stops.length !== stops.length || S.stops.some((x, i) => x !== stops[i])) { render(); return; } // changed meanwhile
+  const b = DATUM.optimize.bestOrder(res.M), how = res.src === 'device' ? 'on your device' : res.src === 'valhalla' ? 'by Valhalla' : 'by straight-line distance (no connection)';
+  const save = Math.round((b.given - b.cost) / 60);
+  if (b.order.every((v, i) => v === i + 1) || save < 1) { render(); toast(`These stops are already in the quickest order (compared ${how}).`, 3600); return; }
+  const oldKey = tripKey({ mode: S.mode, from: epSlim(S.from), to: epSlim(S.to), stops: stops.map(epSlim) });
+  S.trips = S.trips.filter(x => tripKey(x) !== oldKey); // the reordered trip replaces it in history
+  S.stops = b.order.map(i => pts[i]);
+  render(); planRoute(); toast(`Stops reordered: about ${save} min quicker (compared ${how}).`, 3600);
+}
+function openTrip(t) {
+  if (!t) return;
+  clearIso(); S.card = null; setMarker('sel', null);
+  S.mode = MODES[t.mode] ? t.mode : S.mode; S.to = epOf(t.to); S.stops = (t.stops || []).map(epOf).slice(0, MAX_STOPS);
+  S.tab = 'dirs'; S.activeField = null; S.suggest = [];
+  if (t.from.label === 'My location' && navigator.geolocation) { S.from = null; render(); fromMyLocation(); return; }
+  S.from = epOf(t.from); render(); planRoute();
 }
 function syncRoute() {
   if (!map || !map.getSource('route')) return;
@@ -1130,7 +1226,7 @@ function syncRoute() {
   for (let i = 0; i < MAX_STOPS; i++) setMarker('s' + i, S.stops[i], String(i + 1), 'stop');
 }
 function fitRoute() {
-  const r = activeRoute(); if (!r || !r.coords.length) return;
+  const r = activeRoute(); if (!r || !r.coords.length || !map) return;
   hideWorld();
   const b = new maplibregl.LngLatBounds(r.coords[0], r.coords[0]); r.coords.forEach(c => b.extend(c));
   if (map) map.fitBounds(b, { padding: pad(), maxZoom: 17, duration: 900 });
@@ -1224,8 +1320,35 @@ function trafficHTML(r) {
   const meter = (lvl) => `<span class="meter" aria-hidden="true">${[0, 1, 2, 3, 4].map(i => `<i class="${lvl > i / 5 + 0.02 ? 'on' : ''}"></i>`).join('')}</span>`;
   const when = S.opts.depart ? new Date(S.opts.depart).toLocaleString('en-CA', { weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }) : 'now';
   if (r.engine === 'live') { const d = Math.round((r.delay || Math.max(0, r.seconds - (r.free || r.seconds))) / 60); return `<div class="traf">${meter(Math.min(1, (r.seconds / Math.max(1, r.free || r.seconds) - 1) * 2.5))}<b>Live traffic</b> ${d > 0 ? `adds ${d} min` : 'is clear'} on this route. Without traffic: ${fmtTime(r.free || r.seconds)}. Data: TomTom.</div>`; }
-  if (r.engine === 'device' && r.free != null) { const d = Math.round((r.seconds - r.free) / 60), lvl = Math.min(1, (r.seconds / Math.max(1, r.free) - 1) * 2.5); return `<div class="traf">${meter(lvl)}<b>Typical traffic</b> leaving ${esc(when)}: ${d > 0 ? `about ${d} min slower than an empty road` : 'roads are usually clear'} (${fmtTime(r.free)} without). This is a time-of-day model, not a live feed.</div>`; }
+  if ((r.engine === 'device' || r.engine === 'mixed') && r.free != null && !r.est) { const d = Math.round((r.seconds - r.free) / 60), lvl = Math.min(1, (r.seconds / Math.max(1, r.free) - 1) * 2.5); return `<div class="traf">${meter(lvl)}<b>Typical traffic</b> leaving ${esc(when)}: ${d > 0 ? `about ${d} min slower than an empty road` : 'roads are usually clear'} (${fmtTime(r.free)} without). This is a time-of-day model, not a live feed.${depChartHTML(r)}</div>`; }
+  if (r.est && r.free != null) { const d = Math.round((r.seconds - r.free) / 60), lvl = Math.min(1, (r.seconds / Math.max(1, r.free) - 1) * 2.5); return `<div class="traf">${meter(lvl)}<b>Typical traffic</b> leaving ${esc(when)}: ${d > 0 ? `about ${d} min added` : 'roads are usually clear'} (${fmtTime(r.free)} on an empty road). A time-of-day model on Valhalla's route; road types are guessed from its speeds, so treat it as rough.${depChartHTML(r)}</div>`; }
   return `<div class="traf"><b>No traffic data</b> for this route. ${r.engine === 'valhalla' ? 'Valhalla on the public server does not carry traffic.' : 'Turn on typical traffic in Options.'}</div>`;
+}
+// Best time to leave: predicted trip time for departures around the chosen one,
+// from the route's road mix. One series, bars from zero; tap a bar to leave then.
+function depChartHTML(r) {
+  if (!r.mix || !r.mix.segs.length || S.mode !== 'car' || !S.opts.typical) return '';
+  const now = Date.now(), at = departAt(), d = DATUM.traffic.departures(r.mix, at, now, { calib: r.seconds });
+  const max = Math.max(...d.slots.map(x => x.sec)), min = Math.min(...d.slots.map(x => x.sec));
+  if (max - min < 60) return `<div class="depchart"><div class="hd"><span>Best time to leave</span></div><p class="note" style="margin:0">Leaving any time in the next few hours takes about the same: ${fmtTime(min)}.</p></div>`;
+  const hm = (t) => new Date(t).toLocaleTimeString('en-CA', { hour: '2-digit', minute: '2-digit', hour12: false });
+  const bars = d.slots.map((x, i) => {
+    const lab = `Leave ${i === 0 && x.t - now < 60000 ? 'now' : hm(x.t)}: about ${fmtTime(x.sec)}${i === d.best ? ', quickest' : ''}`;
+    return `<button class="bar${i === d.best ? ' best' : ''}" data-dep="${x.t}" aria-pressed="${i === d.at}" aria-label="${esc(lab)}" title="${esc(lab)}"><i style="height:${Math.max(4, Math.round(x.sec / max * 100))}%"></i>${i === d.best && i !== d.at ? `<b style="bottom:calc(${Math.round(x.sec / max * 100)}% + 3px)">BEST</b>` : ''}</button>`;
+  }).join('');
+  const saved = Math.round((d.slots[d.at].sec - d.slots[d.best].sec) / 60);
+  return `<div class="depchart" role="group" aria-label="Best time to leave"><div class="hd"><span>Best time to leave</span><span>${fmtTime(min)}–${fmtTime(max)}</span></div>`
+    + `<div class="bars">${bars}</div><div class="base"></div><div class="ax"><span>${d.slots[0].t - now < 60000 ? 'Now' : hm(d.slots[0].t)}</span><span>${hm(d.slots[6].t)}</span><span>${hm(d.slots[d.slots.length - 1].t)}</span></div>`
+    + (saved > 0 ? `<p class="note" style="margin:0">Leaving at <b>${hm(d.slots[d.best].t)}</b> saves about ${saved} min. Tap a bar to plan for that time.</p>` : `<p class="note" style="margin:0">This is about the quickest time to leave. Tap a bar to plan for another.</p>`) + `</div>`;
+}
+function tripsHTML() {
+  if (!S.trips.length) return '';
+  const day = (t) => { const d = new Date(t), n = new Date(); return d.toDateString() === n.toDateString() ? d.toLocaleTimeString('en-CA', { hour: '2-digit', minute: '2-digit', hour12: false }) : d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' }); };
+  return `<div class="list-h"><span class="label">Recent trips</span><button class="xbtn" id="trips-clear">CLEAR</button></div><ul class="results">${S.trips.slice(0, 12).map((t, k) => {
+    const n = (t.stops || []).length, sub = [MODES[t.mode] ? MODES[t.mode].label : t.mode, n ? `${n} stop${n > 1 ? 's' : ''}` : '', day(t.at)].filter(Boolean).join(' · ');
+    const right = t.done ? `took ${fmtTime(t.done.sec)}<span class="src">est. ${fmtTime(t.done.est)}</span>` : `${fmtTime(t.sec)}<span class="src">${fmtKm(t.dist)}</span>`;
+    return `<li><button class="res" data-trip="${k}"><span></span><span class="nm">${esc(t.from.label)} → ${esc(t.to.label)}<span class="sub">${esc(sub)}</span></span><span class="km">${right}</span></button></li>`;
+  }).join('')}</ul>`;
 }
 function optsHTML() {
   const av = S.opts.avoid, chip = (id, on, label) => `<button class="chip" data-opt="${id}" aria-pressed="${on}">${label}</button>`;
@@ -1241,7 +1364,8 @@ function optsHTML() {
 }
 function dirsHTML() {
   const fld = (id, lab, ep, stopNo) => `<div class="field"><label for="${id}">${lab}</label><input id="${id}" autocomplete="off" spellcheck="false" placeholder="${stopNo ? 'Add a stop' : 'Search or tap the map'}" value="${esc(ep ? ep.label : (S.activeField === id ? S.draft : ''))}">${stopNo ? `<button class="xbtn" data-rmstop="${stopNo - 1}" aria-label="Remove stop ${stopNo}">✕</button>` : ep ? `<button class="xbtn" data-clear="${id}" aria-label="Clear ${lab}">✕</button>` : (id === 'from' && navigator.geolocation ? `<button class="xbtn" id="from-me" aria-label="Start from my location">MY LOCATION</button>` : '')}</div>`;
-  const addStop = S.stops.length < MAX_STOPS ? `<button class="addstop" id="addstop">+ Add stop</button>` : '';
+  const canOrder = S.stops.length >= 2 && S.stops.every(Boolean) && S.from && S.to;
+  const addStop = (S.stops.length < MAX_STOPS || canOrder) ? `<div class="trip-act">${S.stops.length < MAX_STOPS ? `<button class="addstop" id="addstop">+ Add stop</button>` : ''}${canOrder ? `<button class="addstop" id="stop-order" ${S.ordering ? 'disabled' : ''}>${S.ordering ? 'Comparing orders…' : '⇄ Best order'}</button>` : ''}</div>` : '';
   const sugg = S.activeField && S.suggest.length ? `<div class="suggest">${resultRows(S.suggest, 'sug')}</div>` : '';
   const modes = `<div class="modes" role="group" aria-label="Travel mode">${Object.entries(MODES).map(([k, m]) => `<button data-mode="${k}" aria-pressed="${S.mode === k}">${m.label}</button>`).join('')}</div>`;
   const R0 = S.route, r = activeRoute(); let out = '';
@@ -1258,7 +1382,7 @@ function dirsHTML() {
       + trafficHTML(r) + handoffHTML(S.to, S.from)
       + `<ol class="steps">${r.steps.map((s, k) => `<li data-step="${k}"><span class="n">${String(k + 1).padStart(2, '0')}</span><span class="what"><span class="turn">${esc(s.turn)}</span>${esc(s.text)}</span><span class="len">${s.len ? fmtDist(s.len) : ''}</span></li>`).join('')}</ol>`
       + `<p class="note">${r.engine === 'device' ? `Computed on your device from ${esc(R0.areaName || 'a downloaded area')}${R0.level === 'roads' ? ' (roads level: through roads only, so the last streets may be missing)' : ''} in ${R0.ms} ms. Turn costs and junction delays are estimated; turn restrictions are not in the data.` : r.engine === 'live' ? 'Route and live traffic from TomTom.' : 'Route from Valhalla on the FOSSGIS public server, using OpenStreetMap data.'}</p>`;
-  } else out += `<p class="note">Choose a start and a destination: search above, or tap the map and use <b>Start from here</b> or <b>Directions here</b>.</p>` + (S.optsOpen ? optsHTML() : `<div class="btnrow"><button class="btn" id="opts-toggle" aria-expanded="false">Options</button></div>`);
+  } else out += `<p class="note">Choose a start and a destination: search above, or tap the map and use <b>Start from here</b> or <b>Directions here</b>.</p>` + (S.optsOpen ? optsHTML() : `<div class="btnrow"><button class="btn" id="opts-toggle" aria-expanded="false">Options</button></div>`) + (!S.from && !S.to && !S.stops.length ? tripsHTML() : '');
   const fields = fld('from', 'From', S.from) + S.stops.map((st, i) => fld('stop' + i, 'Stop', st, i + 1)).join('') + fld('to', 'To', S.to);
   return `<div class="dirs"><div class="dirs-grid"><div class="dirs-fields">${fields}</div><button class="swap" id="swap" aria-label="Reverse the route">⇅</button></div>${sugg}${addStop}${modes}</div>${out}`;
 }
@@ -1551,6 +1675,10 @@ $('#body').addEventListener('click', (e) => {
     render(); planRoute(false); return;
   }
   if (t.id === 'depart-now') { S.opts.depart = null; render(); planRoute(false); return; }
+  if (d.dep) { const v = +d.dep; S.opts.depart = v - Date.now() < 60000 ? null : v; render(); planRoute(false); return; }
+  if (t.id === 'stop-order') { bestStopOrder(); return; }
+  if (d.trip != null) { openTrip(S.trips[+d.trip]); return; }
+  if (t.id === 'trips-clear') { if (confirm('Clear your trip history on this device?')) { S.trips = []; store.set('trips', []); render(); } return; }
   if (t.id === 'tkey-save') {
     const v = ($('#tkey').value || '').trim(); S.live.key = v; S.live.err = null;
     try { if (v) localStorage.setItem('datum-traffic-key', v); else localStorage.removeItem('datum-traffic-key'); } catch {}
@@ -1847,7 +1975,8 @@ function startNav(sim) {
   if (!map) { S.navErr = 'Navigation needs the street map, which could not start in this browser. The steps below still list every turn.'; render(); return; }
   if (!sim && !navigator.geolocation) { S.navErr = 'This browser does not share a location, so navigation cannot follow you. Use Preview drive instead.'; render(); return; }
   hideWorld(); S.navErr = null;
-  Object.assign(NAV, { on: true, sim: !!sim, tr: new DATUM.nav.Tracker(r), offN: 0, said: new Set(), follow: true, simM: 0, arrived: false, busy: false, lastRe: Date.now() });
+  Object.assign(NAV, { on: true, sim: !!sim, tr: new DATUM.nav.Tracker(r), offN: 0, said: new Set(), follow: true, simM: 0, arrived: false, busy: false, lastRe: Date.now(), t0: Date.now(), est: r.seconds, tripKey: null });
+  if (!sim && S.from && S.to) { recordTrip(r); NAV.tripKey = tripKey(currentTrip(r)); }
   $('#sheet').classList.add('is-nav'); $('#nav-top').hidden = false; $('#nav-bot').hidden = false; $('#nav-center').hidden = true;
   try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { NAV.wake = w; }).catch(() => {}); } catch {}
   map.dragRotate.enable(); map.touchZoomRotate.enableRotation();
@@ -1889,7 +2018,7 @@ function navFix(lon, lat, acc, speed, heading, initial) {
     if (st.toNext <= near && !NAV.said.has(st.next + 'n')) { NAV.said.add(st.next + 'n'); NAV.said.add(st.next + 'f'); speak(ns.type === 'arrive' ? DATUM.nav.say(ns, Math.max(10, st.toNext)) : (ns.say || DATUM.nav.say(ns))); }
     else if (st.toNext <= far && st.toNext > near * 1.6 && !NAV.said.has(st.next + 'f')) { NAV.said.add(st.next + 'f'); speak(DATUM.nav.say(ns.say ? { turn: ns.say.replace(/\.$/, ''), text: '', type: ns.type } : ns, st.toNext)); }
   }
-  if (!NAV.arrived && st.remainingM < 22) { NAV.arrived = true; speak('You have arrived'); if (NAV.timer) { clearInterval(NAV.timer); NAV.timer = null; } }
+  if (!NAV.arrived && st.remainingM < 22) { NAV.arrived = true; speak('You have arrived'); if (!NAV.sim) tripMark({ done: { at: Date.now(), sec: Math.round((Date.now() - NAV.t0) / 1000), est: Math.round(NAV.est) } }); if (NAV.timer) { clearInterval(NAV.timer); NAV.timer = null; } }
   navPaint(st, speed);
 }
 function navPaint(st, speed) {
@@ -2236,7 +2365,7 @@ showWorld();
 booted = true;
 if (map) readURL();
 addEventListener('hashchange', () => { if (location.hash.slice(1) !== urlState()) location.reload(); });
-window.__datum = { S, NAV, OFF, urlState, reachFrom, setTerrain, startMeasure, openCtx, openSOS, sosRefresh, get map() { return map; }, doSearch, planRoute, loadPack, startNav, endNav, navFix, setTarget, startDownload, pickCatalog, openOffline, activeRoute, CONFIG, showWorld, hideWorld, get worldReady() { return !!WORLD; }, get worldProj() { return worldProj; } };
+window.__datum = { S, NAV, OFF, render, bestStopOrder, urlState, reachFrom, setTerrain, startMeasure, openCtx, openSOS, sosRefresh, get map() { return map; }, doSearch, planRoute, loadPack, startNav, endNav, navFix, setTarget, startDownload, pickCatalog, openOffline, activeRoute, CONFIG, showWorld, hideWorld, get worldReady() { return !!WORLD; }, get worldProj() { return worldProj; } };
 })();
 </script>
 </body>

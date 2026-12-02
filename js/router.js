@@ -10,27 +10,9 @@ const { C, F, F2, WORLD, wx2lon, wy2lat, lon2wx, lat2wy } = GR;
 const RAD = Math.PI / 180, R_EARTH = 6371008.8;
 const MODE_BIT = { walk: 1, bike: 4, car: 16 };
 
-// ------------------------------------------------------------------ typical traffic (a model, not a feed)
-// Share of the worst-hour slowdown by time of week, in 15-minute bins.
-const PROFILE = (() => {
-  const p = new Float32Array(7 * 96), bump = (h, c, s) => Math.exp(-0.5 * ((h - c) / s) ** 2);
-  for (let d = 0; d < 7; d++) for (let q = 0; q < 96; q++) {
-    const h = q / 4; let v;
-    if (d >= 1 && d <= 5) v = Math.max(bump(h, 8, 0.9), (d === 5 ? 1.05 : 1) * bump(h, 17.2, 1.25), (h > 9.5 && h < 15.5) ? 0.34 : 0, 0.3 * bump(h, 12.5, 2.5));
-    else v = (d === 6 ? 0.42 : 0.3) * bump(h, 14, 3);
-    p[d * 96 + q] = Math.min(1, v);
-  }
-  return p;
-})();
-// Worst-hour extra travel time by road class, urban and rural.
-const PEAK_URBAN = [0.6, 0.55, 0.5, 0.42, 0.3, 0.12, 0.05, 0, 0, 0, 0, 0, 0, 0, 0.08];
-const PEAK_RURAL = [0.1, 0.08, 0.06, 0.04, 0.02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-/** Typical traffic factor (≥1) for a class at a local time. `local` = ms since epoch shifted to local solar time. */
-function typicalFactor(cls, urban, localMs) {
-  const d = new Date(localMs), bin = d.getUTCDay() * 96 + d.getUTCHours() * 4 + (d.getUTCMinutes() / 15 | 0);
-  return 1 + (urban ? PEAK_URBAN[cls] : PEAK_RURAL[cls]) * PROFILE[bin];
-}
-function congestionLevel(localMs) { const d = new Date(localMs); return PROFILE[d.getUTCDay() * 96 + d.getUTCHours() * 4 + (d.getUTCMinutes() / 15 | 0)]; }
+// typical traffic lives in traffic.js, shared with the page
+const TR = (typeof module !== 'undefined' && module.exports) ? require('./traffic.js') : root.DATUM.traffic;
+const { typicalFactor, congestionLevel } = TR;
 
 // free-flow car speeds (km/h) for graphs built from tiles, which carry no speed limits
 const URBAN_KMH = [88, 60, 43, 39, 35, 26, 13, 12, 0, 0, 0, 0, 0, 18, 12];
@@ -464,12 +446,20 @@ Router.prototype.route = function (from, to, opts) {
     const access = (A.dist + B.dist) / (mode === 'car' ? 4 : this.vmax[mode] * 0.9);
     steps.push({ turn: 'Arrive', text: to.label || 'at your destination', type: 'arrive', mod: '', name: '', len: 0, sec: 0, at: asm.coords[asm.coords.length - 1], ci: asm.coords.length - 1 });
     // free-flow comparison for the traffic line
-    let free = null;
-    if (mode === 'car' && (o.depart != null && o.traffic !== 'none' || this.live)) { const saveLive = this.live; this.live = null; const Pf = this._profile(mode, Object.assign({}, o, { traffic: 'none' })); free = this._assemble(r, A, B, mode, Pf, o).seconds + access; this.live = saveLive; }
+    let free = null, mix = null;
+    if (mode === 'car') {
+      const timed = o.depart != null && o.traffic !== 'none' || this.live;
+      let freeSec = asm.seconds + access;
+      if (timed) { const saveLive = this.live; this.live = null; const Pf = this._profile(mode, Object.assign({}, o, { traffic: 'none' })); freeSec = this._assemble(r, A, B, mode, Pf, o).seconds + access; this.live = saveLive; free = freeSec; }
+      // the route's road mix, so the page can predict it at other departure times
+      const g = this.g, mx = new TR.Mixer(this.lon0);
+      for (const l of asm.legs) mx.add(g.ecls[l.e], g.eflag2[l.e] & F2.URBAN, l.len / this.carMs[l.e]);
+      mix = mx.done(freeSec);
+    }
     const tally = new Map(); for (const l of asm.legs) { const nm = this._label(l.e); if (nm) tally.set(nm, (tally.get(nm) || 0) + l.len); }
     let via = '', vl = 0; for (const [nm, v] of tally) if (v > vl) { vl = v; via = nm; }
     const edges = new Set(asm.legs.map(l => l.e));
-    return { coords: asm.coords, dist: asm.dist + A.dist + B.dist, seconds: asm.seconds + access, free, steps, via, edges,
+    return { coords: asm.coords, dist: asm.dist + A.dist + B.dist, seconds: asm.seconds + access, free, mix, steps, via, edges,
       link: [[[from.lon, from.lat], [A.lon, A.lat]], [[B.lon, B.lat], [to.lon, to.lat]]] };
   };
   const main = build(res); main.visited = visited;
