@@ -122,6 +122,13 @@ button,input{font:inherit;color:inherit}
 .field input{flex:1;min-width:0;border:0;background:transparent;padding:10px 0;outline:none;font-size:15px}
 .field input::placeholder{color:var(--ink-2);opacity:.8}
 .field:focus-within{box-shadow:0 0 0 3px var(--ochre)}
+/* type-ahead: the rest of the word, greyed after what was typed (Tab, → or tap to take it) */
+.ta{position:relative;flex:1;min-width:0;display:flex}
+.ta input{flex:1;min-width:0}
+.ghost{position:absolute;inset:0;display:flex;align-items:center;white-space:pre;overflow:hidden;pointer-events:none;font-size:15px}
+.ghost .gt{color:transparent}
+.ghost .gw{color:var(--ink-2);opacity:.75;pointer-events:auto;cursor:pointer}
+.field:has(input:placeholder-shown) .qx{display:none}
 .xbtn{border:0;background:transparent;cursor:pointer;font:500 11px/1 var(--mono);letter-spacing:.06em;color:var(--ink-2);padding:6px}
 
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -176,7 +183,22 @@ button,input{font:inherit;color:inherit}
 .modes button{border:0;background:transparent;padding:7px 4px;cursor:pointer;font:600 13px/1.2 var(--body)}
 .modes button+button{border-left:2px solid var(--ink)}
 .modes button[aria-pressed="true"]{background:var(--ochre);color:#1C1A17}
-.suggest{list-style:none;margin:0;padding:4px;border:2px solid var(--ink);border-radius:16px;background:var(--card)}
+/* type-ahead pop-up: a few word picks, then a few places */
+.pop-slot:empty{display:none}
+.below{display:contents}
+.pop{border:2px solid var(--ink);border-radius:16px;background:var(--card);padding:4px;display:flex;flex-direction:column}
+.pop .words{display:flex;gap:6px;padding:6px 6px 6px;overflow-x:auto;scrollbar-width:none}
+.pop .words::-webkit-scrollbar{display:none}
+.word{flex:none;border:1.5px solid var(--ink);border-radius:var(--r-pill);background:var(--ground);padding:6px 12px;font:500 13px/1.2 var(--body);cursor:pointer;white-space:nowrap}
+.word:hover{background:var(--ochre);color:#1C1A17}
+.pop .words+.results{border-top:1px solid var(--rule)}
+.pop .res .nm{font-weight:400}
+.pop .res .nm b{font-weight:650}
+.res.hl{background:var(--ground);box-shadow:inset 3px 0 0 var(--ochre)}
+.pop-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px 4px;border-top:1px solid var(--rule)}
+.pop-foot .xbtn{white-space:nowrap;flex:none}
+.kbd{display:none}
+@media (hover:hover) and (pointer:fine){.kbd{display:inline}}
 .summary{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-top:2px solid var(--ink);padding-top:12px}
 .summary .t{font:700 34px/1 var(--display);font-variant-numeric:tabular-nums}
 .summary .d{font:500 12px/1.4 var(--mono);color:var(--ink-2);text-align:right;font-variant-numeric:tabular-nums}
@@ -484,6 +506,7 @@ a.btn.primary{color:var(--on-red)}
 <script src="js/traffic.js"></script>
 <script src="js/optimize.js"></script>
 <script src="js/offline.js"></script>
+<script src="js/predict.js"></script>
 <script>
 (() => {
 'use strict';
@@ -570,6 +593,9 @@ const S = {
 };
 try { S.live.key = localStorage.getItem('datum-traffic-key') || ''; } catch {}
 Object.assign(S, { stops:[], altWant:0, iso:null, measure:null, terrain:false, saved:[], recent:[] });
+// type-ahead: which text the hits and suggestions were found for, the pop-up under the Find
+// field, the highlighted row, a pick waiting for its search (Enter pressed early), the word prediction
+Object.assign(S, { hitsFor:'', suggestFor:'', qOpen:false, popK:-1, pick:null, pred:null });
 const MAX_STOPS = 5;
 
 // ---- saved places and recent searches: localStorage only, never sent anywhere
@@ -896,7 +922,8 @@ function photonToItem(f) {
   const name = p.name || street || place || p.state || p.country || 'Unnamed place';
   const g = photonGroup(p);
   const typeLabel = ({ city:'City', district:'District', locality:'Locality', county:'County', state:'State or province', country:'Country', street:'Street', house: '' })[p.type];
-  const cat = (g === 'place' || g === 'street') ? (typeLabel || pretty(p.osm_value)) : pretty(p.osm_value);
+  const val = p.osm_value === 'yes' ? p.osm_key : p.osm_value; // building=yes reads as "Building", not "Yes"
+  const cat = (g === 'place' || g === 'street') ? (typeLabel || pretty(val)) : pretty(val);
   const addr = [street !== name ? street : '', place !== name ? place : '', p.state !== name ? p.state : '', p.country !== name ? p.country : ''].filter(Boolean);
   return { src:'photon', kind: g === 'place' ? 'area' : g === 'street' ? 'street' : 'place', g, name, ll, cat, addr: addr.join(', '),
     sub: [cat, addr.slice(0, 3).join(', ')].filter(Boolean).join(' · '), extent: p.extent, type: p.type,
@@ -937,15 +964,20 @@ async function gazetteer(q, limit) {
   for (const t of cat.cities) { const n = norm(t.name); if (!(n.startsWith(qn) || (qn.length >= 4 && n.includes(qn)))) continue; const ll = [t.lon, t.lat]; out.push({ src:'gaz', kind:'area', g:'place', name: t.name, ll, cat:'City', sub:`City · ${cat.countries[t.c].name}`, type:'city', m: geoDist(c, ll), w: t.pop }); }
   out.sort((a, b) => b.w - a.w); return out.slice(0, limit);
 }
-async function doSearch(q, target) { // target: 'q' | 'from' | 'to'
+async function doSearch(q, target) { // target: 'q' | 'from' | 'to' | 'stopN'
   const seq = ++searchSeq, limit = target === 'q' ? 15 : 8;
-  let local = packNear() ? localSearch(q, target === 'q' ? 6 : 4) : [];
-  const set = (list) => { if (target === 'q') { S.hits = list; setHits(list); } else S.suggest = list; };
+  let local = merge(quickMatches(q), packNear() ? localSearch(q, target === 'q' ? 6 : 4) : [], 12);
+  const set = (list) => {
+    // the field may have moved on while this search ran: keep only what still fits it
+    const now = target === 'q' ? S.q : S.draft; if (now !== q) list = list.filter(it => PRED.matches(itemText(it), now));
+    if (target === 'q') { S.hits = list; S.hitsFor = q; setHits(list); } else { S.suggest = list; S.suggestFor = q; }
+    S.popK = -1; learn(list); predictNow(target);
+  };
   set(local); S.searchErr = null;
-  if (norm(q).trim().length < 3) { S.searching = false; render(); return; }
-  S.searching = true; render();
+  if (norm(q).trim().length < 3) { S.searching = false; settle(target, q); refresh(); return; }
+  S.searching = true; refresh();
   if (hasDevice()) {
-    try { const dev = (await OFF.engine('search', { q, center: centerLL(), limit: target === 'q' ? 8 : 5 })).map(areaItem); if (seq !== searchSeq) return; local = merge(local, dev, 12); set(local); render(); } catch {}
+    try { const dev = (await OFF.engine('search', { q, center: centerLL(), limit: target === 'q' ? 8 : 5 })).map(areaItem); if (seq !== searchSeq) return; local = merge(local, dev, 12); set(local); refresh(); } catch {}
   }
   try {
     const remote = await photon(q, limit);
@@ -958,7 +990,7 @@ async function doSearch(q, target) { // target: 'q' | 'from' | 'to'
     local = merge(local, gz, limit); set(local);
     S.searchErr = local.length ? null : 'Search service unreachable. Downloaded areas are still searched on your device; elsewhere, check your connection.';
   }
-  if (seq === searchSeq) { S.searching = false; render(); }
+  if (seq === searchSeq) { S.searching = false; settle(target, q); refresh(); }
 }
 function chipSearch(chip) {
   if (!map || map.getZoom() < 13.5) return { needZoom: true, list: [] };
@@ -976,6 +1008,139 @@ function chipSearch(chip) {
 function setHits(list) {
   if (!map || !map.getSource('hits')) return;
   map.getSource('hits').setData({ type:'FeatureCollection', features: list.map((h, k) => ({ type:'Feature', geometry:{ type:'Point', coordinates: h.ll }, properties:{ n: h.name, g: h.g, k } })) });
+}
+
+// ================================================================== TYPE-AHEAD
+// In the Find, From, To and stop fields: the rest of the word being typed shows greyed after
+// the caret (Tab, → or a tap takes it), and a few suggestions pop up under the field. Words come
+// from the suggestions on screen, saved and recent places, the on-device pack and places seen
+// earlier this session (js/predict.js). While someone types, only the pop-up is redrawn: the
+// input itself is left alone, so the phone keyboard's own composing and suggestions carry on.
+const PRED = DATUM.predict, POP = 5, POP_D = 6;
+const SEEN = new PRED.Lexicon(800);
+let packLex = null, packLexOf = null;
+const itemText = (it) => [it.name, it.sub, it.addr].filter(Boolean).join(' ');
+const quickMatches = (text) => text.trim() ? [...asItems(S.saved, 'saved'), ...asItems(S.recent, 'recent').filter(r => !isSaved(r))].filter(it => PRED.matches(it.name, text)).slice(0, 2) : [];
+function learn(list) { for (const it of list.slice(0, 10)) { SEEN.add(it.name, 12); if (it.addr) SEEN.add(it.addr, 8); } }
+function lexicons(list) {
+  const L = new PRED.Lexicon();
+  // each suggestion as one phrase, name then address, so "123 Bank Street " goes on to its own city;
+  // the top suggestions count most, as search already ranked them by the map's position
+  list.slice(0, 8).forEach((it, k) => { const addr = it.addr || (it.sub || '').split(' · ').slice(1).join(', '); L.add(addr ? `${it.name}, ${addr}` : it.name, 44 - k * 6); });
+  for (const x of S.saved) L.add(x.name, 26);
+  for (const x of S.recent) L.add(x.name, 22);
+  const out = [L, SEEN];
+  if (LOCAL.length && packNear()) {
+    if (packLexOf !== LOCAL) { packLex = PRED.Lexicon.from(LOCAL.map(it => [it.name, 10 + Math.min(6, it.w || 0)])); packLexOf = LOCAL; }
+    out.push(packLex);
+  }
+  return out;
+}
+function predictFor(id, text, list) {
+  const r = text && text.trim() ? PRED.complete(text, lexicons(list)) : null;
+  S.pred = r ? { id, typed: text, ...r } : null;
+}
+function predictNow(id) {
+  const el = document.getElementById(id); if (!el || document.activeElement !== el) return;
+  predictFor(id, el.value, id === 'q' ? S.hits : S.suggest);
+}
+// Enter was pressed before the suggestions caught up with the text: take the first result once they do.
+function settle(target, q) {
+  const p = S.pick; if (!p || p.id !== target || p.q !== q) return;
+  S.pick = null;
+  const list = target === 'q' ? S.hits : S.suggest; if (!list.length) return;
+  if (target === 'q') chooseHit(list[0]); else chooseSuggestion(0);
+}
+const popOpen = (id) => id === 'q' ? S.qOpen && !!S.q.trim() && S.chip == null && !S.card
+  : S.activeField === id && (S.suggest.length > 0 || !!(S.pred && S.pred.id === id && S.pred.alts.length));
+function taInput(id, value, attrs) {
+  const open = popOpen(id), ad = open && S.popK >= 0 ? ` aria-activedescendant="pop-${id}-${S.popK}"` : '';
+  return `<span class="ta"><input id="${id}" ${attrs} value="${esc(value)}" role="combobox" aria-autocomplete="both" aria-expanded="${open}" aria-controls="pop-${id}"${ad}>`
+    + `<span class="ghost" aria-hidden="true"><span class="gt"></span><span class="gw" data-accept="${id}" title="Tab or → finishes the word"></span></span></span>`;
+}
+// Show the rest of the predicted word only while the caret sits at the end of the text.
+function syncGhost() {
+  const act = document.activeElement;
+  for (const box of document.querySelectorAll('#body .ta')) {
+    const inp = box.querySelector('input'), p = S.pred;
+    const show = p && p.rest && p.id === inp.id && p.typed === inp.value && inp === act
+      && inp.selectionStart === inp.value.length && inp.selectionEnd === inp.value.length && inp.scrollWidth <= inp.clientWidth + 1;
+    box.querySelector('.gt').textContent = show ? inp.value : '';
+    box.querySelector('.gw').textContent = show ? p.rest : '';
+  }
+}
+// Bold the start of each word that matches a typed word.
+function hlMatch(name, typed) {
+  const qs = norm(typed).split(/[\s,;]+/).filter(Boolean); if (!qs.length) return esc(name);
+  return String(name).split(/(\s+)/).map(w => {
+    const nw = norm(w); let best = 0;
+    for (const q of qs) if (q.length > best && nw.startsWith(q) && norm(w.slice(0, q.length)) === q) best = q.length;
+    return best ? `<b>${esc(w.slice(0, best))}</b>${esc(w.slice(best))}` : esc(w);
+  }).join('');
+}
+function popHTML(id, list, foot) {
+  const p = S.pred && S.pred.id === id ? S.pred : null, typed = id === 'q' ? S.q : S.draft;
+  const words = p && p.alts.length ? `<div class="words" role="group" aria-label="Finish the word">${p.alts.map((a, k) => `<button class="word" data-word="${k}">${esc(a.phrase)}</button>`).join('')}</div>` : '';
+  const rows = list.map((it, k) => `<li role="option" id="pop-${id}-${k}" aria-selected="${S.popK === k}"><button class="res${S.popK === k ? ' hl' : ''}" data-${id === 'q' ? 'hit' : 'sug'}="${k}" tabindex="-1">${markHTML(it)}<span class="nm">${hlMatch(it.name, typed)}<span class="sub">${esc(it.sub)}</span></span><span class="km">${it.m != null ? fmtKm(it.m) : ''}<span class="src">${SRC[it.src] || ''}</span></span></button></li>`).join('');
+  return `<div class="pop" id="pop-${id}">${words}${rows ? `<ul class="results" role="listbox" aria-label="Suggestions">${rows}</ul>` : ''}${foot || ''}</div>`;
+}
+function qPopHTML() {
+  if (!popOpen('q')) return '';
+  const n = S.hits.length, status = S.searching ? 'Searching…' : S.searchErr ? 'Search service unreachable'
+    : n ? `${n} result${n === 1 ? '' : 's'}<span class="kbd"> · ↑↓ choose · ↵ open</span>` : norm(S.q).trim().length < 3 ? 'Keep typing' : `Nothing found for “${esc(S.q)}”`;
+  return popHTML('q', S.hits.slice(0, POP), `<div class="pop-foot"><span class="label" aria-live="polite">${status}</span>${n > POP ? `<button class="xbtn" id="pop-all">ALL ${n} ›</button>` : ''}</div>`);
+}
+function dPopHTML() {
+  const id = S.activeField; if (!id || !popOpen(id)) return '';
+  const typing = !!S.draft.trim();
+  return popHTML(id, S.suggest.slice(0, typing ? POP_D : 8), typing && S.searching ? `<div class="pop-foot"><span class="label" aria-live="polite">Searching…</span></div>` : '');
+}
+// Redraw what sits under the field being typed in; anything else gets a full render.
+function refresh() {
+  const a = document.activeElement, id = a && a.id;
+  const inQ = id === 'q' && S.tab === 'search' && !S.card && $('#qpop'), inD = isEp(id) && S.tab === 'dirs' && $('#dpop');
+  if (!inQ && !inD) return render();
+  if (inQ) { $('#qpop').innerHTML = qPopHTML(); $('#qbelow').innerHTML = qBelowHTML(); }
+  else { $('#dpop').innerHTML = dPopHTML(); $('#dout').innerHTML = dirsOutHTML(); }
+  a.setAttribute('aria-expanded', popOpen(id));
+  if (popOpen(id) && S.popK >= 0) a.setAttribute('aria-activedescendant', `pop-${id}-${S.popK}`); else a.removeAttribute('aria-activedescendant');
+  syncGhost(); queueURL();
+}
+// While a search runs, keep only the suggestions that still fit the text, plus saved, recent and on-device matches.
+function instant(list, text, id) {
+  const keep = list.filter(it => PRED.matches(itemText(it), text));
+  return merge(merge(quickMatches(text), keep, 12), packNear() ? localSearch(text, id === 'q' ? 6 : 4) : [], id === 'q' ? 15 : 8);
+}
+let deb;
+function onTyped(id, value) {
+  S.popK = -1; S.pick = null; clearTimeout(deb);
+  if (id === 'q') {
+    S.q = value; S.chip = null; S.card = null; S.qOpen = !!value.trim();
+    S.hits = value.trim() ? instant(S.hits, value, 'q') : []; setHits(S.hits);
+    if (value.trim()) deb = setTimeout(() => doSearch(S.q, 'q'), 280); else { S.hitsFor = ''; S.searching = false; }
+    predictFor('q', value, S.hits);
+  } else {
+    S.activeField = id; S.draft = value;
+    if (getEp(id)) { setEp(id, null); S.route = null; syncRoute(); }
+    if (!value.trim()) { S.suggest = quickSuggest(); S.suggestFor = ''; S.pred = null; S.searching = false; }
+    else { S.suggest = instant(S.suggest, value, id); deb = setTimeout(() => doSearch(S.draft, id), 280); predictFor(id, value, S.suggest); }
+  }
+  refresh();
+}
+function enterOn(id) {
+  clearTimeout(deb);
+  const text = id === 'q' ? S.q : S.draft, list = id === 'q' ? S.hits : S.suggest, k = S.popK;
+  if (!text.trim()) { if (id !== 'q' && list.length) chooseSuggestion(k >= 0 ? k : 0); return; }
+  // Only take a suggestion that belongs to this text; otherwise search now and take the first result.
+  const fresh = (id === 'q' ? S.hitsFor : S.suggestFor) === text;
+  const pick = k >= 0 && list[k] ? k : list.length && (fresh || PRED.matches(itemText(list[0]), text)) ? 0 : -1;
+  if (pick >= 0) { if (id === 'q') chooseHit(list[pick]); else chooseSuggestion(pick); return; }
+  S.pick = { id, q: text }; doSearch(text, id);
+}
+function takeWord(id, word) {
+  const el = document.getElementById(id); if (!el) return;
+  el.value = PRED.accept(el.value, word); el.focus(); el.setSelectionRange(el.value.length, el.value.length);
+  onTyped(id, el.value);
 }
 
 // ================================================================== CARDS
@@ -1246,7 +1411,7 @@ function render() {
   body.innerHTML = S.tab === 'search' ? (S.card ? cardHTML(S.card) : searchHTML()) : S.tab === 'off' ? offHTML() : S.tab === 'sos' ? sosHTML() : dirsHTML();
   if (S.tab === 'off') body.scrollTop = keep;
   if (active && document.getElementById(active)) { const el = document.getElementById(active); el.focus(); if (caret != null && el.setSelectionRange) try { el.setSelectionRange(caret, caret); } catch {} }
-  queueURL();
+  syncGhost(); queueURL();
 }
 const markHTML = (it) => ['place','street','area','water'].includes(it.g) || it.kind !== 'place'
   ? `<span class="sq" style="background:var(${GROUP_TOK[it.g] || '--m-road'})"></span>` : `<span class="dot" style="background:var(${GROUP_TOK[it.g] || '--p-serv'})"></span>`;
@@ -1271,7 +1436,12 @@ function packHTML() {
     <div class="pack-row"><span class="label">${esc(PACK.release)}</span>${btn}</div></div>`;
 }
 function searchHTML() {
-  const field = `<div class="field keep"><label for="q">Find</label><input id="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Search the world" value="${esc(S.q)}">${S.q ? '<button class="xbtn" id="qclear" aria-label="Clear search">CLEAR</button>' : ''}</div>`;
+  const field = `<div class="field keep"><label for="q">Find</label>${taInput('q', S.q, 'type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Search the world"')}<button class="xbtn qx" id="qclear" aria-label="Clear search">CLEAR</button></div>`;
+  return field + `<div class="pop-slot keep" id="qpop">${qPopHTML()}</div><div class="below" id="qbelow">${qBelowHTML()}</div>`;
+}
+// Under the Find field: the pop-up while typing, otherwise the chips and the full list.
+function qBelowHTML() {
+  if (popOpen('q')) return '';
   const chips = `<div class="chips">${CHIPS.map((c, i) => `<button class="chip" data-chip="${i}" aria-pressed="${S.chip === i}"><span class="dot" style="background:var(${c.tok})"></span>${esc(c.label)}</button>`).join('')}</div>`;
   let main = '';
   if (S.chip != null) {
@@ -1287,7 +1457,7 @@ function searchHTML() {
     main = `<div class="chips"><span class="label" style="align-self:center">Try</span>${TRY.map((t, i) => `<button class="chip try" data-try="${i}">${esc(t)}</button>`).join('')}</div>` + lists + packHTML() +
       `<p class="note">Tap the map to drop a pin; right-click or long-press for more. Press <b>/</b> to search. Category chips read places from the map on your screen. Any part of the world can be kept on this device from the <b>Offline</b> tab. See <b>About</b> for where each request goes.</p>`;
   }
-  return field + chips + main;
+  return chips + main;
 }
 function cardHTML(c) {
   const coord = `${c.ll[1].toFixed(5)}, ${c.ll[0].toFixed(5)}`;
@@ -1363,11 +1533,15 @@ function optsHTML() {
   return h + `</div>`;
 }
 function dirsHTML() {
-  const fld = (id, lab, ep, stopNo) => `<div class="field"><label for="${id}">${lab}</label><input id="${id}" autocomplete="off" spellcheck="false" placeholder="${stopNo ? 'Add a stop' : 'Search or tap the map'}" value="${esc(ep ? ep.label : (S.activeField === id ? S.draft : ''))}">${stopNo ? `<button class="xbtn" data-rmstop="${stopNo - 1}" aria-label="Remove stop ${stopNo}">✕</button>` : ep ? `<button class="xbtn" data-clear="${id}" aria-label="Clear ${lab}">✕</button>` : (id === 'from' && navigator.geolocation ? `<button class="xbtn" id="from-me" aria-label="Start from my location">MY LOCATION</button>` : '')}</div>`;
+  const fld = (id, lab, ep, stopNo) => `<div class="field"><label for="${id}">${lab}</label>${taInput(id, ep ? ep.label : (S.activeField === id ? S.draft : ''), `autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="${stopNo ? 'Add a stop' : 'Search or tap the map'}"`)}${stopNo ? `<button class="xbtn" data-rmstop="${stopNo - 1}" aria-label="Remove stop ${stopNo}">✕</button>` : ep ? `<button class="xbtn" data-clear="${id}" aria-label="Clear ${lab}">✕</button>` : (id === 'from' && navigator.geolocation ? `<button class="xbtn" id="from-me" aria-label="Start from my location">MY LOCATION</button>` : '')}</div>`;
   const canOrder = S.stops.length >= 2 && S.stops.every(Boolean) && S.from && S.to;
   const addStop = (S.stops.length < MAX_STOPS || canOrder) ? `<div class="trip-act">${S.stops.length < MAX_STOPS ? `<button class="addstop" id="addstop">+ Add stop</button>` : ''}${canOrder ? `<button class="addstop" id="stop-order" ${S.ordering ? 'disabled' : ''}>${S.ordering ? 'Comparing orders…' : '⇄ Best order'}</button>` : ''}</div>` : '';
-  const sugg = S.activeField && S.suggest.length ? `<div class="suggest">${resultRows(S.suggest, 'sug')}</div>` : '';
   const modes = `<div class="modes" role="group" aria-label="Travel mode">${Object.entries(MODES).map(([k, m]) => `<button data-mode="${k}" aria-pressed="${S.mode === k}">${m.label}</button>`).join('')}</div>`;
+  const fields = fld('from', 'From', S.from) + S.stops.map((st, i) => fld('stop' + i, 'Stop', st, i + 1)).join('') + fld('to', 'To', S.to);
+  return `<div class="dirs"><div class="dirs-grid"><div class="dirs-fields">${fields}</div><button class="swap" id="swap" aria-label="Reverse the route">⇅</button></div><div class="pop-slot" id="dpop">${dPopHTML()}</div>${addStop}${modes}</div><div class="below" id="dout">${dirsOutHTML()}</div>`;
+}
+// The route, or the hint and trip history, under the directions fields.
+function dirsOutHTML() {
   const R0 = S.route, r = activeRoute(); let out = '';
   if (S.navErr) out += `<div class="err">${esc(S.navErr)}</div>`;
   if (R0 && R0.loading) out += `<p class="busy">${R0.where === 'device' ? 'Finding a route on your device…' : 'Asking the routing service…'}</p>`;
@@ -1383,8 +1557,7 @@ function dirsHTML() {
       + `<ol class="steps">${r.steps.map((s, k) => `<li data-step="${k}"><span class="n">${String(k + 1).padStart(2, '0')}</span><span class="what"><span class="turn">${esc(s.turn)}</span>${esc(s.text)}</span><span class="len">${s.len ? fmtDist(s.len) : ''}</span></li>`).join('')}</ol>`
       + `<p class="note">${r.engine === 'device' ? `Computed on your device from ${esc(R0.areaName || 'a downloaded area')}${R0.level === 'roads' ? ' (roads level: through roads only, so the last streets may be missing)' : ''} in ${R0.ms} ms. Turn costs and junction delays are estimated; turn restrictions are not in the data.` : r.engine === 'live' ? 'Route and live traffic from TomTom.' : 'Route from Valhalla on the FOSSGIS public server, using OpenStreetMap data.'}</p>`;
   } else out += `<p class="note">Choose a start and a destination: search above, or tap the map and use <b>Start from here</b> or <b>Directions here</b>.</p>` + (S.optsOpen ? optsHTML() : `<div class="btnrow"><button class="btn" id="opts-toggle" aria-expanded="false">Options</button></div>`) + (!S.from && !S.to && !S.stops.length ? tripsHTML() : '');
-  const fields = fld('from', 'From', S.from) + S.stops.map((st, i) => fld('stop' + i, 'Stop', st, i + 1)).join('') + fld('to', 'To', S.to);
-  return `<div class="dirs"><div class="dirs-grid"><div class="dirs-fields">${fields}</div><button class="swap" id="swap" aria-label="Reverse the route">⇅</button></div>${sugg}${addStop}${modes}</div>${out}`;
+  return out;
 }
 
 // ================================================================== SOS: EMERGENCY MODE (offline first)
@@ -1587,39 +1760,54 @@ async function startDownload(resume) {
 }
 
 // ================================================================== EVENTS
-let deb;
 $('#body').addEventListener('input', (e) => {
   const id = e.target.id;
-  if (id === 'q') { S.q = e.target.value; S.chip = null; S.card = null; clearTimeout(deb); deb = setTimeout(() => doSearch(S.q, 'q'), 280); render(); }
-  else if (isEp(id)) {
-    S.activeField = id; S.draft = e.target.value;
-    if (getEp(id)) { setEp(id, null); S.route = null; syncRoute(); }
-    clearTimeout(deb);
-    if (!S.draft.trim()) { S.suggest = quickSuggest(); render(); return; }
-    deb = setTimeout(() => doSearch(S.draft, id), 280);
-  }
+  if (id === 'q' || isEp(id)) onTyped(id, e.target.value);
   else if (id === 'offq') { S.off.filter = e.target.value; render(); }
+});
+// The greyed word follows the caret: it only shows while the caret is at the end.
+for (const ev of ['keyup', 'click', 'select']) $('#body').addEventListener(ev, (e) => { if (e.target.closest && e.target.closest('.ta')) syncGhost(); });
+// Taps on the pop-up and on the greyed word keep the field focused, so the keyboard stays up.
+$('#body').addEventListener('mousedown', (e) => { if (e.target.closest && e.target.closest('.pop, .gw')) e.preventDefault(); });
+$('#body').addEventListener('focusout', (e) => {
+  if (e.target.id !== 'q') return;
+  setTimeout(() => { const a = document.activeElement; if (S.qOpen && !(a && (a.id === 'q' || (a.closest && a.closest('#qpop'))))) { S.qOpen = false; S.popK = -1; if (S.tab === 'search' && !S.card) render(); } }, 150);
 });
 $('#body').addEventListener('change', (e) => {
   if (e.target.id === 'depart') { const v = e.target.value; S.opts.depart = v ? new Date(v).getTime() : null; render(); planRoute(false); }
 });
 $('#body').addEventListener('focusin', (e) => {
-  const id = e.target.id; if (!isEp(id) || S.activeField === id) return;
-  S.activeField = id; S.draft = getEp(id) ? getEp(id).label : '';
-  S.suggest = getEp(id) ? [] : quickSuggest();
-  if (S.suggest.length) render();
+  const id = e.target.id;
+  if (id === 'q') { if (!S.qOpen && S.q.trim() && S.chip == null) { S.qOpen = true; S.popK = -1; refresh(); } return; }
+  if (!isEp(id) || S.activeField === id) return;
+  S.activeField = id; S.draft = getEp(id) ? getEp(id).label : ''; S.popK = -1; S.pred = null;
+  S.suggest = getEp(id) ? [] : quickSuggest(); S.suggestFor = '';
+  refresh();
 });
 $('#body').addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') {
-    if (e.target.id === 'q') { e.preventDefault(); clearTimeout(deb); if (S.hits.length) chooseHit(S.hits[0]); else doSearch(S.q, 'q'); }
-    if (isEp(e.target.id) && S.suggest.length) { e.preventDefault(); chooseSuggestion(0); }
+  const el = e.target, id = el.id;
+  if (!(id === 'q' || isEp(id)) || e.isComposing) return;
+  const p = S.pred && S.pred.id === id && S.pred.typed === el.value && S.pred.rest ? S.pred : null;
+  const atEnd = el.selectionStart === el.value.length && el.selectionEnd === el.value.length;
+  if (p && atEnd && ((e.key === 'Tab' && !e.shiftKey) || e.key === 'ArrowRight')) { e.preventDefault(); takeWord(id, p.word); return; }
+  const n = popOpen(id) ? Math.min(id === 'q' ? POP : S.draft.trim() ? POP_D : 8, id === 'q' ? S.hits.length : S.suggest.length) : 0;
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && n) { e.preventDefault(); S.popK = e.key === 'ArrowDown' ? (S.popK + 1) % n : (S.popK <= 0 ? n - 1 : S.popK - 1); refresh(); return; }
+  if (e.key === 'ArrowDown' && id === 'q' && !n && S.q.trim()) { e.preventDefault(); S.qOpen = true; refresh(); return; }
+  if (e.key === 'Enter') { e.preventDefault(); enterOn(id); return; }
+  if (e.key === 'Escape') { // the first press hides the grey word, the next the pop-up (not the search box's own clear)
+    if (p && atEnd) { e.preventDefault(); S.pred = null; syncGhost(); return; }
+    if (id === 'q' && popOpen('q')) { e.preventDefault(); S.qOpen = false; S.popK = -1; refresh(); return; }
+    if (S.activeField) { S.suggest = []; S.popK = -1; refresh(); }
   }
-  if (e.key === 'Escape' && S.activeField) { S.suggest = []; render(); }
 });
 $('#body').addEventListener('click', (e) => {
+  const acc = e.target.closest('[data-accept]');
+  if (acc) { const p = S.pred; if (p && p.id === acc.dataset.accept && p.rest) takeWord(p.id, p.word); return; }
   const t = e.target.closest('button, li[data-step]'); if (!t) return;
   const d = t.dataset;
-  if (t.id === 'qclear') { S.q = ''; S.hits = []; setHits([]); render(); $('#q') && $('#q').focus(); return; }
+  if (d.word != null) { const p = S.pred; if (p && p.alts[+d.word]) takeWord(p.id, p.alts[+d.word].phrase); return; }
+  if (t.id === 'pop-all') { S.qOpen = false; S.popK = -1; render(); return; }
+  if (t.id === 'qclear') { S.q = ''; S.hits = []; S.hitsFor = ''; S.qOpen = false; S.pred = null; S.pick = null; clearTimeout(deb); setHits([]); render(); $('#q') && $('#q').focus(); return; }
   if (d.try != null) { S.q = TRY[+d.try]; S.chip = null; render(); doSearch(S.q, 'q'); return; }
   if (d.chip != null) { const i = +d.chip; S.chip = S.chip === i ? null : i; S.q = ''; S.card = null;
     if (S.chip == null) { S.hits = []; S.needZoom = false; } else { const r = chipSearch(CHIPS[i]); S.hits = r.list; S.needZoom = r.needZoom; }
@@ -1719,6 +1907,7 @@ $('#body').addEventListener('click', (e) => {
 });
 function chooseHit(h) {
   if (!h) return;
+  S.qOpen = false; S.popK = -1; S.pred = null; S.pick = null;
   if (h.src === 'pack' && h.kind === 'place') openCard(packPlaceCard(h.i));
   else { const card = { kind: h.kind, src: h.src, name: h.name, cat: h.cat, g: h.g, addr: h.addr, ll: h.ll, extent: h.extent, type: h.type, osm: h.osm, zoom: h.zoom }; openCard(card); addRecent(card); if (!card.addr && h.src === 'tiles') reverse(card); }
 }
@@ -1730,7 +1919,7 @@ function chooseSuggestion(k) {
   const h = S.suggest[k]; if (!h) return;
   const which = S.activeField || (S.from ? 'to' : 'from');
   setEp(which, { lon: h.ll[0], lat: h.ll[1], label: h.name });
-  S.suggest = []; S.activeField = null; S.draft = '';
+  S.suggest = []; S.suggestFor = ''; S.activeField = null; S.draft = ''; S.popK = -1; S.pred = null; S.pick = null;
   render(); planRoute();
   const next = ['from', 'to'].find(id => id !== which && !getEp(id));
   if (next) { const el = document.getElementById(next); el && el.focus(); }
