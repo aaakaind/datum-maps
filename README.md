@@ -30,6 +30,8 @@ device to use with no connection. No account, no ads, no analytics.
 | Live traffic (optional) | With your own TomTom key: traffic-aware driving routes and a flow and incident overlay | TomTom, only once a key is saved |
 | Search anywhere | Photon geocoder, biased to the map centre; falls back to downloaded areas and the city catalog when offline | Photon (komoot public server) |
 | Type-ahead in address fields | In Find, From, To and stop fields the rest of the word being typed shows greyed (Tab, → or a tap takes it, and after a space it offers the next word, such as the street type or the city), up to three whole words or street names sit above the suggestions as chips, and a few places pop up under the field (↑↓ and Enter on a keyboard). Words come from the suggestions on screen, saved and recent places, the region pack and places seen this session (`js/predict.js`). Enter only takes a suggestion that fits what was typed; otherwise it searches the text first | Nothing extra: the words come from searches DATUM already makes |
+| Settings | Gear button (or Settings in the footer): theme (follow the device, light or dark), kilometres or miles (screen and voice), world view (3D globe by default, or the flat Equal Earth map), 3D buildings and terrain on start, type-ahead switches, default travel mode and what to avoid, spoken directions, keeping the screen on, the pop-out window, Android Auto setup, and your data: remember or clear recent searches, saved places and trip history | Nothing: settings stay in the browser (`datum.settings`) |
+| Pop-out during a trip (Android app) | Leave the app while navigating and the next turn stays on screen in a small picture-in-picture window; the app also follows the phone's dark mode live, without restarting a trip | Nothing |
 | Directions anywhere | Valhalla routing with turn-by-turn steps and alternatives, when the trip is not inside one downloaded area | Valhalla on the FOSSGIS public server |
 | World view in the Equal Earth projection | Zoomed out, the world is drawn with d3-geo in Equal Earth, the area-true projection the UN General Assembly backed on 4 September 2026 | DATUM's own site (`data/world.json`) |
 | Installable, starts offline | Web app manifest and a service worker that keeps the app shell | DATUM's own site |
@@ -54,6 +56,7 @@ npm start          # python3 -m http.server 8080
 npm test           # engine tests, Node 20+, no dependencies
 node tests/e2e/plan.e2e.js   # browser test of traffic, stop order and history; needs Playwright
 node tests/e2e/predict.e2e.js   # browser test of type-ahead in the address fields; needs Playwright
+node tests/e2e/settings.e2e.js  # browser test of the Settings screen; needs Playwright
 node tests/e2e/sos.e2e.js       # browser test of the SOS call lock; needs Playwright
 ```
 

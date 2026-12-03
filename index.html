@@ -268,6 +268,27 @@ button,input{font:inherit;color:inherit}
 .about-card p{margin:0;max-width:64ch;line-height:1.55}
 .about-card ul{margin:0;padding-left:18px;line-height:1.55;max-width:64ch}
 .about-card section{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--rule);padding-top:12px}
+/* settings: one row per setting, the choice on the right */
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;min-height:40px}
+.set-row>span{flex:1 1 180px;line-height:1.35}
+.set-row>span small{display:block;color:var(--ink-2);font-size:12.5px;margin-top:2px}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:var(--r-pill);overflow:hidden;flex:none}
+.seg button{border:0;background:var(--card);color:var(--ink);font:500 13px/1 var(--body);padding:8px 12px;cursor:pointer;min-height:36px}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+.tog{flex:none;width:52px;height:30px;border-radius:15px;border:2px solid var(--ink);background:var(--card);position:relative;cursor:pointer;padding:0}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--ink);transition:transform .15s}
+.tog[aria-checked="true"]{background:var(--red)}
+.tog[aria-checked="true"]::after{transform:translateX(22px);background:var(--on-red)}
+.set-steps{margin:0;padding-left:20px;line-height:1.55}
+/* pop-out window during a trip (Android picture-in-picture): just the next turn over the map */
+.pip #panel,.pip .tools,.pip .strip,.pip .readout,.pip .matt,.pip #nav-bot,.pip .offline-flag,.pip .about,.pip #toast{display:none!important}
+.pip .nav-top{top:4px;left:4px;right:4px;padding:6px 8px;grid-template-columns:36px 1fr;gap:8px;border-radius:12px}
+.pip .nav-arrow{width:36px;height:36px;border-width:1.5px}
+.pip .nav-arrow svg{width:22px;height:22px}
+.pip .nav-dist{font-size:20px}
+.pip .nav-road{font-size:12px;margin-top:1px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pip .nav-then{display:none}
 
 /* v0.3: offline areas, route options, navigation */
 .arow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:9px 2px}
@@ -384,7 +405,7 @@ a.btn.primary{color:var(--on-red)}
     <span class="k">Equal Earth · areas true to scale</span>
     <span class="v">The world projection backed by the UN General Assembly on 4 September 2026.<span class="hint"> Click a place to zoom in.</span></span>
   </div>
-  <div class="matt"><a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · Data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <button id="about-m" style="border:0;background:none;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer">About</button></div>
+  <div class="matt"><a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · Data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <button id="about-m" style="border:0;background:none;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer">About</button> · <button id="set-m" style="border:0;background:none;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer">Settings</button></div>
 
   <div class="offline-flag" id="offline-flag" hidden>Offline · stored maps only</div>
   <div class="nav-top" id="nav-top" hidden aria-live="polite">
@@ -427,19 +448,26 @@ a.btn.primary{color:var(--on-red)}
     <button class="tool" id="tloc" aria-pressed="false" aria-label="Show my location"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="2"/></svg></button>
     <button class="tool" id="tterrain" aria-pressed="false" aria-label="Toggle terrain relief"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19.5l6.5-11 4 6.5 2.5-3.5 7 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
     <button class="tool" id="tmeasure" aria-pressed="false" aria-label="Measure distance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16.5L16.5 3l4.5 4.5L7.5 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7.4 12.1l2 2M10.1 9.4l2 2M12.8 6.7l2 2" stroke="currentColor" stroke-width="1.8"/></svg></button>
+    <button class="tool" id="tset" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button class="tool" id="tinfo" aria-label="About DATUM">i</button>
   </div>
 
   <footer class="strip">
     <div class="ruler"><div class="bar" id="rulerbar"><i></i><i></i><i></i><i></i></div><span id="rulerlab">—</span></div>
     <div class="att"><a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · Search <a href="https://photon.komoot.io" target="_blank" rel="noopener">Photon</a> · Routing <a href="https://valhalla.github.io/valhalla/" target="_blank" rel="noopener">Valhalla</a> by FOSSGIS · World view <a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">Natural Earth</a><span id="att-pack" hidden> · Region pack: Overture Maps Foundation</span><span id="att-traffic" hidden> · Traffic © TomTom</span><span id="att-terrain" hidden> · Terrain <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (Mapzen, AWS Open Data)</span></div>
-    <button id="about-link">About DATUM</button>
+    <button id="set-link">Settings</button><button id="about-link">About DATUM</button>
   </footer>
 
   <div class="ctx" id="ctx" role="menu" aria-label="Map point menu" hidden></div>
   <div class="measure-box" id="measure-box" role="status" hidden><span class="label">Distance</span><span class="v" id="measure-v">—</span><button class="xbtn" id="measure-undo">UNDO</button><button class="btn sm" id="measure-done">Done</button></div>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+  <div class="about" id="settings" hidden>
+    <div class="about-card" role="dialog" aria-modal="true" aria-labelledby="set-h">
+      <div class="brand"><h2 id="set-h">Settings</h2><button class="btn" id="set-close">Close</button></div>
+      <div id="set-body" style="display:flex;flex-direction:column;gap:14px"></div>
+    </div>
+  </div>
   <div class="about" id="about" hidden>
     <div class="about-card" role="dialog" aria-modal="true" aria-labelledby="about-h">
       <div class="brand"><h2 id="about-h">DATUM</h2><button class="btn" id="about-close">Close</button></div>
@@ -613,6 +641,31 @@ S.saved = store.get('saved', []).filter(x => x && Array.isArray(x.ll));
 S.recent = store.get('recent', []).filter(x => x && Array.isArray(x.ll));
 const keyOf = (c) => `${(+c.ll[0]).toFixed(5)},${(+c.ll[1]).toFixed(5)}`;
 function slim(c) { return { name: c.name, ll: [+(+c.ll[0]).toFixed(6), +(+c.ll[1]).toFixed(6)], cat: c.cat || '', g: c.g || 'place', addr: c.addr || c.near || '', kind: c.kind === 'pin' ? 'pin' : (c.kind || 'place') }; }
+// ---- settings: kept in this browser only
+const SET_DEF = { theme:'auto', units:'metric', world:'globe', three:false, terrain:false, wordFinish:true, popup:true,
+  mode:'walk', avoid:{ tolls:false, highways:false, ferries:false }, voice:true, wake:true, pip:true, keepRecent:true, keepTrips:true };
+const SET = Object.assign({}, SET_DEF, store.get('settings', {}));
+SET.avoid = Object.assign({}, SET_DEF.avoid, SET.avoid);
+const saveSet = () => store.set('settings', SET);
+if (MODES[SET.mode]) S.mode = SET.mode;
+S.opts.avoid = { ...SET.avoid };
+// Theme: follow the device, or always light or dark. The Android app tells the page the phone's
+// own dark mode through datumSystemDark(), since its WebView does not follow it by itself.
+let SYS_DARK = null;
+function applyTheme() {
+  const el = document.documentElement;
+  if (SET.theme === 'light' || SET.theme === 'dark') el.dataset.theme = SET.theme;
+  else if (SYS_DARK != null) el.dataset.theme = SYS_DARK ? 'dark' : 'light';
+  else delete el.dataset.theme;
+  const dark = el.dataset.theme ? el.dataset.theme === 'dark' : DARK.matches;
+  for (const m of document.querySelectorAll('meta[name="theme-color"]')) m.content = dark ? '#15130F' : '#F3EEE4';
+}
+window.datumSystemDark = (on) => { SYS_DARK = !!on; applyTheme(); };
+applyTheme();
+// The Android app listens on DatumApp (only for DATUM's own pages): trips, pop-out, Android Auto.
+const APP = window.DatumApp && typeof window.DatumApp.postMessage === 'function' ? window.DatumApp : null;
+const appSay = (o) => { try { if (APP) APP.postMessage(JSON.stringify(o)); } catch {} };
+window.datumPip = (on) => { document.documentElement.classList.toggle('pip', !!on); try { map && map.resize(); } catch {} };
 function isSaved(c) { const k = keyOf(c); return S.saved.some(x => keyOf(x) === k); }
 function toggleSave(c) {
   const k = keyOf(c), was = isSaved(c);
@@ -620,7 +673,7 @@ function toggleSave(c) {
   store.set('saved', S.saved); render(); toast(was ? 'Removed from saved places' : 'Saved on this device');
 }
 function addRecent(c) {
-  if (!c || c.kind === 'pin') return;
+  if (!c || c.kind === 'pin' || !SET.keepRecent) return;
   const k = keyOf(c); S.recent = [slim(c), ...S.recent.filter(x => keyOf(x) !== k)].slice(0, 8); store.set('recent', S.recent);
 }
 // ---- trip history: localStorage only, never sent anywhere
@@ -630,7 +683,7 @@ const tripKey = (t) => [t.mode, ...[t.from, ...(t.stops || []), t.to].map(p => p
 S.trips = store.get('trips', []).filter(t => t && t.from && t.to && Array.isArray(t.from.ll) && Array.isArray(t.to.ll));
 function currentTrip(r) { return { at: Date.now(), mode: S.mode, from: epSlim(S.from), to: epSlim(S.to), stops: S.stops.filter(Boolean).map(epSlim), dist: Math.round(r.dist), sec: Math.round(r.seconds) }; }
 function recordTrip(r) {
-  if (!r || !r.coords || !S.from || !S.to) return;
+  if (!r || !r.coords || !S.from || !S.to || !SET.keepTrips) return;
   const t = currentTrip(r), k = tripKey(t), old = S.trips.find(x => tripKey(x) === k);
   if (old && old.done) t.done = old.done;
   S.trips = [t, ...S.trips.filter(x => x !== old)].slice(0, 30); store.set('trips', S.trips);
@@ -651,9 +704,11 @@ function geoDist(a, b) {
   const h = Math.sin(dt / 2) ** 2 + Math.cos(t1) * Math.cos(t2) * Math.sin(dl / 2) ** 2;
   return 2 * R_EARTH * Math.asin(Math.min(1, Math.sqrt(h)));
 }
-function fmtDist(m) { return m < 950 ? `${Math.max(10, Math.round(m / 10) * 10)} m` : m < 99500 ? `${(m / 1000).toFixed(m < 9950 ? 1 : 0)} km` : `${fmtCount(Math.round(m / 1000))} km`; }
+const IMP = () => SET.units === 'imperial';
+function fmtMi(m, fine) { const mi = m / 1609.344; return mi < 0.1 ? `${Math.max(10, Math.round(m * 3.28084 / 10) * 10)} ft` : mi < 100 ? `${mi.toFixed(fine || mi < 9.95 ? 1 : 0)} mi` : `${fmtCount(Math.round(mi))} mi`; }
+function fmtDist(m) { if (IMP()) return fmtMi(m); return m < 950 ? `${Math.max(10, Math.round(m / 10) * 10)} m` : m < 99500 ? `${(m / 1000).toFixed(m < 9950 ? 1 : 0)} km` : `${fmtCount(Math.round(m / 1000))} km`; }
 function fmtTime(s) { const m = Math.max(1, Math.round(s / 60)); if (m < 60) return `${m} min`; const h = Math.floor(m / 60); return h < 48 ? `${h} h ${String(m % 60).padStart(2, '0')} min` : `${Math.round(h / 24)} days`; }
-function fmtKm(m) { return m < 1000 ? `${Math.round(m / 10) * 10} m` : m < 100000 ? `${(m / 1000).toFixed(1)} km` : `${fmtCount(Math.round(m / 1000))} km`; }
+function fmtKm(m) { if (IMP()) return fmtMi(m, true); return m < 1000 ? `${Math.round(m / 10) * 10} m` : m < 100000 ? `${(m / 1000).toFixed(1)} km` : `${fmtCount(Math.round(m / 1000))} km`; }
 function inBBox(pt, b) { return pt && pt.lon >= b[0] && pt.lon <= b[2] && pt.lat >= b[1] && pt.lat <= b[3]; }
 function centerLL() { const c = map ? map.getCenter() : { lng: START.center[0], lat: START.center[1] }; return [c.lng, c.lat]; }
 const tok = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -1043,7 +1098,7 @@ function lexicons(list) {
   return out;
 }
 function predictFor(id, text, list) {
-  const r = text && text.trim() ? PRED.complete(text, lexicons(list)) : null;
+  const r = SET.wordFinish && text && text.trim() ? PRED.complete(text, lexicons(list)) : null;
   S.pred = r ? { id, typed: text, ...r } : null;
 }
 function predictNow(id) {
@@ -1057,7 +1112,7 @@ function settle(target, q) {
   const list = target === 'q' ? S.hits : S.suggest; if (!list.length) return;
   if (target === 'q') chooseHit(list[0]); else chooseSuggestion(0);
 }
-const popOpen = (id) => id === 'q' ? S.qOpen && !!S.q.trim() && S.chip == null && !S.card
+const popOpen = (id) => id === 'q' ? SET.popup && S.qOpen && !!S.q.trim() && S.chip == null && !S.card
   : S.activeField === id && (S.suggest.length > 0 || !!(S.pred && S.pred.id === id && S.pred.alts.length));
 function taInput(id, value, attrs) {
   const open = popOpen(id), ad = open && S.popK >= 0 ? ` aria-activedescendant="pop-${id}-${S.popK}"` : '';
@@ -1994,6 +2049,88 @@ $('#tab-dirs').addEventListener('click', () => { clearIso(); S.tab = 'dirs'; S.c
 $('#tab-off').addEventListener('click', openOffline);
 $('#tab-sos').addEventListener('click', openSOS);
 $('#handle').addEventListener('click', () => $('#panel').classList.toggle('collapsed'));
+// ================================================================== SETTINGS
+// Every choice is kept in this browser (localStorage 'datum.settings') and takes effect at once.
+const SEG = (key, opts, label) => `<div class="seg" role="group" aria-label="${esc(label)}">${opts.map(([v, t]) => `<button data-set="${key}" data-val="${v}" aria-pressed="${SET[key] === v}">${t}</button>`).join('')}</div>`;
+const TOG = (key, label, on = SET[key]) => `<button class="tog" role="switch" data-tog="${key}" aria-checked="${!!on}" aria-label="${esc(label)}"></button>`;
+const ROW = (title, sub, ctl) => `<div class="set-row"><span>${title}${sub ? `<small>${sub}</small>` : ''}</span>${ctl}</div>`;
+let clearArm = null, clearT;
+function setHTML() {
+  const n = { recent: S.recent.length, saved: S.saved.length, trips: S.trips.length };
+  const clr = (k, what) => `<button class="btn sm" data-clr="${k}" ${n[k] ? '' : 'disabled'}>${clearArm === k ? `Tap again to clear ${n[k]}` : 'Clear'}</button>`;
+  const avoid = `<div class="chips">${['tolls', 'highways', 'ferries'].map(k => `<button class="chip" data-savoid="${k}" aria-pressed="${SET.avoid[k]}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>`;
+  return `<section><h3>Appearance</h3>`
+    + ROW('Theme', SET.theme === 'auto' ? 'Follows your device: light by day, dark at night if your phone is set that way' : '', SEG('theme', [['auto', 'Device'], ['light', 'Light'], ['dark', 'Dark']], 'Theme'))
+    + ROW('Units', '', SEG('units', [['metric', 'Kilometres'], ['imperial', 'Miles']], 'Units'))
+    + `</section><section><h3>Map</h3>`
+    + ROW('World view', 'What you see zoomed all the way out', SEG('world', [['globe', '3D globe'], ['flat', 'Flat map']], 'World view'))
+    + ROW('3D buildings', 'Buildings rise when you zoom into a street', TOG('three', '3D buildings'))
+    + ROW('Terrain relief', 'Hills and mountains in 3D, with shading', TOG('terrain', 'Terrain relief'))
+    + `</section><section><h3>Search</h3>`
+    + ROW('Finish words as I type', 'The rest of the word shows greyed; Tab, → or a tap takes it', TOG('wordFinish', 'Finish words as I type'))
+    + ROW('Pop up suggestions', 'A few places appear under the search box while you type', TOG('popup', 'Pop up suggestions'))
+    + `</section><section><h3>Directions and navigation</h3>`
+    + ROW('Travel by', 'Used for new directions', SEG('mode', Object.entries(MODES).map(([k, m]) => [k, m.label]), 'Default travel mode'))
+    + `<div style="display:flex;flex-direction:column;gap:8px"><span>Avoid by default</span>${avoid}</div>`
+    + ROW('Spoken directions', '', TOG('voice', 'Spoken directions'))
+    + ROW('Keep the screen on during a trip', '', TOG('wake', 'Keep the screen on during a trip'))
+    + ROW('Pop out when I leave the app', APP ? 'During a trip, the next turn stays on screen in a small window' : 'In the DATUM Android app, the next turn stays on screen in a small window during a trip', TOG('pip', 'Pop out when I leave the app'))
+    + `</section><section><h3>Android Auto</h3>`
+    + `<p class="note">DATUM shows on your car's screen with Android Auto: search, directions and turn-by-turn with voice. Because the app is installed from outside the Play Store, Android Auto needs one switch turned on first:</p>`
+    + `<ol class="set-steps"><li>Open Android Auto settings (Settings › Connected devices › Android Auto${APP ? ', or the button below' : ''}).</li><li>Scroll to <b>Version</b> and tap it ten times, then allow developer settings.</li><li>From the ⋮ menu choose <b>Developer settings</b> and turn on <b>Unknown sources</b>.</li><li>Connect to your car. DATUM is in the app list; allow location on the phone when asked.</li></ol>`
+    + (APP ? `<div class="btnrow"><button class="btn primary" id="set-auto">Open Android Auto</button></div>` : `<p class="note">Android Auto needs the DATUM Android app; this page alone cannot show on a car screen.</p>`)
+    + `</section><section><h3>Your data</h3><p class="note">All of this stays on this device; none of it is sent anywhere.</p>`
+    + ROW('Remember recent searches', '', TOG('keepRecent', 'Remember recent searches'))
+    + ROW('Remember trips', 'Used to show how long trips really took', TOG('keepTrips', 'Remember trips'))
+    + ROW(`Recent searches <small>${n.recent} kept</small>`, '', clr('recent'))
+    + ROW(`Saved places <small>${n.saved} kept</small>`, '', clr('saved'))
+    + ROW(`Trip history <small>${n.trips} kept</small>`, '', clr('trips'))
+    + ROW('Offline areas', 'Maps kept on this device for use with no connection', `<button class="btn sm" id="set-off">Manage</button>`)
+    + `</section><section><div class="btnrow"><button class="btn" id="set-reset">Reset all settings</button><button class="btn" id="set-about">About DATUM</button></div></section>`;
+}
+const drawSet = () => { const b = $('#set-body'), y = b.parentElement.scrollTop; b.innerHTML = setHTML(); b.parentElement.scrollTop = y; };
+function openSettings() { clearArm = null; drawSet(); $('#settings').hidden = false; $('#set-close').focus(); }
+const closeSettings = () => { $('#settings').hidden = true; };
+// Apply one changed setting right away.
+function applySet(key) {
+  saveSet();
+  if (key === 'theme') applyTheme();
+  if (key === 'units') { DATUM.nav.units = SET.units; if (map) updateReadout(); render(); }
+  if (key === 'world') { if (SET.world === 'flat' && map && !S.world && map.getZoom() < 2.2) showWorld(); if (SET.world === 'globe' && S.world) enterMap(worldCentre(), 1.8); }
+  if (key === 'three' && S.three !== SET.three) set3D(SET.three, false);
+  if (key === 'terrain' && S.terrain !== SET.terrain) setTerrain(SET.terrain, false);
+  if (key === 'mode' && !S.route && !NAV.on) { S.mode = SET.mode; render(); }
+  if (key === 'avoid' && !S.route) S.opts.avoid = { ...SET.avoid };
+  if (key === 'voice') { NAV.mute = !SET.voice; $('#nav-mute').textContent = NAV.mute ? 'Voice off' : 'Voice on'; $('#nav-mute').setAttribute('aria-pressed', NAV.mute); if (NAV.mute) try { speechSynthesis.cancel(); } catch {} }
+  if (key === 'pip' && NAV.on) appSay({ trip: true, pip: SET.pip });
+  if (key === 'wordFinish' || key === 'popup') { S.pred = null; S.qOpen = false; }
+}
+DATUM.nav.units = SET.units;
+$('#settings').addEventListener('click', (e) => {
+  if (e.target.id === 'settings') return closeSettings();
+  const t = e.target.closest('button'); if (!t) return;
+  const d = t.dataset;
+  if (t.id === 'set-close') return closeSettings();
+  if (d.set) { SET[d.set] = d.val; applySet(d.set); return drawSet(); }
+  if (d.tog) { SET[d.tog] = !SET[d.tog]; applySet(d.tog); return drawSet(); }
+  if (d.savoid) { SET.avoid[d.savoid] = !SET.avoid[d.savoid]; applySet('avoid'); return drawSet(); }
+  if (d.clr) {
+    // two taps: the first arms the button, the second clears
+    if (clearArm !== d.clr) { clearArm = d.clr; clearTimeout(clearT); clearT = setTimeout(() => { clearArm = null; if (!$('#settings').hidden) drawSet(); }, 4000); return drawSet(); }
+    clearArm = null; S[d.clr] = []; store.set(d.clr, []); render(); toast('Cleared'); return drawSet();
+  }
+  if (t.id === 'set-auto') { appSay({ openAuto: true }); return; }
+  if (t.id === 'set-off') { closeSettings(); openOffline(); return; }
+  if (t.id === 'set-about') { closeSettings(); openAbout(); return; }
+  if (t.id === 'set-reset') {
+    const keep = { keepRecent: SET.keepRecent, keepTrips: SET.keepTrips };
+    Object.assign(SET, structuredClone(SET_DEF), keep); for (const k of ['theme', 'units', 'world', 'three', 'terrain', 'voice', 'mode', 'avoid']) applySet(k);
+    toast('Settings reset'); return drawSet();
+  }
+});
+$('#tset').addEventListener('click', openSettings);
+$('#set-link').addEventListener('click', openSettings);
+$('#set-m').addEventListener('click', openSettings);
 const openAbout = () => { $('#about').hidden = false; $('#about-close').focus(); };
 $('#about-link').addEventListener('click', openAbout);
 $('#tinfo').addEventListener('click', openAbout);
@@ -2001,20 +2138,22 @@ $('#about-m').addEventListener('click', openAbout);
 $('#about-close').addEventListener('click', () => { $('#about').hidden = true; });
 $('#about').addEventListener('click', (e) => { if (e.target.id === 'about') $('#about').hidden = true; });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { $('#about').hidden = true; closeCtx(); if (S.measure) stopMeasure(); }
+  if (e.key === 'Escape') { $('#about').hidden = true; closeSettings(); closeCtx(); if (S.measure) stopMeasure(); }
   const typing = e.target.closest && e.target.closest('input, textarea, select, [contenteditable]');
   if (e.key === '/' && !typing && !NAV.on && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); S.tab = 'search'; S.card = null; setMarker('sel', null); $('#panel').classList.remove('collapsed'); render(); const q = $('#q'); q && q.focus(); }
 });
 $('#zin').addEventListener('click', () => { if (!map) return; if (S.world) { enterMap(worldCentre(), 2.6); return; } map.zoomIn(); });
-$('#zout').addEventListener('click', () => { if (!map || S.world) return; if (map.getZoom() <= 2.05) showWorld(); else map.zoomOut(); });
+$('#zout').addEventListener('click', () => { if (!map || S.world) return; if (SET.world === 'flat' && map.getZoom() <= 2.05) showWorld(); else map.zoomOut(); });
 $('#tworld').addEventListener('click', () => { if (S.world) enterMap(worldCentre(), 2.6); else showWorld(); });
-$('#t3d').addEventListener('click', () => {
-  if (!map) return; hideWorld(); S.three = !S.three; $('#t3d').setAttribute('aria-pressed', S.three);
+function set3D(on, move = true) {
+  if (!map) return; if (move) hideWorld(); S.three = on; $('#t3d').setAttribute('aria-pressed', S.three);
+  if (!move) { map.setLayoutProperty('buildings-3d', 'visibility', on ? 'visible' : 'none'); if (on) { map.dragRotate.enable(); map.touchZoomRotate.enableRotation(); } return; }
   map.setLayoutProperty('buildings-3d', 'visibility', S.three ? 'visible' : 'none');
   if (S.three) { map.dragRotate.enable(); map.touchZoomRotate.enableRotation(); map.easeTo({ pitch: 58, bearing: -18, zoom: Math.max(map.getZoom(), 15.6), duration: 900 }); }
   else if (S.terrain) map.easeTo({ pitch: 50, duration: 700 });
   else { map.dragRotate.disable(); map.touchZoomRotate.disableRotation(); map.easeTo({ pitch: 0, bearing: 0, duration: 700 }); }
-});
+}
+$('#t3d').addEventListener('click', () => set3D(!S.three));
 
 // ================================================================== READOUT, GRATICULE TICKS, SCALE RULER
 const canvas = $('#ticks'), ctx = canvas.getContext('2d');
@@ -2057,6 +2196,13 @@ function updateReadout() {
   const mpp = 40075016.686 * Math.cos(c.lat * Math.PI / 180) / (512 * Math.pow(2, z));
   const sc = mpp * 96 / 0.0254, scale = sc > 1e6 ? Math.round(sc / 1e5) * 1e5 : sc > 1e4 ? Math.round(sc / 1000) * 1000 : Math.round(sc / 100) * 100;
   $('#spec').textContent = `Z ${z.toFixed(1)} · WGS 84 · 1:${fmtCount(scale)}`;
+  if (IMP()) { // feet up to a tenth of a mile, then miles
+    const nice = [[50, 'ft'], [100, 'ft'], [200, 'ft'], [500, 'ft'], [0.1, 'mi'], [0.2, 'mi'], [0.5, 'mi'], [1, 'mi'], [2, 'mi'], [5, 'mi'], [10, 'mi'], [20, 'mi'], [50, 'mi'], [100, 'mi'], [200, 'mi'], [500, 'mi'], [1000, 'mi']];
+    const len = ([v, u]) => (u === 'ft' ? v * 0.3048 : v * 1609.344);
+    let k = nice[0]; for (const n of nice) if (len(n) / mpp <= 150) k = n;
+    $('#rulerbar').style.width = (len(k) / mpp).toFixed(1) + 'px'; $('#rulerlab').textContent = `${fmtCount(k[0])} ${k[1]}`;
+    return;
+  }
   const nice = [10, 20, 50, 100, 200, 250, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000, 2000000];
   let m = nice[0]; for (const n of nice) if (n / mpp <= 150) m = n;
   $('#rulerbar').style.width = (m / mpp).toFixed(1) + 'px';
@@ -2182,7 +2328,7 @@ fetch('data/world.json').then(r => { if (!r.ok) throw new Error(`world.json retu
   .catch(err => { console.warn('DATUM world view unavailable:', err.message); hideWorld(); });
 
 // ================================================================== MY LOCATION + TURN-BY-TURN NAVIGATION
-const NAV = { on: false, sim: false, tr: null, watch: null, timer: null, offN: 0, lastRe: 0, said: new Set(), mute: false, follow: true, wake: null, simM: 0, simRate: 5, busy: false, arrived: false };
+const NAV = { on: false, sim: false, tr: null, watch: null, timer: null, offN: 0, lastRe: 0, said: new Set(), mute: !SET.voice, follow: true, wake: null, simM: 0, simRate: 5, busy: false, arrived: false };
 let puck = null, locWatch = null;
 const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V6M5.5 11.5L12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg>';
 const FLAG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg>';
@@ -2220,7 +2366,9 @@ function startNav(sim) {
   Object.assign(NAV, { on: true, sim: !!sim, tr: new DATUM.nav.Tracker(r), offN: 0, said: new Set(), follow: true, simM: 0, arrived: false, busy: false, lastRe: Date.now(), t0: Date.now(), est: r.seconds, tripKey: null });
   if (!sim && S.from && S.to) { recordTrip(r); NAV.tripKey = tripKey(currentTrip(r)); }
   $('#sheet').classList.add('is-nav'); $('#nav-top').hidden = false; $('#nav-bot').hidden = false; $('#nav-center').hidden = true;
-  try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { NAV.wake = w; }).catch(() => {}); } catch {}
+  try { if (SET.wake && navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { NAV.wake = w; }).catch(() => {}); } catch {}
+  appSay({ trip: true, pip: SET.pip });
+  $('#nav-mute').textContent = NAV.mute ? 'Voice off' : 'Voice on'; $('#nav-mute').setAttribute('aria-pressed', NAV.mute);
   map.dragRotate.enable(); map.touchZoomRotate.enableRotation();
   speak(r.steps[0] ? (r.steps[0].say || DATUM.nav.say(r.steps[0])) : '');
   navFix(r.coords[0][0], r.coords[0][1], 5, 0, null, true);
@@ -2275,7 +2423,7 @@ function navPaint(st, speed) {
   const eta = new Date(Date.now() + st.remainingS * 1000);
   $('#nav-eta').textContent = eta.toLocaleTimeString('en-CA', { hour: '2-digit', minute: '2-digit', hour12: false });
   $('#nav-rem').textContent = `${fmtTime(st.remainingS)} · ${fmtDist(st.remainingM)}`;
-  const sp = $('#nav-speed'); if (speed != null && !isNaN(speed) && !NAV.sim) { sp.hidden = false; sp.innerHTML = `${Math.round(speed * 3.6)}<small>KM/H</small>`; } else sp.hidden = true;
+  const sp = $('#nav-speed'); if (speed != null && !isNaN(speed) && !NAV.sim) { sp.hidden = false; sp.innerHTML = IMP() ? `${Math.round(speed * 2.23694)}<small>MPH</small>` : `${Math.round(speed * 3.6)}<small>KM/H</small>`; } else sp.hidden = true;
 }
 function endNav() {
   if (!NAV.on) return;
@@ -2283,6 +2431,7 @@ function endNav() {
   if (NAV.watch != null) { navigator.geolocation.clearWatch(NAV.watch); NAV.watch = null; }
   try { if (NAV.wake) NAV.wake.release(); } catch {} NAV.wake = null;
   try { speechSynthesis.cancel(); } catch {}
+  appSay({ trip: false }); datumPip(false);
   $('#sheet').classList.remove('is-nav'); $('#nav-top').hidden = true; $('#nav-bot').hidden = true;
   if (locWatch == null) setPuck(null);
   if (!S.three) { map.dragRotate.disable(); map.touchZoomRotate.disableRotation(); }
@@ -2442,7 +2591,7 @@ function syncMeasure() {
   if (pts.length > 1) feats.unshift({ type:'Feature', properties:{}, geometry:{ type:'LineString', coordinates: pts } });
   map.getSource('measure').setData({ type:'FeatureCollection', features: feats });
   let m = 0; for (let i = 1; i < pts.length; i++) m += geoDist(pts[i - 1], pts[i]);
-  $('#measure-v').textContent = pts.length < 2 ? 'Tap the map' : m < 1000 ? `${m.toFixed(m < 100 ? 1 : 0)} m` : `${(m / 1000).toFixed(m < 100000 ? 2 : 0)} km`;
+  $('#measure-v').textContent = pts.length < 2 ? 'Tap the map' : IMP() ? fmtMi(m, true) : m < 1000 ? `${m.toFixed(m < 100 ? 1 : 0)} m` : `${(m / 1000).toFixed(m < 100000 ? 2 : 0)} km`;
   $('#measure-undo').hidden = !pts.length;
 }
 $('#tmeasure').addEventListener('click', () => { if (!map || NAV.on) return; if (S.measure) stopMeasure(); else startMeasure(); });
@@ -2558,7 +2707,7 @@ try { map = new maplibregl.Map({
 if (map) {
 map.touchZoomRotate.disableRotation();
 map.on('move', () => { updateReadout(); drawTicks(); });
-map.on('zoomend', (e) => { if (!S.world && e.originalEvent && map.getZoom() < 1.6) showWorld(); });
+map.on('zoomend', (e) => { if (SET.world === 'flat' && !S.world && e.originalEvent && map.getZoom() < 1.6) showWorld(); });
 map.on('resize', drawTicks);
 map.on('dragstart', () => { if (NAV.on) { NAV.follow = false; $('#nav-center').hidden = false; } });
 map.on('click', (e) => {
@@ -2603,11 +2752,14 @@ packCached().then(c => { if (c) loadPack(); });
 DARK.addEventListener('change', () => { applyPalette(); drawWorld(); });
 new MutationObserver(() => { applyPalette(); drawWorld(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 MOBILE.addEventListener('change', () => { render(); drawTicks(); drawWorld(); });
-showWorld();
+showWorld(); // the flat world map stays when there is no street map (no WebGL)
+if (map && SET.world === 'globe') hideWorld();
 booted = true;
+// settings that change the map once it has loaded: 3D buildings shown when zoomed in, terrain relief
+if (map) map.once('load', () => { if (SET.three && !S.three) set3D(true, false); if (SET.terrain && !S.terrain) setTerrain(true, false); });
 if (map) readURL();
 addEventListener('hashchange', () => { if (location.hash.slice(1) !== urlState()) location.reload(); });
-window.__datum = { S, NAV, OFF, render, bestStopOrder, urlState, reachFrom, setTerrain, startMeasure, openCtx, openSOS, sosRefresh, get map() { return map; }, doSearch, planRoute, loadPack, startNav, endNav, navFix, setTarget, startDownload, pickCatalog, openOffline, activeRoute, CONFIG, showWorld, hideWorld, get worldReady() { return !!WORLD; }, get worldProj() { return worldProj; } };
+window.__datum = { S, NAV, SET, openSettings, OFF, render, bestStopOrder, urlState, reachFrom, setTerrain, startMeasure, openCtx, openSOS, sosRefresh, get map() { return map; }, doSearch, planRoute, loadPack, startNav, endNav, navFix, setTarget, startDownload, pickCatalog, openOffline, activeRoute, CONFIG, showWorld, hideWorld, get worldReady() { return !!WORLD; }, get worldProj() { return worldProj; } };
 })();
 </script>
 </body>
