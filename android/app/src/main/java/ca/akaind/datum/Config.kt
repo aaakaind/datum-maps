@@ -10,7 +10,8 @@ object Config {
     const val ROUTE = "https://valhalla1.openstreetmap.de/route"
 
     /** The bundled web app, served from the APK's assets on a secure origin. */
-    const val SITE_URL = "https://appassets.androidplatform.net/site/index.html"
+    const val SITE_ORIGIN = "https://appassets.androidplatform.net"
+    const val SITE_URL = "$SITE_ORIGIN/site/index.html"
 
     const val CAR_STYLE_LIGHT = "asset://car/style-light.json"
     const val CAR_STYLE_DARK = "asset://car/style-dark.json"

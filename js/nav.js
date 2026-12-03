@@ -53,7 +53,10 @@ Tracker.prototype.update = function (lon, lat) {
   return { pt, seg: i, along, off: b.off, bearing: bearing(c[i], c[i + 1]), step, next, toNext, remainingM: Math.max(0, this.total - along), remainingS: Math.max(0, this.seconds - elapsed) };
 };
 
-function sayDist(m) { if (m >= 950) { const km = m / 1000; return (km < 10 ? km.toFixed(1).replace(/\.0$/, '') : Math.round(km)) + ' kilometres'; } return (m >= 100 ? Math.round(m / 50) * 50 : Math.max(10, Math.round(m / 10) * 10)) + ' metres'; }
+// api.units is set by the page: 'metric' or 'imperial'
+function sayDist(m) {
+  if (api.units === 'imperial') { const mi = m / 1609.344; if (mi >= 0.15) return (mi < 10 ? mi.toFixed(1).replace(/\.0$/, '') : Math.round(mi)) + (mi >= 0.95 && mi < 1.05 ? ' mile' : ' miles'); return Math.max(50, Math.round(m * 3.28084 / 50) * 50) + ' feet'; }
+  if (m >= 950) { const km = m / 1000; return (km < 10 ? km.toFixed(1).replace(/\.0$/, '') : Math.round(km)) + ' kilometres'; } return (m >= 100 ? Math.round(m / 50) * 50 : Math.max(10, Math.round(m / 10) * 10)) + ' metres'; }
 /** Spoken instruction for a step, optionally with a lead distance. */
 function say(step, m) {
   const body = step.type === 'arrive' ? 'you will arrive' + (step.text && !/^at your/.test(step.text) ? ' at ' + step.text : ' at your destination') : (step.turn + (step.text ? ' ' + step.text : '')).replace(/\s+/g, ' ');
@@ -69,6 +72,6 @@ function arrow(step) {
   if (m.startsWith('slight')) return side * 40; if (m.startsWith('sharp')) return side * 135;
   return side * 90;
 }
-const api = { Tracker, say, sayDist, arrow, dist, bearing };
+const api = { Tracker, say, sayDist, arrow, dist, bearing, units: 'metric' };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else (root.DATUM = root.DATUM || {}).nav = api;
 })(typeof self !== 'undefined' ? self : globalThis);
