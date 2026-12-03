@@ -332,6 +332,12 @@ button,input{font:inherit;color:inherit}
 a.btn{color:var(--ink);text-decoration:none;white-space:nowrap}
 a.btn.primary{color:var(--on-red)}
 .sos-call .num{font:700 24px/1 var(--display)}
+/* the call button stays locked until the phone is shaken or the button is held */
+.sos-lock{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:132px;padding:10px 14px;border:2px dashed var(--red);border-radius:var(--r-pill);background:var(--card);color:var(--red);font:700 14px/1.15 var(--body);cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}
+.sos-lock small{font:500 11px/1.2 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+.sos-lock .fill{position:absolute;inset:0;background:var(--red);opacity:.22;transform:scaleX(0);transform-origin:left}
+.sos-lock.holding .fill{transform:scaleX(1);transition:transform 1.5s linear}
+.sos-call.open{background:color-mix(in srgb,var(--red) 8%,transparent)}
 .handoff{display:flex;flex-wrap:wrap;gap:6px 14px;font:500 11px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase}
 .handoff a{color:var(--blue)}
 
@@ -461,7 +467,7 @@ a.btn.primary{color:var(--on-red)}
       </section>
       <section>
         <h3>Emergency (SOS)</h3>
-        <p>The SOS tab shows your coordinates in large type, the emergency number for the country you are in, and the nearest hospitals, clinics, pharmacies, police and fire stations, shelters and fuel, with one tap for directions. Inside a downloaded area all of it works with no connection. Share position sends your coordinates through your phone's own share sheet or a text message; DATUM sends them nowhere itself. Place data comes from OpenStreetMap and can be incomplete: call the emergency number first.</p>
+        <p>The SOS tab shows your coordinates in large type, the emergency number for the country you are in (its call button unlocks when you shake the phone or press and hold it, so it cannot dial from a pocket), and the nearest hospitals, clinics, pharmacies, police and fire stations, shelters and fuel, with one tap for directions. Inside a downloaded area all of it works with no connection. Share position sends your coordinates through your phone's own share sheet or a text message; DATUM sends them nowhere itself. Place data comes from OpenStreetMap and can be incomplete: call the emergency number first.</p>
       </section>
       <section>
         <h3>Navigation</h3>
@@ -588,7 +594,7 @@ const S = {
   alt:0, optsOpen:false, navErr:null, me:null,
   opts:{ typical:true, depart:null, avoid:{ tolls:false, highways:false, ferries:false } },
   live:{ key:'', overlay:false, err:null },
-  sos:{ kind:0, list:null, loading:false, country:null, near:'', acc:null, err:null, seq:0 },
+  sos:{ kind:0, list:null, loading:false, country:null, near:'', acc:null, err:null, seq:0, unlocked:false, how:'' },
   off:{ cat:null, catErr:null, path:[], filter:'', target:null, plan:null, progress:null, err:null, done:null, usage:null, resume:null },
 };
 try { S.live.key = localStorage.getItem('datum-traffic-key') || ''; } catch {}
@@ -1411,7 +1417,7 @@ function render() {
   body.innerHTML = S.tab === 'search' ? (S.card ? cardHTML(S.card) : searchHTML()) : S.tab === 'off' ? offHTML() : S.tab === 'sos' ? sosHTML() : dirsHTML();
   if (S.tab === 'off') body.scrollTop = keep;
   if (active && document.getElementById(active)) { const el = document.getElementById(active); el.focus(); if (caret != null && el.setSelectionRange) try { el.setSelectionRange(caret, caret); } catch {} }
-  syncGhost(); queueURL();
+  syncGhost(); sosLockSync(); queueURL();
 }
 const markHTML = (it) => ['place','street','area','water'].includes(it.g) || it.kind !== 'place'
   ? `<span class="sq" style="background:var(${GROUP_TOK[it.g] || '--m-road'})"></span>` : `<span class="dot" style="background:var(${GROUP_TOK[it.g] || '--p-serv'})"></span>`;
@@ -1621,13 +1627,60 @@ function sosText() {
   const pt = sosPoint(), o = S.sos;
   return `I need help. My position: ${pt.lat.toFixed(5)}, ${pt.lon.toFixed(5)}${o.acc && !pt.centre ? ` (within ${Math.round(o.acc)} m)` : ''}${o.near ? `, near ${o.near}` : ''}. https://www.openstreetmap.org/?mlat=${pt.lat.toFixed(5)}&mlon=${pt.lon.toFixed(5)}#map=17/${pt.lat.toFixed(5)}/${pt.lon.toFixed(5)}`;
 }
+// ------------------------------------------------------------------ SOS call lock
+// The emergency call button is locked so a pocket or a stray tap cannot dial. Shaking the
+// phone (three hard jolts within 1.5 s) or holding the button for 1.5 s unlocks it until the
+// SOS tab is left. Shake needs a motion sensor; holding always works.
+const SHAKE_G = 15, SHAKE_N = 3, SHAKE_MS = 1500, HOLD_MS = 1500;
+const SHAKE = { on: false, peaks: [] };
+function shakeStep(mag, t) { // m/s² of movement (gravity removed), time in ms; true once shaken
+  if (mag < SHAKE_G) return false;
+  const P = SHAKE.peaks; if (!P.length || t - P[P.length - 1] > 120) P.push(t);
+  SHAKE.peaks = P.filter(p => t - p <= SHAKE_MS);
+  if (SHAKE.peaks.length < SHAKE_N) return false;
+  SHAKE.peaks = []; return true;
+}
+function onMotion(e) {
+  const a = e.acceleration, g = e.accelerationIncludingGravity;
+  const mag = a && a.x != null ? Math.hypot(a.x, a.y || 0, a.z || 0) : g && g.x != null ? Math.abs(Math.hypot(g.x, g.y || 0, g.z || 0) - 9.81) : null;
+  if (mag != null && shakeStep(mag, e.timeStamp || performance.now())) sosUnlock('shaken');
+}
+// Listen for shakes only while the SOS tab is open and locked; leaving SOS locks the button again.
+function sosLockSync() {
+  const want = S.tab === 'sos' && !S.sos.unlocked && 'DeviceMotionEvent' in window;
+  if (want && !SHAKE.on) { addEventListener('devicemotion', onMotion); SHAKE.on = true; }
+  if (!want && SHAKE.on) { removeEventListener('devicemotion', onMotion); SHAKE.on = false; SHAKE.peaks = []; }
+  if (S.tab !== 'sos') { S.sos.unlocked = false; S.sos.how = ''; }
+}
+function sosUnlock(how) {
+  if (S.sos.unlocked || S.tab !== 'sos') return;
+  S.sos.unlocked = true; S.sos.how = how;
+  try { navigator.vibrate && navigator.vibrate([80, 60, 80]); } catch {}
+  render(); const tel = $('#sos-tel'); if (tel) tel.focus();
+}
+let holdT = null;
+function holdStart(btn) {
+  // iPhone and iPad ask before sharing motion; the first touch on the button asks.
+  if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function' && !SHAKE.asked) { SHAKE.asked = true; DeviceMotionEvent.requestPermission().catch(() => {}); }
+  clearTimeout(holdT); btn.classList.add('holding');
+  holdT = setTimeout(() => { holdT = null; sosUnlock('held'); }, HOLD_MS);
+}
+function holdEnd() { if (holdT) { clearTimeout(holdT); holdT = null; } const b = $('#sos-hold'); if (b) b.classList.remove('holding'); }
+$('#body').addEventListener('pointerdown', (e) => { const b = e.target.closest && e.target.closest('#sos-hold'); if (b) { e.preventDefault(); holdStart(b); } });
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('#body').addEventListener(ev, (e) => { if (e.target.closest && e.target.closest('#sos-hold')) holdEnd(); });
+$('#body').addEventListener('keydown', (e) => { if (e.target.id === 'sos-hold' && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); if (!e.repeat) holdStart(e.target); } });
+$('#body').addEventListener('keyup', (e) => { if (e.target.id === 'sos-hold' && (e.key === ' ' || e.key === 'Enter')) holdEnd(); });
+$('#body').addEventListener('contextmenu', (e) => { if (e.target.closest && e.target.closest('#sos-hold')) e.preventDefault(); });
 function openSOS() { S.tab = 'sos'; S.card = null; setMarker('sel', null); render(); if (!S.me) sosLocate(); sosRefresh(); }
 function sosHTML() {
   const o = S.sos, pt = sosPoint(), kind = SOS_KINDS[o.kind];
   const covered = OFF.covering(pt.lon, pt.lat, 'walk').length > 0 || (S.pack.status === 'ready' && inBBox(pt, PACK.bbox)), roadsOnly = !covered && OFF.covering(pt.lon, pt.lat, 'car').length > 0;
   const nums = (o.country && SOS_NUM[o.country.a3]) || [['112', 'Connects to local emergency services from mobile phones in most countries']];
   const known = !!(o.country && SOS_NUM[o.country.a3]);
-  let h = `<div class="sos-call"><div><div class="label">${known ? `Emergency number · ${esc(o.country.name)}` : 'Emergency number'}</div><div class="num">${esc(nums[0][0])}</div><div class="note">${esc(nums.map((n, i) => i ? `${n[0]} ${n[1].toLowerCase()}` : n[1]).join(' · '))}${known ? '' : '. Check the local number if you can.'}</div></div><a class="btn primary" href="tel:${esc(nums[0][0])}">Call ${esc(nums[0][0])}</a></div>`;
+  let h = `<div class="sos-call${o.unlocked ? ' open' : ''}"><div><div class="label">${known ? `Emergency number · ${esc(o.country.name)}` : 'Emergency number'}</div><div class="num">${esc(nums[0][0])}</div><div class="note">${esc(nums.map((n, i) => i ? `${n[0]} ${n[1].toLowerCase()}` : n[1]).join(' · '))}${known ? '' : '. Check the local number if you can.'}</div></div>${o.unlocked
+    ? `<a class="btn primary" id="sos-tel" href="tel:${esc(nums[0][0])}">Call ${esc(nums[0][0])}</a>`
+    : `<button class="sos-lock" id="sos-hold" aria-label="Call ${esc(nums[0][0])} is locked. Shake the phone, or press and hold here for 1.5 seconds, to unlock it."><span class="fill"></span><span>🔒 Shake to unlock</span><small>or press and hold</small></button>`}</div>`
+    + (o.unlocked ? `<p class="note" role="status">Call button unlocked${o.how ? ` (${esc(o.how)})` : ''}. It locks again when you leave SOS.</p>` : '');
   h += `<div class="sos-pos"><div class="label">${pt.centre ? 'Map centre (your position is not known)' : `Your position${o.acc ? ` · within ${Math.round(o.acc)} m` : ''}`}</div><div class="sos-ll">${pt.lat.toFixed(5)}, ${pt.lon.toFixed(5)}</div>`
     + (o.near ? `<div class="note">Near <b>${esc(o.near)}</b></div>` : '')
     + `<div class="btnrow"><button class="btn primary" id="sos-share">Share position</button><a class="btn" style="text-decoration:none" href="sms:?&body=${encodeURIComponent(sosText())}">Text it</a><button class="btn" id="sos-find">${pt.centre ? 'Find me' : 'Update'}</button></div>`

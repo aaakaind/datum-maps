@@ -23,7 +23,7 @@ device to use with no connection. No account, no ads, no analytics.
 | On-device directions (walk, bike, drive) | A road graph is built **in the browser** from the downloaded tiles, then searched with an edge-based A* with turn and junction costs, alternatives and avoid options (`js/graph.js`, `js/router.js`) | Nothing sent |
 | On-device search | Places, streets, parks and water names collected from the same tiles (`js/search.js`) | Nothing sent |
 | Turn-by-turn navigation | Follows your position along the route, speaks each turn, re-routes when you leave the route; "Preview drive" plays a route back without GPS (`js/nav.js`) | Position stays in the page |
-| Emergency (SOS) tab | Your coordinates in large type, the country's emergency number, and the nearest hospitals, clinics, pharmacies, police, fire stations, shelters and fuel with one-tap directions. Inside a downloaded area it all works with no connection; elsewhere it asks Photon | Nothing sent inside a downloaded area. "Share position" uses the phone's own share sheet or SMS |
+| Emergency (SOS) tab | Your coordinates in large type, the country's emergency number (its call button is locked against pocket dials: shake the phone, or press and hold the button for 1.5 s, to unlock it; it locks again when you leave SOS), and the nearest hospitals, clinics, pharmacies, police, fire stations, shelters and fuel with one-tap directions. Inside a downloaded area it all works with no connection; elsewhere it asks Photon | Nothing sent inside a downloaded area. "Share position" uses the phone's own share sheet or SMS |
 | Open in Google Maps / Apple Maps | Links on every place card and route hand the place or trip to another maps app | Opens that app; it needs its own connection |
 | Typical traffic | A time-of-day and day-of-week congestion model by road type (`js/traffic.js`), applied to on-device driving times and to Valhalla driving routes. A model, not a feed | Nothing sent |
 | Best time to leave | For a driving route with typical traffic, a chart of the predicted trip time for departures every 15 minutes over three hours; tap a bar to plan for that time | Nothing sent |
@@ -54,6 +54,7 @@ npm start          # python3 -m http.server 8080
 npm test           # engine tests, Node 20+, no dependencies
 node tests/e2e/plan.e2e.js   # browser test of traffic, stop order and history; needs Playwright
 node tests/e2e/predict.e2e.js   # browser test of type-ahead in the address fields; needs Playwright
+node tests/e2e/sos.e2e.js       # browser test of the SOS call lock; needs Playwright
 ```
 
 Offline storage, the service worker and geolocation need `https://` or `localhost`.

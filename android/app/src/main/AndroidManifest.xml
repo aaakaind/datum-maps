@@ -28,6 +28,11 @@
         <meta-data
             android:name="androidx.car.app.minCarApiLevel"
             android:value="1" />
+        <!-- When a satellite network is the only one left (carrier satellite data, Android 16+),
+             let the app use it: SOS text, routing and search requests are small. -->
+        <meta-data
+            android:name="android.telephony.PROPERTY_SATELLITE_DATA_OPTIMIZED"
+            android:value="ca.akaind.datum" />
 
         <activity
             android:name=".MainActivity"
