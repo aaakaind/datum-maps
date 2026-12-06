@@ -58,6 +58,7 @@ node tests/e2e/plan.e2e.js   # browser test of traffic, stop order and history; 
 node tests/e2e/predict.e2e.js   # browser test of type-ahead in the address fields; needs Playwright
 node tests/e2e/settings.e2e.js  # browser test of the Settings screen; needs Playwright
 node tests/e2e/sos.e2e.js       # browser test of the SOS call lock; needs Playwright
+node tests/e2e/places.e2e.js    # browser test of Home and Work; needs Playwright
 ```
 
 Offline storage, the service worker and geolocation need `https://` or `localhost`.

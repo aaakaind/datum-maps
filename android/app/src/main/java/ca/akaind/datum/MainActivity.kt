@@ -29,6 +29,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import ca.akaind.datum.car.PhonePlaces
 import ca.akaind.datum.web.SiteServer
 import org.json.JSONObject
 
@@ -38,7 +39,8 @@ import org.json.JSONObject
  *
  * The page talks to the app through `DatumApp.postMessage(json)`, open only to the
  * app's own origin: {trip, pip} while navigating (leaving the app then pops the trip
- * out into a small picture-in-picture window) and {openAuto} from Settings. The app
+ * out into a small picture-in-picture window), {openAuto} from Settings, and
+ * {places: {home, work, saved}} whenever those change, for the car screen. The app
  * tells the page the phone's dark mode with datumSystemDark() and the pop-out state
  * with datumPip().
  */
@@ -105,6 +107,7 @@ class MainActivity : ComponentActivity() {
         val m = runCatching { JSONObject(json) }.getOrNull() ?: return
         if (m.has("trip")) { tripPip = m.optBoolean("trip") && m.optBoolean("pip", true); updatePip() }
         if (m.optBoolean("openAuto")) openAndroidAuto()
+        m.optJSONObject("places")?.let { PhonePlaces(this).save(it) }
     }
 
     private fun pipParams(): PictureInPictureParams =

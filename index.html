@@ -479,7 +479,7 @@ a.btn.primary{color:var(--on-red)}
           <li>Searches go to Photon, komoot's public geocoder, when you type 3 or more characters. Tapping the map sends that point to Photon to look up the nearest address.</li>
           <li>Routes go to Valhalla on the FOSSGIS public server when you ask for directions, and so do the start points of <b>Reachable from here</b> areas.</li>
           <li>Terrain relief, when you switch it on, loads elevation tiles from the Terrain Tiles dataset on AWS Open Data.</li>
-          <li>Saved places, recent searches and your trip history are kept in this browser's local storage and never leave your device. Clear trips from the Directions tab.</li>
+          <li>Home, Work, saved places, recent searches and your trip history are kept in this browser's local storage and never leave your device. In the Android app, Home, Work and saved places are also handed to the app on the same phone so Android Auto can offer them. Clear trips from the Directions tab.</li>
           <li>The address bar holds the view, place or route you are looking at, so a link you copy or share opens the same thing. That link is only sent where you send it.</li>
           <li>Inside a downloaded area, search and routing run on your device and nothing is sent. Downloading an area fetches its map tiles from OpenFreeMap, and label fonts from the same server.</li>
           <li>Your position, when you turn it on, stays in the page. It is only sent as a route start if you ask for directions from it outside a downloaded area.</li>
@@ -639,6 +639,8 @@ const store = {
 };
 S.saved = store.get('saved', []).filter(x => x && Array.isArray(x.ll));
 S.recent = store.get('recent', []).filter(x => x && Array.isArray(x.ll));
+// Home and Work: kept like saved places (this device only); the Android app gets a copy for Android Auto.
+for (const w of ['home', 'work']) { const v = store.get(w, null); S[w] = v && Array.isArray(v.ll) ? v : null; }
 const keyOf = (c) => `${(+c.ll[0]).toFixed(5)},${(+c.ll[1]).toFixed(5)}`;
 function slim(c) { return { name: c.name, ll: [+(+c.ll[0]).toFixed(6), +(+c.ll[1]).toFixed(6)], cat: c.cat || '', g: c.g || 'place', addr: c.addr || c.near || '', kind: c.kind === 'pin' ? 'pin' : (c.kind || 'place') }; }
 // ---- settings: kept in this browser only
@@ -670,7 +672,28 @@ function isSaved(c) { const k = keyOf(c); return S.saved.some(x => keyOf(x) === 
 function toggleSave(c) {
   const k = keyOf(c), was = isSaved(c);
   S.saved = was ? S.saved.filter(x => keyOf(x) !== k) : [slim(c), ...S.saved].slice(0, 200);
-  store.set('saved', S.saved); render(); toast(was ? 'Removed from saved places' : 'Saved on this device');
+  store.set('saved', S.saved); syncAppPlaces(); render(); toast(was ? 'Removed from saved places' : 'Saved on this device');
+}
+const LABEL = { home: 'Home', work: 'Work' };
+const isLabel = (c, w) => !!(c && S[w] && keyOf(S[w]) === keyOf(c));
+// The phone app keeps Home, Work and saved places so the car screen can offer them.
+function syncAppPlaces() { appSay({ places: { home: S.home, work: S.work, saved: S.saved.slice(0, 30) } }); }
+function setLabel(w, c) {
+  const was = isLabel(c, w);
+  S[w] = was || !c ? null : slim(c); store.set(w, S[w]); S.labelFor = null; syncAppPlaces(); render();
+  toast(was || !c ? `${LABEL[w]} removed` : `Set as ${LABEL[w]} on this device`);
+}
+// One tap: directions from where you are to Home or Work. Not set yet: search for it first.
+function goLabel(w) {
+  const p = S[w];
+  if (!p) { S.labelFor = w; S.tab = 'search'; S.card = null; setMarker('sel', null); render(); toast(`Search for your ${w} address, then tap Set as ${LABEL[w]}`, 4000); const q = $('#q'); q && q.focus(); return; }
+  clearIso(); S.card = null; setMarker('sel', null);
+  S.to = { lon: p.ll[0], lat: p.ll[1], label: LABEL[w] }; S.stops = []; S.tab = 'dirs'; S.activeField = null; S.suggest = [];
+  if (navigator.geolocation) { S.from = null; render(); fromMyLocation(); } else { render(); planRoute(); const f = document.getElementById('from'); f && !S.from && f.focus(); }
+}
+const labelItems = () => ['home', 'work'].filter(w => S[w]).map(w => ({ ...S[w], name: LABEL[w], sub: [S[w].name, S[w].addr].filter(x => x && x !== LABEL[w]).join(' · '), src: w, m: geoDist(centerLL(), S[w].ll) }));
+function labelChipsHTML() {
+  return `<div class="chips labels">${['home', 'work'].map(w => `<button class="chip lbl" data-golabel="${w}"${S.labelFor === w ? ' aria-pressed="true"' : ''}>${w === 'home' ? '⌂' : '▣'} ${S[w] ? LABEL[w] : `Set ${LABEL[w]}`}</button>`).join('')}</div>`;
 }
 function addRecent(c) {
   if (!c || c.kind === 'pin' || !SET.keepRecent) return;
@@ -1483,7 +1506,7 @@ function handoffHTML(to, from) {
   const a = from ? `https://maps.apple.com/?saddr=${ll(from)}&daddr=${ll(to)}${ap ? '&dirflg=' + ap : ''}` : `https://maps.apple.com/?ll=${ll(to)}&q=${encodeURIComponent(to.label || 'Pin')}`;
   return `<div class="handoff"><span class="label">Open in</span><a href="${esc(g)}" target="_blank" rel="noopener">Google Maps</a><a href="${esc(a)}" target="_blank" rel="noopener">Apple Maps</a><a href="geo:${ll(to)}?q=${ll(to)}">Other app</a></div>`;
 }
-const SRC = { pack:'On device', area:'On device', photon:'Photon', tiles:'From map', gaz:'Offline list', saved:'Saved', recent:'Recent' };
+const SRC = { pack:'On device', area:'On device', photon:'Photon', tiles:'From map', gaz:'Offline list', saved:'Saved', recent:'Recent', home:'Home', work:'Work' };
 function resultRows(list, attr) {
   return `<ul class="results">${list.map((it, k) => `<li><button class="res" data-${attr}="${k}">${markHTML(it)}<span class="nm">${esc(it.name)}<span class="sub">${esc(it.sub)}</span></span><span class="km">${it.m != null ? fmtKm(it.m) : ''}<span class="src">${SRC[it.src] || ''}</span></span></button></li>`).join('')}</ul>`;
 }
@@ -1504,7 +1527,7 @@ function searchHTML() {
 function qBelowHTML() {
   if (popOpen('q')) return '';
   const chips = `<div class="chips">${CHIPS.map((c, i) => `<button class="chip" data-chip="${i}" aria-pressed="${S.chip === i}"><span class="dot" style="background:var(${c.tok})"></span>${esc(c.label)}</button>`).join('')}</div>`;
-  let main = '';
+  let main = '', top = '';
   if (S.chip != null) {
     main = S.needZoom ? `<p class="note">Zoom in to a neighbourhood to list ${esc(CHIPS[S.chip].label.toLowerCase())} from the map.</p>`
       : `<div class="label" aria-live="polite">${esc(CHIPS[S.chip].label)} in view · nearest first</div>` + (S.hits.length ? resultRows(S.hits, 'hit') : `<p class="note">None on the map here. Pan or zoom out a little and tap the chip again.</p>`);
@@ -1515,10 +1538,11 @@ function qBelowHTML() {
   } else {
     const lists = (S.saved.length ? `<div class="list-h"><span class="label">Saved · ${S.saved.length}</span></div>` + resultRows(asItems(S.saved, 'saved'), 'saved') : '')
       + (S.recent.length ? `<div class="list-h"><span class="label">Recent</span><button class="xbtn" id="recent-clear">CLEAR</button></div>` + resultRows(asItems(S.recent, 'recent'), 'recent') : '');
+    top = labelChipsHTML() + (S.labelFor ? `<p class="note">Search for your ${S.labelFor} address and open it, then tap <b>Set as ${LABEL[S.labelFor]}</b>. <button class="xbtn" id="label-cancel">CANCEL</button></p>` : '');
     main = `<div class="chips"><span class="label" style="align-self:center">Try</span>${TRY.map((t, i) => `<button class="chip try" data-try="${i}">${esc(t)}</button>`).join('')}</div>` + lists + packHTML() +
       `<p class="note">Tap the map to drop a pin; right-click or long-press for more. Press <b>/</b> to search. Category chips read places from the map on your screen. Any part of the world can be kept on this device from the <b>Offline</b> tab. See <b>About</b> for where each request goes.</p>`;
   }
-  return chips + main;
+  return top + chips + main;
 }
 function cardHTML(c) {
   const coord = `${c.ll[1].toFixed(5)}, ${c.ll[0].toFixed(5)}`;
@@ -1533,7 +1557,7 @@ function cardHTML(c) {
   const tag = c.kind === 'place' ? `<span class="label" style="display:flex;align-items:center;gap:8px"><span class="dot" style="background:var(${GROUP_TOK[c.g] || '--p-serv'})"></span>${esc(c.cat || 'Place')}</span>` : `<span class="label">${esc(c.cat || (c.kind === 'pin' ? 'Dropped pin' : 'Place'))}</span>`;
   return `<div class="card"><button class="back" id="back">← ${S.q || S.chip != null ? 'Results' : 'Search'}</button>${tag}<h2>${esc(c.name)}</h2><dl class="kv">${rows}</dl>
     <div class="btnrow"><button class="btn primary" id="go-to">Directions here</button><button class="btn" id="go-from">Start from here</button>${S.from && S.to && S.stops.length < MAX_STOPS ? '<button class="btn" id="go-stop">Add as stop</button>' : ''}${c.kind === 'area' || c.kind === 'pin' ? `<button class="btn" id="go-dl">Download this area</button>` : ''}</div>
-    <div class="btnrow"><button class="btn sm" id="save" aria-pressed="${isSaved(c)}">${isSaved(c) ? '★ Saved' : '☆ Save'}</button><button class="btn sm" id="share">Share</button>${S.iso ? '' : '<button class="btn sm" id="go-iso">Reachable from here</button>'}</div>${isoHTML()}${handoffHTML({ lon: c.ll[0], lat: c.ll[1], label: c.name })}</div>`;
+    <div class="btnrow"><button class="btn sm" id="save" aria-pressed="${isSaved(c)}">${isSaved(c) ? '★ Saved' : '☆ Save'}</button><button class="btn sm" id="share">Share</button>${['home', 'work'].map(w => `<button class="btn sm${S.labelFor === w ? ' primary' : ''}" data-setlabel="${w}" aria-pressed="${isLabel(c, w)}">${isLabel(c, w) ? `✓ ${LABEL[w]}` : `Set as ${LABEL[w]}`}</button>`).join('')}${S.iso ? '' : '<button class="btn sm" id="go-iso">Reachable from here</button>'}</div>${isoHTML()}${handoffHTML({ lon: c.ll[0], lat: c.ll[1], label: c.name })}</div>`;
 }
 const ISO_MIN = { walk:[5, 10, 15], bike:[10, 20, 30], car:[10, 20, 30] };
 const BY = { walk:'on foot', bike:'by bike', car:'by car' };
@@ -1926,6 +1950,9 @@ $('#body').addEventListener('click', (e) => {
   if (d.recent != null) { openCard(cardFromSlim(S.recent[+d.recent])); return; }
   if (t.id === 'recent-clear') { S.recent = []; store.set('recent', []); render(); return; }
   if (t.id === 'save') { toggleSave(S.card); return; }
+  if (d.setlabel) { setLabel(d.setlabel, S.card); return; }
+  if (d.golabel) { goLabel(d.golabel); return; }
+  if (t.id === 'label-cancel') { S.labelFor = null; render(); return; }
   if (t.id === 'share') { shareLink(S.card.name); return; }
   if (t.id === 'share-route') { shareLink(`Route to ${S.to ? S.to.label : 'destination'}`); return; }
   if (t.id === 'go-iso') { reachFrom(S.card, S.mode); return; }
@@ -2022,7 +2049,7 @@ function chooseHit(h) {
 const isEp = (id) => id === 'from' || id === 'to' || /^stop\d$/.test(id || '');
 const getEp = (id) => id.startsWith('stop') ? S.stops[+id.slice(4)] : S[id];
 const setEp = (id, v) => { if (id.startsWith('stop')) S.stops[+id.slice(4)] = v; else S[id] = v; };
-const quickSuggest = () => [...asItems(S.saved, 'saved'), ...asItems(S.recent, 'recent').filter(r => !isSaved(r))].slice(0, 8);
+const quickSuggest = () => [...labelItems(), ...asItems(S.saved, 'saved'), ...asItems(S.recent, 'recent').filter(r => !isSaved(r))].slice(0, 8);
 function chooseSuggestion(k) {
   const h = S.suggest[k]; if (!h) return;
   const which = S.activeField || (S.from ? 'to' : 'from');
@@ -2083,6 +2110,7 @@ function setHTML() {
     + ROW('Remember recent searches', '', TOG('keepRecent', 'Remember recent searches'))
     + ROW('Remember trips', 'Used to show how long trips really took', TOG('keepTrips', 'Remember trips'))
     + ROW(`Recent searches <small>${n.recent} kept</small>`, '', clr('recent'))
+    + ['home', 'work'].map(w => ROW(`${LABEL[w]} <small>${S[w] ? esc(S[w].name) : 'not set'}</small>`, '', S[w] ? `<button class="btn sm" data-unlabel="${w}">Remove</button>` : `<button class="btn sm" data-golabel="${w}">Set</button>`)).join('')
     + ROW(`Saved places <small>${n.saved} kept</small>`, '', clr('saved'))
     + ROW(`Trip history <small>${n.trips} kept</small>`, '', clr('trips'))
     + ROW('Offline areas', 'Maps kept on this device for use with no connection', `<button class="btn sm" id="set-off">Manage</button>`)
@@ -2117,8 +2145,10 @@ $('#settings').addEventListener('click', (e) => {
   if (d.clr) {
     // two taps: the first arms the button, the second clears
     if (clearArm !== d.clr) { clearArm = d.clr; clearTimeout(clearT); clearT = setTimeout(() => { clearArm = null; if (!$('#settings').hidden) drawSet(); }, 4000); return drawSet(); }
-    clearArm = null; S[d.clr] = []; store.set(d.clr, []); render(); toast('Cleared'); return drawSet();
+    clearArm = null; S[d.clr] = []; store.set(d.clr, []); if (d.clr === 'saved') syncAppPlaces(); render(); toast('Cleared'); return drawSet();
   }
+  if (d.unlabel) { setLabel(d.unlabel, null); return drawSet(); }
+  if (d.golabel) { closeSettings(); goLabel(d.golabel); return; }
   if (t.id === 'set-auto') { appSay({ openAuto: true }); return; }
   if (t.id === 'set-off') { closeSettings(); openOffline(); return; }
   if (t.id === 'set-about') { closeSettings(); openAbout(); return; }
@@ -2755,11 +2785,12 @@ MOBILE.addEventListener('change', () => { render(); drawTicks(); drawWorld(); })
 showWorld(); // the flat world map stays when there is no street map (no WebGL)
 if (map && SET.world === 'globe') hideWorld();
 booted = true;
+if (S.home || S.work || S.saved.length) syncAppPlaces();
 // settings that change the map once it has loaded: 3D buildings shown when zoomed in, terrain relief
 if (map) map.once('load', () => { if (SET.three && !S.three) set3D(true, false); if (SET.terrain && !S.terrain) setTerrain(true, false); });
 if (map) readURL();
 addEventListener('hashchange', () => { if (location.hash.slice(1) !== urlState()) location.reload(); });
-window.__datum = { S, NAV, SET, openSettings, OFF, render, bestStopOrder, urlState, reachFrom, setTerrain, startMeasure, openCtx, openSOS, sosRefresh, get map() { return map; }, doSearch, planRoute, loadPack, startNav, endNav, navFix, setTarget, startDownload, pickCatalog, openOffline, activeRoute, CONFIG, showWorld, hideWorld, get worldReady() { return !!WORLD; }, get worldProj() { return worldProj; } };
+window.__datum = { S, NAV, SET, openSettings, goLabel, setLabel, OFF, render, bestStopOrder, urlState, reachFrom, setTerrain, startMeasure, openCtx, openSOS, sosRefresh, get map() { return map; }, doSearch, planRoute, loadPack, startNav, endNav, navFix, setTarget, startDownload, pickCatalog, openOffline, activeRoute, CONFIG, showWorld, hideWorld, get worldReady() { return !!WORLD; }, get worldProj() { return worldProj; } };
 })();
 </script>
 </body>
