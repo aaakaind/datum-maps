@@ -347,6 +347,11 @@ button,input{font:inherit;color:inherit}
 .sheet.is-nav .offline-flag{display:none}
 .tabs button#tab-sos{color:var(--red);font-weight:700;letter-spacing:.04em}
 .tabs button#tab-sos[aria-selected="true"]{background:var(--red);color:var(--on-red)}
+.near{margin-top:14px;border-top:2px dashed var(--line,#0003);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.near-name{border:2px solid var(--ink);border-radius:10px;padding:9px 12px;font:inherit;background:var(--ground);color:var(--ink)}
+.near-pin{font:700 12px/1 var(--body,inherit);background:var(--paper,#fff);color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:5px 9px;white-space:nowrap;box-shadow:0 2px 0 var(--ink)}
+.near-pin.s-help{background:#f2c14e}.near-pin.s-sos{background:var(--red,#c2402a);color:#fff}
+.near-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);display:inline-block;background:#6fb36f}.near-dot.s-help{background:#f2c14e}.near-dot.s-sos{background:var(--red,#c2402a)}
 .sos-pos{border:2px solid var(--ink);border-radius:16px;padding:12px 14px;background:var(--ground);display:flex;flex-direction:column;gap:8px}
 .sos-ll{font:700 26px/1.05 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.01em;user-select:all;-webkit-user-select:all}
 .sos-call{display:flex;align-items:center;justify-content:space-between;gap:12px;border:2px solid var(--red);border-radius:16px;padding:10px 14px}
@@ -479,6 +484,7 @@ a.btn.primary{color:var(--on-red)}
           <li>Searches go to Photon, komoot's public geocoder, when you type 3 or more characters. Tapping the map sends that point to Photon to look up the nearest address.</li>
           <li>Routes go to Valhalla on the FOSSGIS public server when you ask for directions, and so do the start points of <b>Reachable from here</b> areas.</li>
           <li>Terrain relief, when you switch it on, loads elevation tiles from the Terrain Tiles dataset on AWS Open Data.</li>
+          <li>Phones near me (SOS tab, Android app) is off unless you turn it on. While on, your chosen name, status and position are broadcast over Bluetooth to DATUM phones within range, with a random id that changes each time; it turns off after an hour. Nothing is sent over the internet.</li>
           <li>Saved places, recent searches and your trip history are kept in this browser's local storage and never leave your device. Clear trips from the Directions tab.</li>
           <li>The address bar holds the view, place or route you are looking at, so a link you copy or share opens the same thing. That link is only sent where you send it.</li>
           <li>Inside a downloaded area, search and routing run on your device and nothing is sent. Downloading an area fetches its map tiles from OpenFreeMap, and label fonts from the same server.</li>
@@ -1726,6 +1732,61 @@ for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('#body').addE
 $('#body').addEventListener('keydown', (e) => { if (e.target.id === 'sos-hold' && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); if (!e.repeat) holdStart(e.target); } });
 $('#body').addEventListener('keyup', (e) => { if (e.target.id === 'sos-hold' && (e.key === ' ' || e.key === 'Enter')) holdEnd(); });
 $('#body').addEventListener('contextmenu', (e) => { if (e.target.closest && e.target.closest('#sos-hold')) e.preventDefault(); });
+// ---- Phones near me: a Bluetooth beacon from the Android app (no network, no pairing).
+// The page decides what to share; the app broadcasts it and reports the DATUM phones it hears.
+const NEAR_ST = { ok: 'OK', help: 'Need help', sos: 'SOS' };
+S.near = { want: false, live: false, name: store.get('nearName', ''), status: 'ok', peers: [], error: '' };
+let nearWatch = null, nearLast = null, nearMarks = [];
+function nearSay() {
+  const p = nearLast;
+  appSay({ nearby: S.near.want ? { on: true, name: S.near.name, status: S.near.status, lat: p ? p.lat : null, lon: p ? p.lon : null, acc: p ? Math.round(p.acc) : 50 } : { on: false } });
+}
+function nearSet(want) {
+  S.near.want = want; S.near.error = '';
+  if (want) {
+    if (navigator.geolocation && nearWatch == null) nearWatch = navigator.geolocation.watchPosition((pos) => {
+      const c = pos.coords, moved = !nearLast || geoDist([nearLast.lon, nearLast.lat], [c.longitude, c.latitude]) > 15 || Date.now() - nearLast.t > 30000;
+      nearLast = { lat: c.latitude, lon: c.longitude, acc: c.accuracy, t: Date.now() };
+      if (moved && S.near.want) nearSay();
+    }, () => { S.near.error = 'Allow location: phones near you need to know where you are'; if (S.tab === 'sos') render(); }, { enableHighAccuracy: true, maximumAge: 10000 });
+  } else {
+    if (nearWatch != null) try { navigator.geolocation.clearWatch(nearWatch); } catch {}
+    nearWatch = null; S.near.peers = []; S.near.live = false; drawNear();
+  }
+  nearSay(); if (S.tab === 'sos') render();
+}
+window.datumNearby = (j) => {
+  if (!j || typeof j !== 'object') return;
+  S.near.live = !!j.on; S.near.error = j.error || '';
+  S.near.peers = (Array.isArray(j.peers) ? j.peers : []).filter(p => p && Number.isFinite(p.lat) && Number.isFinite(p.lon)).slice(0, 50);
+  if (/after an hour|Allow Nearby/.test(S.near.error) && S.near.want) { S.near.want = false; if (nearWatch != null) try { navigator.geolocation.clearWatch(nearWatch); } catch {} nearWatch = null; }
+  drawNear(); if (S.tab === 'sos') render();
+};
+function drawNear() {
+  for (const m of nearMarks) m.remove(); nearMarks = [];
+  if (!map || !window.maplibregl) return;
+  for (const p of S.near.peers) {
+    const el = document.createElement('div'); el.className = `near-pin s-${p.status}`; el.textContent = p.name || 'Phone';
+    el.title = `${p.name || 'A DATUM phone'} · ${NEAR_ST[p.status] || ''}`;
+    nearMarks.push(new maplibregl.Marker({ element: el }).setLngLat([p.lon, p.lat]).addTo(map));
+  }
+}
+function nearHTML() {
+  const n = S.near;
+  let h = `<div class="near"><div class="label">No signal? Phones near me</div>`;
+  if (!APP) return h + `<p class="note">With the DATUM Android app, phones within about 50–100 m share where they are and whether they need help over Bluetooth, with no network, no pairing and no account.</p></div>`;
+  h += `<div class="btnrow"><button class="btn${n.want ? ' primary' : ''}" id="near-tog" aria-pressed="${n.want}">${n.want ? 'Sharing with phones near me · turn off' : 'Share with phones near me'}</button></div>`;
+  if (!n.want) return h + `<p class="note">Your name, status and position are broadcast to any DATUM phone nearby while this is on, and it turns itself off after an hour. Nothing goes over the internet.</p></div>`;
+  h += `<label class="label" for="near-name">Name others see (7 letters)</label><input id="near-name" class="near-name" maxlength="12" autocomplete="off" placeholder="Your name" value="${esc(n.name)}">`;
+  h += `<div class="seg" role="group" aria-label="Status">${Object.entries(NEAR_ST).map(([k, l]) => `<button data-nearst="${k}" aria-pressed="${n.status === k}">${l}</button>`).join('')}</div>`;
+  if (n.error) h += `<div class="err">${esc(n.error)}</div>`;
+  else h += `<p class="note" role="status">${n.live ? 'Broadcasting over Bluetooth.' : 'Starting…'} ${n.peers.length ? '' : 'No other DATUM phones heard yet.'}</p>`;
+  if (n.peers.length) {
+    const me = nearLast ? [nearLast.lon, nearLast.lat] : null;
+    h += `<ul class="results">${n.peers.map(p => `<li><button class="res" data-nearpeer="${esc(p.id)}"><span class="mk near-dot s-${esc(p.status)}"></span><span class="nm">${esc(p.name || 'A DATUM phone')}<span class="sub">${esc(NEAR_ST[p.status] || '')} · heard ${p.ago < 10 ? 'just now' : p.ago + ' s ago'}${p.acc ? ` · ±${p.acc} m` : ''}</span></span><span class="km">${me ? fmtKm(geoDist(me, [p.lon, p.lat])) : ''}</span></button></li>`).join('')}</ul>`;
+  }
+  return h + `</div>`;
+}
 function openSOS() { S.tab = 'sos'; S.card = null; setMarker('sel', null); render(); if (!S.me) sosLocate(); sosRefresh(); }
 function sosHTML() {
   const o = S.sos, pt = sosPoint(), kind = SOS_KINDS[o.kind];
@@ -1746,6 +1807,7 @@ function sosHTML() {
   if (o.list && o.list.length) h += resultRows(o.list, 'sosgo');
   else if (!o.loading) h += `<p class="note">No ${esc(kind.one)} found within 80 km in the data ${covered ? 'stored for this area' : 'available here'}.</p>`;
   h += `<p class="note">Places come from OpenStreetMap and can be missing, closed or out of date. In immediate danger, call the emergency number first.</p>`;
+  h += nearHTML();
   return h;
 }
 
@@ -1882,6 +1944,7 @@ $('#body').addEventListener('focusout', (e) => {
   setTimeout(() => { const a = document.activeElement; if (S.qOpen && !(a && (a.id === 'q' || (a.closest && a.closest('#qpop'))))) { S.qOpen = false; S.popK = -1; if (S.tab === 'search' && !S.card) render(); } }, 150);
 });
 $('#body').addEventListener('change', (e) => {
+  if (e.target.id === 'near-name') { S.near.name = e.target.value.trim().slice(0, 12); store.set('nearName', S.near.name); nearSay(); return; }
   if (e.target.id === 'depart') { const v = e.target.value; S.opts.depart = v ? new Date(v).getTime() : null; render(); planRoute(false); }
 });
 $('#body').addEventListener('focusin', (e) => {
@@ -1954,6 +2017,9 @@ $('#body').addEventListener('click', (e) => {
     S.tab = 'dirs'; S.activeField = null; S.suggest = []; render(); planRoute(); return;
   }
   if (t.id === 'sos-find') { sosLocate(); return; }
+  if (t.id === 'near-tog') { nearSet(!S.near.want); return; }
+  if (d.nearst) { S.near.status = d.nearst; nearSay(); render(); return; }
+  if (d.nearpeer) { const p = S.near.peers.find(x => x.id === d.nearpeer); if (p) { S.to = { lon: p.lon, lat: p.lat, label: p.name || 'Nearby phone' }; S.tab = 'dirs'; if (navigator.geolocation) { S.from = null; render(); fromMyLocation(); } else { render(); planRoute(); } } return; }
   if (t.id === 'sos-share') {
     const text = sosText();
     if (navigator.share) navigator.share({ text }).catch(() => {});
@@ -2759,7 +2825,7 @@ booted = true;
 if (map) map.once('load', () => { if (SET.three && !S.three) set3D(true, false); if (SET.terrain && !S.terrain) setTerrain(true, false); });
 if (map) readURL();
 addEventListener('hashchange', () => { if (location.hash.slice(1) !== urlState()) location.reload(); });
-window.__datum = { S, NAV, SET, openSettings, OFF, render, bestStopOrder, urlState, reachFrom, setTerrain, startMeasure, openCtx, openSOS, sosRefresh, get map() { return map; }, doSearch, planRoute, loadPack, startNav, endNav, navFix, setTarget, startDownload, pickCatalog, openOffline, activeRoute, CONFIG, showWorld, hideWorld, get worldReady() { return !!WORLD; }, get worldProj() { return worldProj; } };
+window.__datum = { S, NAV, SET, nearSet, openSettings, OFF, render, bestStopOrder, urlState, reachFrom, setTerrain, startMeasure, openCtx, openSOS, sosRefresh, get map() { return map; }, doSearch, planRoute, loadPack, startNav, endNav, navFix, setTarget, startDownload, pickCatalog, openOffline, activeRoute, CONFIG, showWorld, hideWorld, get worldReady() { return !!WORLD; }, get worldProj() { return worldProj; } };
 })();
 </script>
 </body>

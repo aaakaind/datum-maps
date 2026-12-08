@@ -11,6 +11,8 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.util.Rational
 import android.webkit.GeolocationPermissions
 import android.webkit.WebChromeClient
@@ -29,6 +31,8 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import ca.akaind.datum.nearby.BleRadio
+import ca.akaind.datum.nearby.Nearby
 import ca.akaind.datum.web.SiteServer
 import org.json.JSONObject
 
@@ -38,7 +42,9 @@ import org.json.JSONObject
  *
  * The page talks to the app through `DatumApp.postMessage(json)`, open only to the
  * app's own origin: {trip, pip} while navigating (leaving the app then pops the trip
- * out into a small picture-in-picture window) and {openAuto} from Settings. The app
+ * out into a small picture-in-picture window), {openAuto} from Settings, and
+ * {nearby: {on, name, status, lat, lon, acc}} for "Phones near me" (Bluetooth, no network);
+ * the phones heard come back through datumNearby(). The app
  * tells the page the phone's dark mode with datumSystemDark() and the pop-out state
  * with datumPip().
  */
@@ -48,6 +54,20 @@ class MainActivity : ComponentActivity() {
     private var geoOrigin: String? = null
     private var geoCallback: GeolocationPermissions.Callback? = null
     private var tripPip = false // a trip is running and the pop-out setting is on
+    private val main = Handler(Looper.getMainLooper())
+    private val nearby by lazy { Nearby(BleRadio(this)) { json -> main.post { web.evaluateJavascript("window.datumNearby && datumNearby($json)", null) } } }
+    private var nearbyAsk: JSONObject? = null
+    private val nearbyTick = object : Runnable { override fun run() { nearby.tick(); if (nearby.on) main.postDelayed(this, 15_000) } }
+
+    // Android 12+: "Nearby devices" (scan + advertise). Earlier versions: Bluetooth needs location, asked for already.
+    private val nearbyPerms = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+        arrayOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_ADVERTISE, Manifest.permission.ACCESS_FINE_LOCATION)
+        else arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
+    private val askNearby = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+        val m = nearbyAsk; nearbyAsk = null
+        if (m != null && result.values.all { it }) startNearby(m)
+        else web.evaluateJavascript("window.datumNearby && datumNearby({on:false,error:'Allow Nearby devices for DATUM to use this',peers:[]})", null)
+    }
 
     private val askLocation = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         val granted = result.values.any { it }
@@ -105,6 +125,17 @@ class MainActivity : ComponentActivity() {
         val m = runCatching { JSONObject(json) }.getOrNull() ?: return
         if (m.has("trip")) { tripPip = m.optBoolean("trip") && m.optBoolean("pip", true); updatePip() }
         if (m.optBoolean("openAuto")) openAndroidAuto()
+        m.optJSONObject("nearby")?.let { n ->
+            if (!n.optBoolean("on")) { nearby.stop(); return@let }
+            if (nearbyPerms.all { ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED }) startNearby(n)
+            else { nearbyAsk = n; askNearby.launch(nearbyPerms) }
+        }
+    }
+
+    private fun startNearby(n: JSONObject) {
+        val was = nearby.on
+        nearby.handle(n)
+        if (!was && nearby.on) main.postDelayed(nearbyTick, 15_000)
     }
 
     private fun pipParams(): PictureInPictureParams =
@@ -162,6 +193,8 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        if (nearby.on) nearby.stop() // the beacon never outlives the app
+        main.removeCallbacks(nearbyTick)
         web.destroy()
         super.onDestroy()
     }
