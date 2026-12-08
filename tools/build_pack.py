@@ -11,7 +11,7 @@ writes compact, quantized JSON packs the browser app decodes:
 Coordinates are integers: round((lon - X0) * Q), round((lat - Y0) * Q).
 Lines and rings are [x0, y0, dx1, dy1, dx2, dy2, ...] (first point absolute).
 """
-import argparse, json, math, sys, collections
+import argparse, json, math, collections
 from pathlib import Path
 from shapely.geometry import shape, box, LineString, Polygon, MultiPolygon, MultiLineString, GeometryCollection, Point
 from shapely.validation import make_valid
