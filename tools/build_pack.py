@@ -11,24 +11,35 @@ writes compact, quantized JSON packs the browser app decodes:
 Coordinates are integers: round((lon - X0) * Q), round((lat - Y0) * Q).
 Lines and rings are [x0, y0, dx1, dy1, dx2, dy2, ...] (first point absolute).
 """
-import json, math, sys, collections
+import argparse, json, math, sys, collections
 from pathlib import Path
 from shapely.geometry import shape, box, LineString, Polygon, MultiPolygon, MultiLineString, GeometryCollection, Point
 from shapely.validation import make_valid
 
-RAW = Path("raw")    # overturemaps GeoJSON extracts, relative to where you run it
-OUT = Path("pack")   # pack JSON is written here
-OUT.mkdir(exist_ok=True)
+# Defaults build the Ottawa-Gatineau pack; tools/build_packs.py passes other regions.
+_ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+_ap.add_argument("--bbox", default="-75.74,45.38,-75.65,45.445", help="W,S,E,N in degrees; write --bbox=W,S,E,N when W is negative")
+_ap.add_argument("--raw", default="raw", help="folder of overturemaps GeoJSON extracts")
+_ap.add_argument("--out", default="pack", help="folder the pack JSON is written to")
+_ap.add_argument("--release", default="2026-09-23.1", help="Overture release the extracts came from")
+_ap.add_argument("--min-conf", type=float, default=0.5, help="drop places Overture is less sure of (dense cities use more)")
+_ap.add_argument("--buildings", action="store_true", help="also write buildings.json (needs raw/building.geojson)")
+ARGS = _ap.parse_args()
 
-RELEASE = "2026-09-23.1"
-BBOX = (-75.74, 45.38, -75.65, 45.445)
+RAW = Path(ARGS.raw)    # overturemaps GeoJSON extracts
+OUT = Path(ARGS.out)    # pack JSON is written here
+OUT.mkdir(parents=True, exist_ok=True)
+
+RELEASE = ARGS.release
+BBOX = tuple(float(v) for v in ARGS.bbox.split(","))
+assert len(BBOX) == 4 and BBOX[0] < BBOX[2] and BBOX[1] < BBOX[3], "bbox is W,S,E,N"
 X0, Y0 = BBOX[0], BBOX[1]
 Q = 100000  # 1e-5 deg ~ 0.8 m E-W, 1.1 m N-S at this latitude
 CLIP = box(*BBOX)
 CLIP_PAD = box(BBOX[0] - 0.004, BBOX[1] - 0.003, BBOX[2] + 0.004, BBOX[3] + 0.003)
 
 M_PER_DEG_Y = 111_320.0
-M_PER_DEG_X = 111_320.0 * math.cos(math.radians(45.41))
+M_PER_DEG_X = 111_320.0 * math.cos(math.radians((BBOX[1] + BBOX[3]) / 2))
 
 
 def load(name):
@@ -489,7 +500,7 @@ def build_places():
             stats["closed"] += 1
             continue
         conf = p.get("confidence") or 0
-        if conf < 0.5:
+        if conf < ARGS.min_conf:
             stats["low_conf"] += 1
             continue
         lon, lat = f["geometry"]["coordinates"][:2]
@@ -513,8 +524,10 @@ def build_places():
 
 
 if __name__ == "__main__":
-    for fname, fn in (("roads", build_roads), ("areas", build_areas),
-                      ("buildings", build_buildings), ("places", build_places)):
+    steps = [("roads", build_roads), ("areas", build_areas), ("places", build_places)]
+    if ARGS.buildings:
+        steps.insert(2, ("buildings", build_buildings))
+    for fname, fn in steps:
         data = fn()
         path = OUT / f"{fname}.json"
         path.write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False))

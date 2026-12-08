@@ -557,8 +557,17 @@ const CONFIG = {
   terrain: 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png',
   // Live traffic is optional and needs the user's own key (Directions → Options). Nothing is requested without one.
   traffic: { route: 'https://api.tomtom.com/routing/1/calculateRoute', flow: 'https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?tileSize=256&key=', incidents: 'https://api.tomtom.com/traffic/map/4/tile/incidents/s3/{z}/{x}/{y}.png?tileSize=256&key=' },
+  site: 'https://datum-maps.vercel.app/',
   packs: [
-    { id:'ottawa-gatineau', name:'Ottawa–Gatineau', bbox:[-75.74, 45.38, -75.65, 45.445], base:'packs/ottawa-gatineau/', files:['roads','areas','places'], mb:3.9, release:'Overture 2026-09-23.1' },
+    // packs:start (written by tools/build_packs.py --config)
+    { id:'ottawa-gatineau', name:'Ottawa–Gatineau', bbox:[-75.74,45.38,-75.65,45.445], base:'packs/ottawa-gatineau/', files:['roads','areas','places'], inApp:true, mb:3.9, places:11487, release:'Overture 2026-09-23.1' },
+    { id:'toronto', name:'Toronto', bbox:[-79.42,43.635,-79.35,43.68], base:'packs/toronto/', files:['roads','areas','places'], mb:5.4, places:27163, release:'Overture 2026-11-18.0' },
+    { id:'montreal', name:'Montréal', bbox:[-73.62,45.485,-73.545,45.53], base:'packs/montreal/', files:['roads','areas','places'], mb:4.8, places:19043, release:'Overture 2026-11-18.0' },
+    { id:'vancouver', name:'Vancouver', bbox:[-123.15,49.26,-123.08,49.295], base:'packs/vancouver/', files:['roads','areas','places'], mb:3.6, places:18883, release:'Overture 2026-11-18.0' },
+    { id:'new-york', name:'New York (Manhattan)', bbox:[-74.02,40.7,-73.955,40.775], base:'packs/new-york/', files:['roads','areas','places'], mb:8.4, places:51590, release:'Overture 2026-11-18.0' },
+    { id:'london', name:'London', bbox:[-0.18,51.495,-0.07,51.53], base:'packs/london/', files:['roads','areas','places'], mb:9.8, places:57391, release:'Overture 2026-11-18.0' },
+    { id:'paris', name:'Paris', bbox:[2.29,48.84,2.38,48.88], base:'packs/paris/', files:['roads','areas','places'], mb:8.5, places:43457, release:'Overture 2026-11-18.0' },
+    // packs:end
   ],
 };
 const START = { center:[-40, 28], zoom: 1.55 };
@@ -618,7 +627,7 @@ function photonGroup(p) {
 const S = {
   tab:'search', q:'', chip:null, card:null, hits:[], searching:false, searchErr:null, needZoom:false,
   from:null, to:null, mode:'walk', route:null, activeField:null, draft:'', suggest:[],
-  pack:{ status:'none', loaded:{} }, three:false,
+  packs:{}, three:false,
   alt:0, optsOpen:false, navErr:null, me:null,
   opts:{ typical:true, depart:null, avoid:{ tolls:false, highways:false, ferries:false } },
   live:{ key:'', overlay:false, err:null },
@@ -695,7 +704,7 @@ function tripMark(patch) {
 function cardFromSlim(x) { return { kind: x.kind || 'place', src: 'saved', name: x.name, cat: x.cat, g: x.g, addr: x.addr, ll: x.ll }; }
 const asItems = (list, src) => list.map(x => ({ ...x, src, sub: [x.cat, x.addr].filter(Boolean).join(' · '), m: geoDist(centerLL(), x.ll) }));
 let map, markers = {};
-let R, A, P, ORIGIN, Q, LOCAL = []; // featured region pack (places + street names)
+const PK = {}; let LOCAL = []; // loaded region packs by id ({R, A, P, o, q}); LOCAL: their places and street names
 
 // ================================================================== GEO HELPERS
 const R_EARTH = 6371008.8;
@@ -889,19 +898,29 @@ function applyPalette() {
   drawTicks();
 }
 
-// ================================================================== OFFLINE ENGINE (worker) + FEATURED REGION PACK
-// Routing and the search over downloaded areas run in js/worker.js. The Ottawa
-// pack (Overture data, richer place details) is converted to the same road
-// graph there; its place search stays on this thread.
+// ================================================================== OFFLINE ENGINE (worker) + REGION PACKS
+// Routing and the search over downloaded areas run in js/worker.js. Region packs
+// (Overture data, richer place details) are converted to the same road graph
+// there; their place search stays on this thread. Several packs can be on the device.
 const OFF = DATUM.offline;
-const PACK = CONFIG.packs[0];
-const M_PER_DEG_Y = 111320, M_PER_DEG_X = 111320 * Math.cos(45.41 * Math.PI / 180);
-const toLL = (x, y) => [ORIGIN[0] + x / Q, ORIGIN[1] + y / Q];
-function distM(a, b) { return Math.hypot((b[0] - a[0]) * M_PER_DEG_X, (b[1] - a[1]) * M_PER_DEG_Y); }
-function decLine(arr, i0, x, y, out) { for (let i = i0; i < arr.length; i += 2) { x += arr[i]; y += arr[i + 1]; out.push(toLL(x, y)); } return out; }
-function edgeCoords(e) {
-  const nd = R.nodes, a = e[0], b = e[1], ax = nd[2*a], ay = nd[2*a+1];
-  const out = [toLL(ax, ay)]; decLine(e, 6, ax, ay, out); out.push(toLL(nd[2*b], nd[2*b+1])); return out;
+const PACKS = CONFIG.packs;
+// The Android app carries only the Ottawa pack inside it; the others come from the website when downloaded.
+const IN_APK = location.host === 'appassets.androidplatform.net';
+const packURL = (pk, f) => (IN_APK && !pk.inApp ? CONFIG.site : '') + pk.base + f + '.json';
+const packById = (id) => PACKS.find(p => p.id === id);
+const packState = (id) => S.packs[id] || (S.packs[id] = { status:'none', loaded:{} });
+const readyPacks = () => PACKS.filter(p => S.packs[p.id] && S.packs[p.id].status === 'ready');
+const packAt = (pt) => readyPacks().find(p => inBBox(pt, p.bbox)) || null;
+const packCentre = (p) => [(p.bbox[0] + p.bbox[2]) / 2, (p.bbox[1] + p.bbox[3]) / 2];
+const packsByDistance = () => { const c = centerLL(); return PACKS.map(p => ({ p, d: geoDist(c, packCentre(p)) })).sort((a, b) => a.d - b.d); };
+// The pack offered on the Search tab: the one nearest the map, once you are looking at a region.
+const featuredPack = () => { const [n] = packsByDistance(); return n && (n.d < 400000 || !map || map.getZoom() >= 4) ? n.p : null; };
+const pkLL = (k, x, y) => [k.o[0] + x / k.q, k.o[1] + y / k.q];
+function edgeCoords(k, e) {
+  const nd = k.R.nodes, a = e[0], b = e[1], ax = nd[2*a], ay = nd[2*a+1];
+  const out = [pkLL(k, ax, ay)]; let x = ax, y = ay;
+  for (let i = 6; i < e.length; i += 2) { x += e[i]; y += e[i + 1]; out.push(pkLL(k, x, y)); }
+  out.push(pkLL(k, nd[2*b], nd[2*b+1])); return out;
 }
 async function packJSON(url) {
   try {
@@ -914,40 +933,47 @@ async function packJSON(url) {
     const res = await fetch(url); if (!res.ok) throw new Error(`${url} returned ${res.status}`); return res.json();
   }
 }
-async function packCached() {
-  try { const cache = await caches.open('datum-packs-v1'); for (const f of PACK.files) if (!(await cache.match(PACK.base + f + '.json'))) return false; return true; } catch { return false; }
+async function packCached(pk) {
+  try { const cache = await caches.open('datum-packs-v1'); for (const f of pk.files) if (!(await cache.match(packURL(pk, f)))) return false; return true; } catch { return false; }
 }
-async function loadPack() {
-  if (S.pack.status === 'loading' || S.pack.status === 'ready') return;
-  S.pack.status = 'loading'; render();
+async function loadPack(id) {
+  const pk = packById(id) || featuredPack() || PACKS[0], st = packState(pk.id);
+  if (st.status === 'loading' || st.status === 'ready') return;
+  st.status = 'loading'; st.error = null; st.loaded = {}; render();
   try {
-    const [r, a, p] = await Promise.all(PACK.files.map(async f => { const j = await packJSON(PACK.base + f + '.json'); S.pack.loaded[f] = true; render(); return j; }));
-    R = r; A = a; P = p; ORIGIN = R.origin; Q = R.q;
-    await OFF.engine('pack', { area: { id: PACK.id, name: PACK.name, level: 'pack', zmax: 14, bbox: PACK.bbox }, roads: R });
-    buildLocalSearch();
-    S.pack.status = 'ready'; $('#att-pack').hidden = false;
-  } catch (e) { S.pack.status = 'error'; S.pack.error = e.message; console.error(e); }
-  render();
+    const [r, a, p] = await Promise.all(pk.files.map(async f => { const j = await packJSON(packURL(pk, f)); st.loaded[f] = true; render(); return j; }));
+    PK[pk.id] = { R: r, A: a, P: p, o: r.origin, q: r.q };
+    await OFF.engine('pack', { area: { id: pk.id, name: pk.name, level: 'pack', zmax: 14, bbox: pk.bbox }, roads: r });
+    st.status = 'ready';
+  } catch (e) { st.status = 'error'; st.error = e.message; delete PK[pk.id]; console.error(e); }
+  rebuildLocal(); render();
 }
-async function removePack() {
-  try { const cache = await caches.open('datum-packs-v1'); for (const f of PACK.files) await cache.delete(PACK.base + f + '.json'); } catch {}
-  OFF.engine('unload', { id: PACK.id }).catch(() => {});
-  R = A = P = null; LOCAL = []; S.pack = { status:'none', loaded:{} }; $('#att-pack').hidden = true; render();
+async function removePack(id) {
+  const pk = packById(id) || readyPacks()[0]; if (!pk) return;
+  try { const cache = await caches.open('datum-packs-v1'); for (const f of pk.files) await cache.delete(packURL(pk, f)); } catch {}
+  OFF.engine('unload', { id: pk.id }).catch(() => {});
+  delete PK[pk.id]; S.packs[pk.id] = { status:'none', loaded:{} }; rebuildLocal(); render();
 }
-function buildLocalSearch() {
-  const items = [];
-  const hood = A.hoods.filter(h => h[0] > 0).map(h => ({ n: A.names[h[1]], ll: toLL(h[2], h[3]) }));
+function rebuildLocal() {
+  LOCAL = Object.keys(PK).flatMap(id => PK[id].items || (PK[id].items = packItems(id)));
+  $('#att-pack').hidden = !readyPacks().length;
+}
+function packItems(pid) {
+  const k = PK[pid], { R, A, P } = k, items = [];
+  const mx = 111320 * Math.cos(((k.R.bbox ? (k.R.bbox[1] + k.R.bbox[3]) / 2 : k.o[1])) * Math.PI / 180), my = 111320;
+  const distM = (a, b) => Math.hypot((b[0] - a[0]) * mx, (b[1] - a[1]) * my);
+  const hood = A.hoods.filter(h => h[0] > 0).map(h => ({ n: A.names[h[1]], ll: pkLL(k, h[2], h[3]) }));
   const nearestHood = (ll) => { let b = '', d = Infinity; for (const h of hood) { const x = distM(ll, h.ll); if (x < d) { d = x; b = h.n; } } return b; };
   const best = new Map();
-  for (let i = 0; i < R.edges.length; i++) { const e = R.edges[i]; if (e[3] < 0 || (e[4] & 256)) continue; const c = edgeCoords(e); let L = 0; for (let j = 1; j < c.length; j++) L += distM(c[j-1], c[j]); const cur = best.get(e[3]); if (!cur || L > cur.L) best.set(e[3], { i, L }); }
-  for (const [ni, { i }] of best) { const c = edgeCoords(R.edges[i]); const mid = c[Math.floor(c.length / 2)];
-    items.push({ src:'pack', kind:'street', g:'street', name: R.names[ni], ll: mid, sub: `Street · ${nearestHood(mid)}`, w: 18 }); }
-  P.places.forEach((p, i) => { const ll = toLL(p[0], p[1]);
-    items.push({ src:'pack', kind:'place', g: overtureGroup(P.groups[p[4]]), i, name: p[2], ll, cat: P.cats[p[3]], sub: [P.cats[p[3]], p[5] ? p[5].split(',')[0] : nearestHood(ll)].filter(Boolean).join(' · '), w: p[8] / 12 }); });
+  for (let i = 0; i < R.edges.length; i++) { const e = R.edges[i]; if (e[3] < 0 || (e[4] & 256)) continue; const c = edgeCoords(k, e); let L = 0; for (let j = 1; j < c.length; j++) L += distM(c[j-1], c[j]); const cur = best.get(e[3]); if (!cur || L > cur.L) best.set(e[3], { i, L }); }
+  for (const [ni, { i }] of best) { const c = edgeCoords(k, R.edges[i]); const mid = c[Math.floor(c.length / 2)];
+    items.push({ src:'pack', pid, kind:'street', g:'street', name: R.names[ni], ll: mid, sub: `Street · ${nearestHood(mid)}`, w: 18 }); }
+  P.places.forEach((p, i) => { const ll = pkLL(k, p[0], p[1]);
+    items.push({ src:'pack', pid, kind:'place', g: overtureGroup(P.groups[p[4]]), i, name: p[2], ll, cat: P.cats[p[3]], sub: [P.cats[p[3]], p[5] ? p[5].split(',')[0] : nearestHood(ll)].filter(Boolean).join(' · '), w: p[8] / 12 }); });
   const ABBR = { street:'st', avenue:'ave', road:'rd', drive:'dr', boulevard:'blvd', crescent:'cres', place:'pl', lane:'ln', parkway:'pkwy', court:'crt', terrace:'terr', east:'e', west:'w', north:'n', south:'s' };
   for (const it of items) { it.nn = norm(it.name); it.words = it.nn.split(/[\s\-/,.()]+/).filter(Boolean); it.nc = norm(it.cat || '');
     if (it.kind === 'street') for (const w of it.words.slice()) if (ABBR[w]) it.words.push(ABBR[w]); }
-  LOCAL = items;
+  return items;
 }
 function overtureGroup(g) {
   return ({ food_and_drink:'food', shopping:'shop', health_care:'health', community_and_government:'civic', education:'civic', cultural_and_historic:'civic', arts_and_entertainment:'civic', sports_and_recreation:'rec', geographic_entities:'rec', travel_and_transportation:'transit' })[g] || 'serv';
@@ -969,10 +995,11 @@ function localSearch(q, limit) {
   }
   out.sort((a, b) => b.sc - a.sc); return out.slice(0, limit);
 }
-function packPlaceCard(i) {
-  const p = P.places[i]; return { kind:'place', src:'pack', name: p[2], cat: P.cats[p[3]], g: overtureGroup(P.groups[p[4]]), addr: p[5], phone: p[6], web: p[7], conf: p[8], ll: toLL(p[0], p[1]) };
+function packPlaceCard(i, pid) {
+  const k = PK[pid], P = k.P, p = P.places[i];
+  return { kind:'place', src:'pack', name: p[2], cat: P.cats[p[3]], g: overtureGroup(P.groups[p[4]]), addr: p[5], phone: p[6], web: p[7], conf: p[8], ll: pkLL(k, p[0], p[1]) };
 }
-const packNear = () => S.pack.status === 'ready' && geoDist(centerLL(), [(PACK.bbox[0] + PACK.bbox[2]) / 2, (PACK.bbox[1] + PACK.bbox[3]) / 2]) < 40000;
+const packNear = () => { const c = centerLL(); return readyPacks().some(p => geoDist(c, packCentre(p)) < 40000); };
 
 // ================================================================== SEARCH (Photon + pack)
 let searchCtl, searchSeq = 0;
@@ -1313,7 +1340,7 @@ async function routeLive(from, to, signal) {
   const all = j.routes.map(conv), r = all[0]; r.alts = all.slice(1); return r;
 }
 const activeRoute = () => { const r = S.route; return r && r.coords ? (S.alt > 0 && r.alts && r.alts[S.alt - 1] ? r.alts[S.alt - 1] : r) : null; };
-const coveredOnDevice = (pt) => OFF.covering(pt.lon, pt.lat, S.mode).length > 0 || (S.pack.status === 'ready' && inBBox(pt, PACK.bbox));
+const coveredOnDevice = (pt) => OFF.covering(pt.lon, pt.lat, S.mode).length > 0 || !!packAt(pt);
 const routeEps = (all) => { const l = [S.from, ...S.stops, S.to]; return all ? l : l.filter(Boolean); };
 // One leg, through the same chain as before: live traffic → on-device → Valhalla. null when superseded.
 async function routePair(from, to, signal, stale, offsetSec = 0) {
@@ -1487,14 +1514,16 @@ const SRC = { pack:'On device', area:'On device', photon:'Photon', tiles:'From m
 function resultRows(list, attr) {
   return `<ul class="results">${list.map((it, k) => `<li><button class="res" data-${attr}="${k}">${markHTML(it)}<span class="nm">${esc(it.name)}<span class="sub">${esc(it.sub)}</span></span><span class="km">${it.m != null ? fmtKm(it.m) : ''}<span class="src">${SRC[it.src] || ''}</span></span></button></li>`).join('')}</ul>`;
 }
+const placesLabel = (pk) => pk.places ? `${fmtCount(Math.floor(pk.places / 1000) * 1000)}+` : 'thousands of';
 function packHTML() {
-  const st = S.pack.status;
-  const btn = st === 'ready' ? `<button class="xbtn" id="pack-remove">REMOVE</button>` : st === 'loading' ? `<span class="busy">Downloading…</span>` : `<button class="btn" id="pack-get">Download · ${PACK.mb} MB</button>`;
-  const badge = st === 'ready' ? `<span class="badge on">On device</span>` : `<span class="badge">Region pack</span>`;
-  return `<div class="pack"><div class="pack-row"><h3>${esc(PACK.name)}</h3>${badge}</div>
-    <p class="note">${st === 'ready' ? 'Search and directions inside this area now run on your device. Nothing is sent.' : 'Download to search 11,000+ places and get directions inside this area without sending your queries anywhere.'}</p>
-    ${st === 'error' ? `<div class="err">Download failed: ${esc(S.pack.error)}</div>` : ''}
-    <div class="pack-row"><span class="label">${esc(PACK.release)}</span>${btn}</div></div>`;
+  const pk = featuredPack(); if (!pk) return '';
+  const st = packState(pk.id), more = PACKS.length - 1;
+  const btn = st.status === 'ready' ? `<button class="xbtn" data-packrm="${pk.id}">REMOVE</button>` : st.status === 'loading' ? `<span class="busy">Downloading…</span>` : `<button class="btn" data-packget="${pk.id}">Download · ${pk.mb} MB</button>`;
+  const badge = st.status === 'ready' ? `<span class="badge on">On device</span>` : `<span class="badge">Region pack</span>`;
+  return `<div class="pack" data-pack="${pk.id}"><div class="pack-row"><h3>${esc(pk.name)}</h3>${badge}</div>
+    <p class="note">${st.status === 'ready' ? 'Search and directions inside this area now run on your device. Nothing is sent.' : `Download to search ${placesLabel(pk)} places and get directions inside this area without sending your queries anywhere.`}${more ? ` <button class="xbtn" id="packs-all">${more} MORE CITIES</button>` : ''}</p>
+    ${st.status === 'error' ? `<div class="err">Download failed: ${esc(st.error)}</div>` : ''}
+    <div class="pack-row"><span class="label">${esc(pk.release)}</span>${btn}</div></div>`;
 }
 function searchHTML() {
   const field = `<div class="field keep"><label for="q">Find</label>${taInput('q', S.q, 'type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Search the world"')}<button class="xbtn qx" id="qclear" aria-label="Clear search">CLEAR</button></div>`;
@@ -1661,7 +1690,7 @@ async function sosRefresh() {
   OFF.catalog().then(cat => { const c = cat.countries.find(k => k.rings.some(r => pointInRing(pt.lon, pt.lat, r))); if (seq === o.seq) { o.country = c || null; if (S.tab === 'sos') render(); } }).catch(() => {});
   let list = [];
   try { list = (await OFF.engine('nearby', { classes: kind.cls, center: here, radius: 80000, limit: 60 })).map(h => Object.assign(areaItem(h), { raw: h.cat })); } catch {}
-  if (S.pack.status === 'ready' && LOCAL.length) { const re = new RegExp(kind.one.split(' ')[0].replace(/y$/, ''), 'i'); for (const it of LOCAL) if (it.kind === 'place' && re.test(it.cat || '')) list.push(Object.assign({}, it, { m: geoDist(here, it.ll), sub: it.cat })); }
+  if (LOCAL.length) { const re = new RegExp(kind.one.split(' ')[0].replace(/y$/, ''), 'i'); for (const it of LOCAL) if (it.kind === 'place' && re.test(it.cat || '')) list.push(Object.assign({}, it, { m: geoDist(here, it.ll), sub: it.cat })); }
   if (seq !== o.seq) return;
   if (!list.length && navigator.onLine !== false) { // nothing stored here: ask the search service
     try {
@@ -1729,7 +1758,7 @@ $('#body').addEventListener('contextmenu', (e) => { if (e.target.closest && e.ta
 function openSOS() { S.tab = 'sos'; S.card = null; setMarker('sel', null); render(); if (!S.me) sosLocate(); sosRefresh(); }
 function sosHTML() {
   const o = S.sos, pt = sosPoint(), kind = SOS_KINDS[o.kind];
-  const covered = OFF.covering(pt.lon, pt.lat, 'walk').length > 0 || (S.pack.status === 'ready' && inBBox(pt, PACK.bbox)), roadsOnly = !covered && OFF.covering(pt.lon, pt.lat, 'car').length > 0;
+  const covered = OFF.covering(pt.lon, pt.lat, 'walk').length > 0 || !!packAt(pt), roadsOnly = !covered && OFF.covering(pt.lon, pt.lat, 'car').length > 0;
   const nums = (o.country && SOS_NUM[o.country.a3]) || [['112', 'Connects to local emergency services from mobile phones in most countries']];
   const known = !!(o.country && SOS_NUM[o.country.a3]);
   let h = `<div class="sos-call${o.unlocked ? ' open' : ''}"><div><div class="label">${known ? `Emergency number · ${esc(o.country.name)}` : 'Emergency number'}</div><div class="num">${esc(nums[0][0])}</div><div class="note">${esc(nums.map((n, i) => i ? `${n[0]} ${n[1].toLowerCase()}` : n[1]).join(' · '))}${known ? '' : '. Check the local number if you can.'}</div></div>${o.unlocked
@@ -1769,8 +1798,10 @@ function targetHTML() {
 }
 function areaRows() {
   const rows = [];
-  const pst = S.pack.status;
-  rows.push(`<div class="arow"><span class="nm">${esc(PACK.name)} <span class="badge${pst === 'ready' ? ' on' : ''}">Region pack</span></span><span class="meta">${pst === 'ready' ? 'Overture places and roads · on device' : `11,000+ places with phone and web details · ${PACK.mb} MB`}</span><span class="acts">${pst === 'ready' ? `<button class="sbtn" data-show="pack">Show</button><button class="sbtn" id="pack-remove">Remove</button>` : pst === 'loading' ? `<span class="busy">Loading…</span>` : `<button class="sbtn" id="pack-get">Download</button>`}</span></div>`);
+  // Region packs: the ones on this device first, then the rest nearest first.
+  const packs = packsByDistance().map(x => x.p).sort((a, b) => (packState(b.id).status === 'ready') - (packState(a.id).status === 'ready'));
+  for (const pk of packs) { const pst = packState(pk.id).status;
+    rows.push(`<div class="arow" data-pack="${pk.id}"><span class="nm">${esc(pk.name)} <span class="badge${pst === 'ready' ? ' on' : ''}">Region pack</span></span><span class="meta">${pst === 'ready' ? 'Overture places and roads · on device' : `${placesLabel(pk)} places with phone and web details · ${pk.mb} MB`}</span><span class="acts">${pst === 'ready' ? `<button class="sbtn" data-show="pack:${pk.id}">Show</button><button class="sbtn" data-packrm="${pk.id}">Remove</button>` : pst === 'loading' ? `<span class="busy">Loading…</span>` : `<button class="sbtn" data-packget="${pk.id}">Download</button>`}</span></div>`); }
   for (const a of OFF.O.areas) {
     const L = OFF.LEVELS[a.level], busy = OFF.O.active && S.off.resume === a.id;
     const meta = a.status === 'ready' ? `${L.label} · ${fmtCount(a.tiles)} tiles · ${fmtMB(a.bytes)}${a.stats ? ` · ${fmtCount(a.stats.edges)} road segments` : ''}` : busy && S.off.progress ? '' : 'Download not finished';
@@ -2000,7 +2031,7 @@ $('#body').addEventListener('click', (e) => {
   if (t.id === 'dl-go') { startDownload(); return; }
   if (t.id === 'dl-cancel') { setTarget(null); return; }
   if (t.id === 'dl-pause') { OFF.cancel(); return; }
-  if (d.show) { const a = OFF.O.areas.find(x => x.id === d.show); showBBox(d.show === 'pack' ? PACK.bbox : a.bbox); return; }
+  if (d.show) { const pk = d.show.startsWith('pack:') && packById(d.show.slice(5)), a = !pk && OFF.O.areas.find(x => x.id === d.show); if (pk || a) showBBox((pk || a).bbox); return; }
   if (d.resume) { const a = OFF.O.areas.find(x => x.id === d.resume); if (a) startDownload(a); return; }
   if (d.remove) { const a = OFF.O.areas.find(x => x.id === d.remove); if (a && confirm(`Remove ${a.name} from this device?`)) OFF.remove(a.id).then(() => { refreshUsage(); render(); }); return; }
   if (t.id === 'go-dl') {
@@ -2009,14 +2040,15 @@ $('#body').addEventListener('click', (e) => {
     const t2 = { name: c.kind === 'pin' ? viewName(bb) : c.name, bbox: bb.map(v => +v.toFixed(4)) };
     openOffline(); setTarget(t2); showBBox(t2.bbox); return;
   }
-  if (t.id === 'pack-get') { loadPack(); return; }
-  if (t.id === 'pack-remove') { removePack(); return; }
+  if (d.packget) { loadPack(d.packget); return; }
+  if (d.packrm) { removePack(d.packrm); return; }
+  if (t.id === 'packs-all') { openOffline(); return; }
   if (d.step != null) { const s = activeRoute() && activeRoute().steps[+d.step]; if (!s || !map) return; if (s.at) hideWorld(); if (s.at) map.flyTo({ center: s.at, zoom: Math.max(map.getZoom(), 16.5), padding: pad(), duration: 700 }); }
 });
 function chooseHit(h) {
   if (!h) return;
   S.qOpen = false; S.popK = -1; S.pred = null; S.pick = null;
-  if (h.src === 'pack' && h.kind === 'place') openCard(packPlaceCard(h.i));
+  if (h.src === 'pack' && h.kind === 'place') openCard(packPlaceCard(h.i, h.pid));
   else { const card = { kind: h.kind, src: h.src, name: h.name, cat: h.cat, g: h.g, addr: h.addr, ll: h.ll, extent: h.extent, type: h.type, osm: h.osm, zoom: h.zoom }; openCard(card); addRecent(card); if (!card.addr && h.src === 'tiles') reverse(card); }
 }
 const isEp = (id) => id === 'from' || id === 'to' || /^stop\d$/.test(id || '');
@@ -2648,7 +2680,7 @@ async function reverseLabel(ll) {
 }
 // A pin card at a point: the street name comes from the device inside a downloaded area, else from Photon.
 function dropPin(ll) {
-  if (navigator.onLine === false || OFF.covering(ll[0], ll[1], 'car').length || (S.pack.status === 'ready' && inBBox({ lon: ll[0], lat: ll[1] }, PACK.bbox))) {
+  if (navigator.onLine === false || OFF.covering(ll[0], ll[1], 'car').length || packAt({ lon: ll[0], lat: ll[1] })) {
     const card = { kind:'pin', src:'device', name:'Dropped pin', ll }; openCard(card, false); nearStreet(card); return card;
   }
   const card = { kind:'pin', name:'Dropped pin', ll }; openCard(card, false); reverse(card); return card;
@@ -2729,7 +2761,13 @@ map.on('click', (e) => {
 });
 map.on('contextmenu', (e) => { if (e.originalEvent) e.originalEvent.preventDefault(); openCtx(e.point, [e.lngLat.lng, e.lngLat.lat]); });
 map.on('movestart', (e) => { if (e.originalEvent) closeCtx(); });
-map.on('moveend', () => { if (!NAV.on) queueURL(); });
+let shownPack = null;
+map.on('moveend', () => {
+  if (!NAV.on) queueURL();
+  // the region pack offered on the Search tab follows the map
+  const pk = featuredPack(), id = pk && pk.id;
+  if (id !== shownPack) { shownPack = id; if (S.tab === 'search' && !S.card) render(); }
+});
 { // long-press on touch screens opens the same menu (iOS Safari fires no contextmenu event)
   const cv = map.getCanvasContainer(); let lp = null;
   cv.addEventListener('touchstart', (e) => {
@@ -2748,7 +2786,7 @@ for (const id of ['poi-dot', 'poi-label', 'poi-label-near', 'hits']) {
 map.on('error', (e) => console.warn('DATUM map error:', e && e.error ? (e.error.message || e.error) : e));
 map.once('load', () => { styleReady = true; updateReadout(); drawTicks(); syncAreas(); syncRoute(); syncIso(); syncMeasure(); });
 } // if (map)
-packCached().then(c => { if (c) loadPack(); });
+for (const pk of PACKS) packCached(pk).then(c => { if (c) loadPack(pk.id); });
 DARK.addEventListener('change', () => { applyPalette(); drawWorld(); });
 new MutationObserver(() => { applyPalette(); drawWorld(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 MOBILE.addEventListener('change', () => { render(); drawTicks(); drawWorld(); });
@@ -2759,7 +2797,7 @@ booted = true;
 if (map) map.once('load', () => { if (SET.three && !S.three) set3D(true, false); if (SET.terrain && !S.terrain) setTerrain(true, false); });
 if (map) readURL();
 addEventListener('hashchange', () => { if (location.hash.slice(1) !== urlState()) location.reload(); });
-window.__datum = { S, NAV, SET, openSettings, OFF, render, bestStopOrder, urlState, reachFrom, setTerrain, startMeasure, openCtx, openSOS, sosRefresh, get map() { return map; }, doSearch, planRoute, loadPack, startNav, endNav, navFix, setTarget, startDownload, pickCatalog, openOffline, activeRoute, CONFIG, showWorld, hideWorld, get worldReady() { return !!WORLD; }, get worldProj() { return worldProj; } };
+window.__datum = { S, NAV, SET, openSettings, OFF, render, removePack, chooseHit, get LOCAL() { return LOCAL; }, bestStopOrder, urlState, reachFrom, setTerrain, startMeasure, openCtx, openSOS, sosRefresh, get map() { return map; }, doSearch, planRoute, loadPack, startNav, endNav, navFix, setTarget, startDownload, pickCatalog, openOffline, activeRoute, CONFIG, showWorld, hideWorld, get worldReady() { return !!WORLD; }, get worldProj() { return worldProj; } };
 })();
 </script>
 </body>

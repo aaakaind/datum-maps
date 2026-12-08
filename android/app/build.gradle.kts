@@ -111,7 +111,8 @@ abstract class SyncWebAssets @Inject constructor(private val fs: FileSystemOpera
     }
 
     companion object {
-        val SITE = listOf("index.html", "js/**", "data/**", "packs/**")
+        // Only the Ottawa pack ships inside the app; the page downloads other region packs from the website.
+        val SITE = listOf("index.html", "js/**", "data/**", "packs/ottawa-gatineau/**")
     }
 }
 

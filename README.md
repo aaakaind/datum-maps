@@ -44,7 +44,7 @@ device to use with no connection. No account, no ads, no analytics.
 | Saved places and recent searches | `localStorage` in this browser; listed on the search home and offered as quick picks in directions | Nothing sent |
 | Trip history | The last 30 routes you planned, in `localStorage`; listed on the empty Directions tab, tap one to plan it again. After real navigation (not Preview drive) it also keeps how long the trip took against the estimate | Nothing sent |
 | Terrain | Hillshade and 3D relief from Terrain Tiles (Terrarium encoding) | AWS Open Data (`elevation-tiles-prod`) |
-| Ottawa–Gatineau region pack (3.9 MB) | 11,487 places with phone and web details from Overture; routed by the same on-device router | Nothing sent after download |
+| Region packs: Ottawa–Gatineau, Toronto, Montréal, Vancouver, New York (Manhattan), London, Paris (3.5–9.4 MB each) | City-centre places with phone and web details from Overture, street names and roads, routed by the same on-device router. Any number can be on the device at once (Offline tab); the Search tab offers the one nearest the map. The Android app carries Ottawa–Gatineau inside it and downloads the others from the website | Nothing sent after download |
 
 ## Run it
 
@@ -58,6 +58,7 @@ node tests/e2e/plan.e2e.js   # browser test of traffic, stop order and history; 
 node tests/e2e/predict.e2e.js   # browser test of type-ahead in the address fields; needs Playwright
 node tests/e2e/settings.e2e.js  # browser test of the Settings screen; needs Playwright
 node tests/e2e/sos.e2e.js       # browser test of the SOS call lock; needs Playwright
+node tests/e2e/regions.e2e.js   # browser test of several region packs; needs Playwright
 ```
 
 Offline storage, the service worker and geolocation need `https://` or `localhost`.
@@ -168,7 +169,20 @@ A pack is a quantized, delta-encoded JSON extract of Overture Maps data for one
 bounding box: a routable road graph (`roads.json`), land, water and neighbourhood
 names (`areas.json`) and places (`places.json`).
 
-Build one with `tools/build_pack.py`:
+The list of regions is `tools/packs.json`. Build them all (or some, by id) with
+`tools/build_packs.py`, which downloads the Overture extracts, runs `build_pack.py` for
+each region and writes the list into `CONFIG.packs` in `index.html`:
+
+```sh
+pip install overturemaps shapely
+python3 tools/build_packs.py               # every region not marked "keep"
+python3 tools/build_packs.py lisbon        # one region, after adding it to tools/packs.json
+```
+
+Dense city centres set `minConf` so only the places Overture is most sure of are kept and
+each pack stays under about 10 MB.
+
+Or build one by hand with `tools/build_pack.py`:
 
 ```sh
 pip install overturemaps shapely
@@ -176,7 +190,7 @@ B=-75.74,45.38,-75.65,45.445
 for t in segment place water land_use land division; do
   overturemaps download --bbox=$B -f geojson --type=$t -o raw/$t.geojson
 done
-python3 tools/build_pack.py        # edit BBOX / RELEASE at the top first; writes pack/*.json
+python3 tools/build_pack.py --bbox=$B --raw raw --out pack --release 2026-11-18.0
 ```
 
 Sidewalks are mapped as unnamed footways; the builder gives each one the name of
@@ -283,7 +297,7 @@ runs from `appassets.androidplatform.net`, so links shared from there do not ope
 - Live traffic, when a key is set: © TomTom.
 - Terrain, while it is on: Terrain Tiles on AWS Open Data, made by Mapzen from SRTM, GMTED2010,
   ETOPO1 and other sources.
-- Region packs: Overture Maps Foundation (release 2026-09-23.1). Roads, buildings,
+- Region packs: Overture Maps Foundation (Ottawa–Gatineau release 2026-09-23.1; the others 2026-11-18.0). Roads, buildings,
   land and water © OpenStreetMap contributors (ODbL 1.0). Places under
   CDLA-Permissive-2.0, including Foursquare Open Source Places (Apache-2.0) and
   AllThePlaces (CC0).
