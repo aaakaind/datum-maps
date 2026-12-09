@@ -22,7 +22,10 @@ const ROOT = path.join(__dirname, '..', '..'), ORIGIN = 'https://datum.test';
   const shake = (jolts) => page.evaluate(async (jolts) => {
     for (const [g, wait] of jolts) { dispatchEvent(new DeviceMotionEvent('devicemotion', { acceleration: { x: g, y: 0, z: 0 }, accelerationIncludingGravity: { x: g, y: 9.81, z: 0 }, interval: 16 })); await new Promise(r => setTimeout(r, wait)); }
   }, jolts);
-  const toSOS = async () => { await page.tap('#tab-sos'); await page.waitForSelector('#sos-hold'); };
+  // Opening SOS starts a nearby search that redraws the panel when it lands; wait for it, so a
+  // press is not measured on a button that is about to be replaced.
+  const toSOS = async () => { await page.tap('#tab-sos'); await page.waitForSelector('#sos-hold');
+    await page.waitForFunction(() => !__datum.S.sos.loading); await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); };
 
   await toSOS();
   assert.strictEqual(await tel(), null, 'no call link until unlocked');

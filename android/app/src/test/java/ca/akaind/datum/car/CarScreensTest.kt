@@ -39,12 +39,14 @@ import ca.akaind.datum.car.screens.HomeScreen
 import ca.akaind.datum.car.screens.NavigationScreen
 import ca.akaind.datum.car.screens.PermissionScreen
 import ca.akaind.datum.car.screens.RoutePreviewScreen
+import ca.akaind.datum.car.screens.SavedScreen
 import ca.akaind.datum.car.screens.SearchScreen
 import ca.akaind.datum.kanataRoutes
 import ca.akaind.datum.location
 import ca.akaind.datum.ottawaRoutes
 import ca.akaind.datum.search.Place
 import kotlinx.coroutines.Dispatchers
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -225,5 +227,61 @@ class CarScreensTest {
         assertEquals("TD Place", labelled.place.name)
         assertEquals(45.39917, labelled.place.lat, 1e-9)
         assertEquals(null, DatumSession.parseGeo(Uri.parse("geo:0,0")))
+    }
+
+    /** The web app's message, as MainActivity stores it: {places: {home, work, saved}}. */
+    private fun phonePlaces() = PhonePlaces(app).save(JSONObject("""{
+        "home": {"name": "12 Maple Lane", "ll": [-75.69, 45.42], "addr": "Bank Street, Ottawa", "g": "serv"},
+        "work": {"name": "AKA IND Studio", "ll": [-75.70, 45.41], "addr": "", "g": "serv"},
+        "saved": [
+            {"name": "Far Café", "ll": [-75.90, 45.30], "addr": "Kanata", "g": "food"},
+            {"name": "Near Bakery", "ll": [-75.701, 45.4236], "addr": "Wellington", "g": "food"},
+            {"name": "", "ll": [1, 2]},
+            {"name": "Off the map", "ll": [200, 95]}
+        ]}"""))
+
+    @Test fun homeWorkAndSavedFromThePhone() {
+        grantLocation()
+        phonePlaces()
+        val home = start() as HomeScreen
+        val strip = (template(home) as NavigationTemplate).actionStrip!!.actions
+        assertEquals(listOf("Search", "Home", "Work"), strip.map { it.title.s() })
+        strip[1].onClickDelegate!!.sendClick(done)
+        shadowOf(Looper.getMainLooper()).idle()
+        val toHome = screens.screensPushed.last() as RoutePreviewScreen
+        template(toHome)
+        assertEquals("Home", session.fakeMap.dest!!.name)
+        assertEquals(45.42, session.fakeMap.dest!!.lat, 1e-9)
+
+        val s = SearchScreen(car, session)
+        val r = rows(template(s))
+        assertEquals(listOf("Home", "Work", "Saved places") + CATEGORIES.map { it.label }, r.take(3 + CATEGORIES.size).map { it.title.s() })
+        assertEquals("12 Maple Lane · Bank Street, Ottawa", r[0].texts.single().s())
+        assertEquals("AKA IND Studio", r[1].texts.single().s())
+        r[2].onClickDelegate!!.sendClick(done)
+        shadowOf(Looper.getMainLooper()).idle()
+        val saved = screens.screensPushed.last() as SavedScreen
+        assertEquals(listOf("Near Bakery", "Far Café"), rows(template(saved)).map { it.title.s() }) // nearest first; bad entries dropped
+        assertEquals(2, session.fakeMap.places.size)
+    }
+
+    @Test fun nothingSetOnThePhone() {
+        grantLocation()
+        val strip = (template(start()) as NavigationTemplate).actionStrip!!.actions
+        assertEquals(listOf("Search"), strip.map { it.title.s() })
+        assertEquals(CATEGORIES.map { it.label }, rows(template(SearchScreen(car, session))).take(CATEGORIES.size).map { it.title.s() })
+        assertTrue(start(Intent(CarContext.ACTION_NAVIGATE, Uri.parse("geo:0,0?q=home"))) is SearchScreen) // nothing set: just a search
+    }
+
+    @Test fun navigateHomeFromAssistant() {
+        grantLocation()
+        phonePlaces()
+        val toHome = start(Intent(CarContext.ACTION_NAVIGATE, Uri.parse("geo:0,0?q=home")))
+        assertTrue(toHome is RoutePreviewScreen)
+        val toWork = start(Intent(CarContext.ACTION_NAVIGATE, Uri.parse("geo:0,0?q=Work")))
+        assertTrue(toWork is RoutePreviewScreen)
+        template(toWork)
+        assertEquals("Work", session.fakeMap.dest!!.name)
+        assertTrue(search.queries.isEmpty())
     }
 }
