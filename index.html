@@ -272,6 +272,11 @@ button,input{font:inherit;color:inherit}
 .set-row{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;min-height:40px}
 .set-row>span{flex:1 1 180px;line-height:1.35}
 .set-row>span small{display:block;color:var(--ink-2);font-size:12.5px;margin-top:2px}
+.set-row.col{flex-direction:column;align-items:stretch}
+.set-row.col>span{flex:none}
+.sync-key{font-family:var(--mono,ui-monospace,monospace);font-size:14px;letter-spacing:.02em;background:var(--ground);border:2px solid var(--ink);border-radius:10px;padding:8px 12px;margin:6px 0;word-break:break-all;user-select:all}
+#sync-key{width:100%;box-sizing:border-box;font:15px var(--mono,ui-monospace,monospace);letter-spacing:.06em;text-transform:uppercase;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;margin:6px 0;background:var(--ground);color:var(--ink)}
+.err-t{color:var(--red,#c2402a)}
 .seg{display:inline-flex;border:2px solid var(--ink);border-radius:var(--r-pill);overflow:hidden;flex:none}
 .seg button{border:0;background:var(--card);color:var(--ink);font:500 13px/1 var(--body);padding:8px 12px;cursor:pointer;min-height:36px}
 .seg button+button{border-left:2px solid var(--ink)}
@@ -375,7 +380,7 @@ a.btn.primary{color:var(--on-red)}
   .panel-body{padding:12px 16px 16px}
   .tools{bottom:auto;top:74px;right:10px;gap:6px}
   .tool{width:38px;height:38px}
-  #zin,#zout,#tinfo{display:none}
+  #zin,#zout,#tinfo,#tmeasure{display:none} /* measuring is in the long-press menu; keeps the column clear of the panel */
   .measure-box{top:58px;left:10px;right:58px;transform:none;justify-content:space-between}
   .toast{bottom:auto;top:58px}
   .nav-top{top:8px;left:8px;right:8px;padding:10px 12px;grid-template-columns:52px 1fr;gap:12px}
@@ -405,7 +410,7 @@ a.btn.primary{color:var(--on-red)}
     <span class="k">Equal Earth · areas true to scale</span>
     <span class="v">The world projection backed by the UN General Assembly on 4 September 2026.<span class="hint"> Click a place to zoom in.</span></span>
   </div>
-  <div class="matt"><a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · Data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <button id="about-m" style="border:0;background:none;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer">About</button> · <button id="set-m" style="border:0;background:none;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer">Settings</button></div>
+  <div class="matt"><a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · Data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a><span id="att-sat-m" hidden> · Imagery <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by EOX (Copernicus Sentinel data 2016)</span> · <button id="about-m" style="border:0;background:none;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer">About</button> · <button id="set-m" style="border:0;background:none;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer">Settings</button></div>
 
   <div class="offline-flag" id="offline-flag" hidden>Offline · stored maps only</div>
   <div class="nav-top" id="nav-top" hidden aria-live="polite">
@@ -447,6 +452,7 @@ a.btn.primary{color:var(--on-red)}
     <button class="tool" id="t3d" aria-pressed="false" aria-label="Toggle 3D buildings">3D</button>
     <button class="tool" id="tloc" aria-pressed="false" aria-label="Show my location"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="2"/></svg></button>
     <button class="tool" id="tterrain" aria-pressed="false" aria-label="Toggle terrain relief"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19.5l6.5-11 4 6.5 2.5-3.5 7 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+    <button class="tool" id="tsat" aria-pressed="false" aria-label="Toggle satellite photos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 5l5 5M21 19l-5-5M8.5 3.5L3.5 8.5M20.5 15.5L15.5 20.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button class="tool" id="tmeasure" aria-pressed="false" aria-label="Measure distance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16.5L16.5 3l4.5 4.5L7.5 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7.4 12.1l2 2M10.1 9.4l2 2M12.8 6.7l2 2" stroke="currentColor" stroke-width="1.8"/></svg></button>
     <button class="tool" id="tset" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button class="tool" id="tinfo" aria-label="About DATUM">i</button>
@@ -454,7 +460,7 @@ a.btn.primary{color:var(--on-red)}
 
   <footer class="strip">
     <div class="ruler"><div class="bar" id="rulerbar"><i></i><i></i><i></i><i></i></div><span id="rulerlab">—</span></div>
-    <div class="att"><a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · Search <a href="https://photon.komoot.io" target="_blank" rel="noopener">Photon</a> · Routing <a href="https://valhalla.github.io/valhalla/" target="_blank" rel="noopener">Valhalla</a> by FOSSGIS · World view <a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">Natural Earth</a><span id="att-pack" hidden> · Region pack: Overture Maps Foundation</span><span id="att-traffic" hidden> · Traffic © TomTom</span><span id="att-terrain" hidden> · Terrain <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (Mapzen, AWS Open Data)</span></div>
+    <div class="att"><a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · Search <a href="https://photon.komoot.io" target="_blank" rel="noopener">Photon</a> · Routing <a href="https://valhalla.github.io/valhalla/" target="_blank" rel="noopener">Valhalla</a> by FOSSGIS · World view <a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">Natural Earth</a><span id="att-pack" hidden> · Region pack: Overture Maps Foundation</span><span id="att-traffic" hidden> · Traffic © TomTom</span><span id="att-sat" hidden> · Imagery <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016 &amp; 2017)</span><span id="att-terrain" hidden> · Terrain <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (Mapzen, AWS Open Data)</span></div>
     <button id="set-link">Settings</button><button id="about-link">About DATUM</button>
   </footer>
 
@@ -479,7 +485,8 @@ a.btn.primary{color:var(--on-red)}
           <li>Searches go to Photon, komoot's public geocoder, when you type 3 or more characters. Tapping the map sends that point to Photon to look up the nearest address.</li>
           <li>Routes go to Valhalla on the FOSSGIS public server when you ask for directions, and so do the start points of <b>Reachable from here</b> areas.</li>
           <li>Terrain relief, when you switch it on, loads elevation tiles from the Terrain Tiles dataset on AWS Open Data.</li>
-          <li>Saved places, recent searches and your trip history are kept in this browser's local storage and never leave your device. Clear trips from the Directions tab.</li>
+          <li>Home, Work, saved places, recent searches and your trip history are kept in this browser's local storage. In the Android app, Home, Work and saved places are also handed to the app on the same phone so Android Auto can offer them.</li>
+          <li>Sync is off unless you turn it on (Settings › Sync). When it is on, Home, Work, saved places and trips are encrypted on your device with AES-256 using a key only your devices hold, and only that sealed copy goes to DATUM's sync server on Vercel. The server cannot read it, and there is no account, email or password. Recent searches and settings are never synced. Clear trips from the Directions tab.</li>
           <li>The address bar holds the view, place or route you are looking at, so a link you copy or share opens the same thing. That link is only sent where you send it.</li>
           <li>Inside a downloaded area, search and routing run on your device and nothing is sent. Downloading an area fetches its map tiles from OpenFreeMap, and label fonts from the same server.</li>
           <li>Your position, when you turn it on, stays in the page. It is only sent as a route start if you ask for directions from it outside a downloaded area.</li>
@@ -515,6 +522,7 @@ a.btn.primary{color:var(--on-red)}
       <section>
         <h3>Data and licences</h3>
         <ul>
+          <li>Satellite view: <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by EOX IT Services GmbH, contains modified Copernicus Sentinel data 2016 &amp; 2017, CC BY 4.0. About 10 m per pixel: good for land, fields and coastlines, not for single houses.</li>
           <li>Map: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a>. Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> under ODbL 1.0.</li>
           <li>Search: <a href="https://github.com/komoot/photon" target="_blank" rel="noopener">Photon</a> by komoot, using OpenStreetMap data.</li>
           <li>Routing: <a href="https://github.com/valhalla/valhalla" target="_blank" rel="noopener">Valhalla</a>, served by <a href="https://www.fossgis.de" target="_blank" rel="noopener">FOSSGIS e.V.</a>, using OpenStreetMap data.</li>
@@ -541,6 +549,7 @@ a.btn.primary{color:var(--on-red)}
 <script src="js/optimize.js"></script>
 <script src="js/offline.js"></script>
 <script src="js/predict.js"></script>
+<script src="js/sync.js"></script>
 <script>
 (() => {
 'use strict';
@@ -555,6 +564,10 @@ const CONFIG = {
   isochrone: 'https://valhalla1.openstreetmap.de/isochrone',
   matrix: 'https://valhalla1.openstreetmap.de/sources_to_targets',
   terrain: 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png',
+  // Satellite photos: EOX Sentinel-2 cloudless 2016, the year released under CC BY 4.0 (later years are non-commercial).
+  satellite: 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg',
+  // Sync (Settings › Sync): the website's own function; pages served from elsewhere (the Android app) use the website's.
+  syncSite: 'https://datum-maps.vercel.app/',
   // Live traffic is optional and needs the user's own key (Directions → Options). Nothing is requested without one.
   traffic: { route: 'https://api.tomtom.com/routing/1/calculateRoute', flow: 'https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?tileSize=256&key=', incidents: 'https://api.tomtom.com/traffic/map/4/tile/incidents/s3/{z}/{x}/{y}.png?tileSize=256&key=' },
   site: 'https://datum-maps.vercel.app/',
@@ -635,7 +648,7 @@ const S = {
   off:{ cat:null, catErr:null, path:[], filter:'', target:null, plan:null, progress:null, err:null, done:null, usage:null, resume:null },
 };
 try { S.live.key = localStorage.getItem('datum-traffic-key') || ''; } catch {}
-Object.assign(S, { stops:[], altWant:0, iso:null, measure:null, terrain:false, saved:[], recent:[] });
+Object.assign(S, { stops:[], altWant:0, iso:null, measure:null, terrain:false, sat:false, saved:[], recent:[] });
 // type-ahead: which text the hits and suggestions were found for, the pop-up under the Find
 // field, the highlighted row, a pick waiting for its search (Enter pressed early), the word prediction
 Object.assign(S, { hitsFor:'', suggestFor:'', qOpen:false, popK:-1, pick:null, pred:null });
@@ -648,10 +661,15 @@ const store = {
 };
 S.saved = store.get('saved', []).filter(x => x && Array.isArray(x.ll));
 S.recent = store.get('recent', []).filter(x => x && Array.isArray(x.ll));
+// Home and Work: kept like saved places (this device only); the Android app gets a copy for Android Auto.
+for (const w of ['home', 'work']) { const v = store.get(w, null); S[w] = v && Array.isArray(v.ll) ? v : null; }
+// For sync: when Home and Work last changed, and which saved places were removed when (so another device does not bring them back).
+S.labelAt = Object.assign({ home: 0, work: 0 }, store.get('labelAt', {}));
+S.tomb = store.get('tomb', {});
 const keyOf = (c) => `${(+c.ll[0]).toFixed(5)},${(+c.ll[1]).toFixed(5)}`;
 function slim(c) { return { name: c.name, ll: [+(+c.ll[0]).toFixed(6), +(+c.ll[1]).toFixed(6)], cat: c.cat || '', g: c.g || 'place', addr: c.addr || c.near || '', kind: c.kind === 'pin' ? 'pin' : (c.kind || 'place') }; }
 // ---- settings: kept in this browser only
-const SET_DEF = { theme:'auto', units:'metric', world:'globe', three:false, terrain:false, wordFinish:true, popup:true,
+const SET_DEF = { theme:'auto', units:'metric', world:'globe', three:false, terrain:false, sat:false, wordFinish:true, popup:true,
   mode:'walk', avoid:{ tolls:false, highways:false, ferries:false }, voice:true, wake:true, pip:true, keepRecent:true, keepTrips:true };
 const SET = Object.assign({}, SET_DEF, store.get('settings', {}));
 SET.avoid = Object.assign({}, SET_DEF.avoid, SET.avoid);
@@ -678,8 +696,31 @@ window.datumPip = (on) => { document.documentElement.classList.toggle('pip', !!o
 function isSaved(c) { const k = keyOf(c); return S.saved.some(x => keyOf(x) === k); }
 function toggleSave(c) {
   const k = keyOf(c), was = isSaved(c);
-  S.saved = was ? S.saved.filter(x => keyOf(x) !== k) : [slim(c), ...S.saved].slice(0, 200);
-  store.set('saved', S.saved); render(); toast(was ? 'Removed from saved places' : 'Saved on this device');
+  S.saved = was ? S.saved.filter(x => keyOf(x) !== k) : [{ ...slim(c), at: Date.now() }, ...S.saved].slice(0, 200);
+  if (was) { S.tomb[k] = Date.now(); store.set('tomb', S.tomb); }
+  store.set('saved', S.saved); syncAppPlaces(); render(); syncSoon(); toast(was ? 'Removed from saved places' : 'Saved on this device');
+}
+const LABEL = { home: 'Home', work: 'Work' };
+const isLabel = (c, w) => !!(c && S[w] && keyOf(S[w]) === keyOf(c));
+// The phone app keeps Home, Work and saved places so the car screen can offer them.
+function syncAppPlaces() { appSay({ places: { home: S.home, work: S.work, saved: S.saved.slice(0, 30) } }); }
+function setLabel(w, c) {
+  const was = isLabel(c, w);
+  S[w] = was || !c ? null : slim(c); store.set(w, S[w]); S.labelFor = null; syncAppPlaces(); render();
+  S.labelAt[w] = Date.now(); store.set('labelAt', S.labelAt); syncSoon();
+  toast(was || !c ? `${LABEL[w]} removed` : `Set as ${LABEL[w]} on this device`);
+}
+// One tap: directions from where you are to Home or Work. Not set yet: search for it first.
+function goLabel(w) {
+  const p = S[w];
+  if (!p) { S.labelFor = w; S.tab = 'search'; S.card = null; setMarker('sel', null); render(); toast(`Search for your ${w} address, then tap Set as ${LABEL[w]}`, 4000); const q = $('#q'); q && q.focus(); return; }
+  clearIso(); S.card = null; setMarker('sel', null);
+  S.to = { lon: p.ll[0], lat: p.ll[1], label: LABEL[w] }; S.stops = []; S.tab = 'dirs'; S.activeField = null; S.suggest = [];
+  if (navigator.geolocation) { S.from = null; render(); fromMyLocation(); } else { render(); planRoute(); const f = document.getElementById('from'); f && !S.from && f.focus(); }
+}
+const labelItems = () => ['home', 'work'].filter(w => S[w]).map(w => ({ ...S[w], name: LABEL[w], sub: [S[w].name, S[w].addr].filter(x => x && x !== LABEL[w]).join(' · '), src: w, m: geoDist(centerLL(), S[w].ll) }));
+function labelChipsHTML() {
+  return `<div class="chips labels">${['home', 'work'].map(w => `<button class="chip lbl" data-golabel="${w}"${S.labelFor === w ? ' aria-pressed="true"' : ''}>${w === 'home' ? '⌂' : '▣'} ${S[w] ? LABEL[w] : `Set ${LABEL[w]}`}</button>`).join('')}</div>`;
 }
 function addRecent(c) {
   if (!c || c.kind === 'pin' || !SET.keepRecent) return;
@@ -695,7 +736,7 @@ function recordTrip(r) {
   if (!r || !r.coords || !S.from || !S.to || !SET.keepTrips) return;
   const t = currentTrip(r), k = tripKey(t), old = S.trips.find(x => tripKey(x) === k);
   if (old && old.done) t.done = old.done;
-  S.trips = [t, ...S.trips.filter(x => x !== old)].slice(0, 30); store.set('trips', S.trips);
+  S.trips = [t, ...S.trips.filter(x => x !== old)].slice(0, 30); store.set('trips', S.trips); syncSoon();
 }
 function tripMark(patch) {
   const t = NAV.tripKey && S.trips.find(x => tripKey(x) === NAV.tripKey); if (!t) return;
@@ -1510,7 +1551,7 @@ function handoffHTML(to, from) {
   const a = from ? `https://maps.apple.com/?saddr=${ll(from)}&daddr=${ll(to)}${ap ? '&dirflg=' + ap : ''}` : `https://maps.apple.com/?ll=${ll(to)}&q=${encodeURIComponent(to.label || 'Pin')}`;
   return `<div class="handoff"><span class="label">Open in</span><a href="${esc(g)}" target="_blank" rel="noopener">Google Maps</a><a href="${esc(a)}" target="_blank" rel="noopener">Apple Maps</a><a href="geo:${ll(to)}?q=${ll(to)}">Other app</a></div>`;
 }
-const SRC = { pack:'On device', area:'On device', photon:'Photon', tiles:'From map', gaz:'Offline list', saved:'Saved', recent:'Recent' };
+const SRC = { pack:'On device', area:'On device', photon:'Photon', tiles:'From map', gaz:'Offline list', saved:'Saved', recent:'Recent', home:'Home', work:'Work' };
 function resultRows(list, attr) {
   return `<ul class="results">${list.map((it, k) => `<li><button class="res" data-${attr}="${k}">${markHTML(it)}<span class="nm">${esc(it.name)}<span class="sub">${esc(it.sub)}</span></span><span class="km">${it.m != null ? fmtKm(it.m) : ''}<span class="src">${SRC[it.src] || ''}</span></span></button></li>`).join('')}</ul>`;
 }
@@ -1533,7 +1574,7 @@ function searchHTML() {
 function qBelowHTML() {
   if (popOpen('q')) return '';
   const chips = `<div class="chips">${CHIPS.map((c, i) => `<button class="chip" data-chip="${i}" aria-pressed="${S.chip === i}"><span class="dot" style="background:var(${c.tok})"></span>${esc(c.label)}</button>`).join('')}</div>`;
-  let main = '';
+  let main = '', top = '';
   if (S.chip != null) {
     main = S.needZoom ? `<p class="note">Zoom in to a neighbourhood to list ${esc(CHIPS[S.chip].label.toLowerCase())} from the map.</p>`
       : `<div class="label" aria-live="polite">${esc(CHIPS[S.chip].label)} in view · nearest first</div>` + (S.hits.length ? resultRows(S.hits, 'hit') : `<p class="note">None on the map here. Pan or zoom out a little and tap the chip again.</p>`);
@@ -1544,10 +1585,11 @@ function qBelowHTML() {
   } else {
     const lists = (S.saved.length ? `<div class="list-h"><span class="label">Saved · ${S.saved.length}</span></div>` + resultRows(asItems(S.saved, 'saved'), 'saved') : '')
       + (S.recent.length ? `<div class="list-h"><span class="label">Recent</span><button class="xbtn" id="recent-clear">CLEAR</button></div>` + resultRows(asItems(S.recent, 'recent'), 'recent') : '');
+    top = labelChipsHTML() + (S.labelFor ? `<p class="note">Search for your ${S.labelFor} address and open it, then tap <b>Set as ${LABEL[S.labelFor]}</b>. <button class="xbtn" id="label-cancel">CANCEL</button></p>` : '');
     main = `<div class="chips"><span class="label" style="align-self:center">Try</span>${TRY.map((t, i) => `<button class="chip try" data-try="${i}">${esc(t)}</button>`).join('')}</div>` + lists + packHTML() +
       `<p class="note">Tap the map to drop a pin; right-click or long-press for more. Press <b>/</b> to search. Category chips read places from the map on your screen. Any part of the world can be kept on this device from the <b>Offline</b> tab. See <b>About</b> for where each request goes.</p>`;
   }
-  return chips + main;
+  return top + chips + main;
 }
 function cardHTML(c) {
   const coord = `${c.ll[1].toFixed(5)}, ${c.ll[0].toFixed(5)}`;
@@ -1562,7 +1604,7 @@ function cardHTML(c) {
   const tag = c.kind === 'place' ? `<span class="label" style="display:flex;align-items:center;gap:8px"><span class="dot" style="background:var(${GROUP_TOK[c.g] || '--p-serv'})"></span>${esc(c.cat || 'Place')}</span>` : `<span class="label">${esc(c.cat || (c.kind === 'pin' ? 'Dropped pin' : 'Place'))}</span>`;
   return `<div class="card"><button class="back" id="back">← ${S.q || S.chip != null ? 'Results' : 'Search'}</button>${tag}<h2>${esc(c.name)}</h2><dl class="kv">${rows}</dl>
     <div class="btnrow"><button class="btn primary" id="go-to">Directions here</button><button class="btn" id="go-from">Start from here</button>${S.from && S.to && S.stops.length < MAX_STOPS ? '<button class="btn" id="go-stop">Add as stop</button>' : ''}${c.kind === 'area' || c.kind === 'pin' ? `<button class="btn" id="go-dl">Download this area</button>` : ''}</div>
-    <div class="btnrow"><button class="btn sm" id="save" aria-pressed="${isSaved(c)}">${isSaved(c) ? '★ Saved' : '☆ Save'}</button><button class="btn sm" id="share">Share</button>${S.iso ? '' : '<button class="btn sm" id="go-iso">Reachable from here</button>'}</div>${isoHTML()}${handoffHTML({ lon: c.ll[0], lat: c.ll[1], label: c.name })}</div>`;
+    <div class="btnrow"><button class="btn sm" id="save" aria-pressed="${isSaved(c)}">${isSaved(c) ? '★ Saved' : '☆ Save'}</button><button class="btn sm" id="share">Share</button>${['home', 'work'].map(w => `<button class="btn sm${S.labelFor === w ? ' primary' : ''}" data-setlabel="${w}" aria-pressed="${isLabel(c, w)}">${isLabel(c, w) ? `✓ ${LABEL[w]}` : `Set as ${LABEL[w]}`}</button>`).join('')}${S.iso ? '' : '<button class="btn sm" id="go-iso">Reachable from here</button>'}</div>${isoHTML()}${handoffHTML({ lon: c.ll[0], lat: c.ll[1], label: c.name })}</div>`;
 }
 const ISO_MIN = { walk:[5, 10, 15], bike:[10, 20, 30], car:[10, 20, 30] };
 const BY = { walk:'on foot', bike:'by bike', car:'by car' };
@@ -1957,6 +1999,9 @@ $('#body').addEventListener('click', (e) => {
   if (d.recent != null) { openCard(cardFromSlim(S.recent[+d.recent])); return; }
   if (t.id === 'recent-clear') { S.recent = []; store.set('recent', []); render(); return; }
   if (t.id === 'save') { toggleSave(S.card); return; }
+  if (d.setlabel) { setLabel(d.setlabel, S.card); return; }
+  if (d.golabel) { goLabel(d.golabel); return; }
+  if (t.id === 'label-cancel') { S.labelFor = null; render(); return; }
   if (t.id === 'share') { shareLink(S.card.name); return; }
   if (t.id === 'share-route') { shareLink(`Route to ${S.to ? S.to.label : 'destination'}`); return; }
   if (t.id === 'go-iso') { reachFrom(S.card, S.mode); return; }
@@ -2054,7 +2099,7 @@ function chooseHit(h) {
 const isEp = (id) => id === 'from' || id === 'to' || /^stop\d$/.test(id || '');
 const getEp = (id) => id.startsWith('stop') ? S.stops[+id.slice(4)] : S[id];
 const setEp = (id, v) => { if (id.startsWith('stop')) S.stops[+id.slice(4)] = v; else S[id] = v; };
-const quickSuggest = () => [...asItems(S.saved, 'saved'), ...asItems(S.recent, 'recent').filter(r => !isSaved(r))].slice(0, 8);
+const quickSuggest = () => [...labelItems(), ...asItems(S.saved, 'saved'), ...asItems(S.recent, 'recent').filter(r => !isSaved(r))].slice(0, 8);
 function chooseSuggestion(k) {
   const h = S.suggest[k]; if (!h) return;
   const which = S.activeField || (S.from ? 'to' : 'from');
@@ -2083,6 +2128,95 @@ $('#tab-sos').addEventListener('click', openSOS);
 $('#handle').addEventListener('click', () => $('#panel').classList.toggle('collapsed'));
 // ================================================================== SETTINGS
 // Every choice is kept in this browser (localStorage 'datum.settings') and takes effect at once.
+// ================================================================== SYNC (end-to-end encrypted; js/sync.js)
+const SY = DATUM.sync;
+const SYNC = Object.assign({ key: null, rev: 0, last: 0, err: '' }, store.get('sync', {}));
+const syncURL = () => (location.protocol === 'https:' && location.host !== 'appassets.androidplatform.net' && !/^localhost|^127\./.test(location.host) ? '/api/sync' : CONFIG.syncSite + 'api/sync');
+let syncK = null, syncBusy = null, syncT = null, syncArm = null;
+const saveSync = () => store.set('sync', { key: SYNC.key, rev: SYNC.rev, last: SYNC.last, err: SYNC.err });
+const syncLink = () => `${CONFIG.syncSite}#sync=${SYNC.key}`;
+function localDoc() { return { v: 1, saved: S.saved, home: S.home, work: S.work, stamp: S.labelAt, tomb: S.tomb, trips: SET.keepTrips ? S.trips : [] }; }
+function applyDoc(d) {
+  S.saved = d.saved; S.home = d.home; S.work = d.work; S.labelAt = { ...d.stamp }; S.tomb = d.tomb;
+  if (SET.keepTrips) S.trips = d.trips;
+  for (const k of ['saved', 'home', 'work', 'labelAt', 'tomb', 'trips']) store.set(k, S[k]);
+  syncAppPlaces(); render();
+}
+function syncSoon(ms = 1500) { if (!SYNC.key) return; clearTimeout(syncT); syncT = setTimeout(syncNow, ms); }
+async function syncNow() {
+  if (!SYNC.key) return;
+  if (syncBusy) return syncBusy;
+  syncBusy = (async () => {
+    try {
+      syncK = syncK || await SY.derive(SYNC.key);
+      const r = await SY.syncOnce(SY.client(syncURL()), syncK, localDoc(), tripKey);
+      if (!SY.same(r.doc, localDoc())) applyDoc(r.doc);
+      SYNC.rev = r.rev; SYNC.last = Date.now(); SYNC.err = '';
+    } catch (e) { SYNC.err = navigator.onLine === false ? 'Offline: will sync when you are back online' : e.message; console.warn('DATUM sync:', e.message); }
+    saveSync(); syncBusy = null; if (!$('#settings').hidden) drawSet();
+  })();
+  return syncBusy;
+}
+async function syncStart(key) {
+  SYNC.key = key; SYNC.rev = 0; SYNC.err = ''; syncK = null; S.syncEnter = false; S.syncOffer = null; S.syncShow = false; saveSync();
+  drawSet(); await syncNow();
+  toast(SYNC.err ? 'Sync key saved; the first sync did not finish' : 'Sync is on', 3000);
+}
+function syncOff() { SYNC.key = null; SYNC.rev = 0; SYNC.last = 0; SYNC.err = ''; syncK = null; saveSync(); drawSet(); toast('Sync is off on this device'); }
+async function syncAction(a) {
+  if (a === 'on') return syncStart(SY.newKey());
+  if (a === 'enter') { S.syncEnter = true; drawSet(); const i = $('#sync-key'); i && i.focus(); return; }
+  if (a === 'cancel') { S.syncEnter = false; S.syncOffer = null; return drawSet(); }
+  if (a === 'link') {
+    const k = S.syncOffer || ($('#sync-key') || {}).value; const raw = SY.parseKey(k);
+    if (!raw) { S.syncBad = true; return drawSet(); }
+    S.syncBad = false; return syncStart(SY.encodeKey(raw));
+  }
+  if (a === 'now') { SYNC.err = ''; drawSet(); await syncNow(); return toast(SYNC.err ? 'Sync did not finish' : 'Synced'); }
+  if (a === 'show') { S.syncShow = !S.syncShow; return drawSet(); }
+  if (a === 'copy') { try { await navigator.clipboard.writeText(SY.groupKey(SYNC.key)); toast('Sync key copied'); } catch { S.syncShow = true; drawSet(); } return; }
+  if (a === 'share') {
+    const url = syncLink();
+    try { if (navigator.share) { await navigator.share({ title: 'DATUM sync', text: 'Open on your other device to sync DATUM', url }); return; } } catch { return; }
+    try { await navigator.clipboard.writeText(url); toast('Link copied: open it on your other device'); } catch { S.syncShow = true; drawSet(); }
+    return;
+  }
+  if (a === 'off') return syncOff();
+  if (a === 'delete') {
+    if (syncArm !== 'delete') { syncArm = 'delete'; setTimeout(() => { syncArm = null; if (!$('#settings').hidden) drawSet(); }, 4000); return drawSet(); }
+    syncArm = null;
+    try { syncK = syncK || await SY.derive(SYNC.key); await SY.client(syncURL()).remove(syncK); syncOff(); toast('Deleted from the sync server; this device keeps its copy'); }
+    catch (e) { SYNC.err = e.message; saveSync(); drawSet(); }
+  }
+}
+const ago = (t) => { const s = (Date.now() - t) / 1000; return s < 60 ? 'just now' : s < 3600 ? `${Math.round(s / 60)} min ago` : s < 86400 ? `${Math.round(s / 3600)} h ago` : new Date(t).toLocaleDateString('en-CA'); };
+function syncHTML() {
+  if (S.syncOffer) return `<p class="note">This link connects this device to a sync key. Home, Work, saved places and trips from your other devices will be merged with the ones here.</p>`
+    + `<p class="sync-key">${esc(SY.groupKey(S.syncOffer))}</p><div class="btnrow"><button class="btn primary" data-sync="link">Link this device</button><button class="btn" data-sync="cancel">Not now</button></div>`;
+  if (!SYNC.key) {
+    const intro = `<p class="note">Keep Home, Work, saved places and trips the same on your phone, computer and car. They are locked on this device with a key only your devices have before they are uploaded, so the sync server cannot read them. No email or password.</p>`;
+    if (S.syncEnter) return intro + `<label class="label" for="sync-key">Sync key from your other device</label><input id="sync-key" class="field" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX-X">`
+      + (S.syncBad ? `<div class="err">That is not a sync key: it has 26 letters and digits.</div>` : '')
+      + `<div class="btnrow"><button class="btn primary" data-sync="link">Link</button><button class="btn" data-sync="cancel">Cancel</button></div>`;
+    return intro + `<div class="btnrow"><button class="btn primary" data-sync="on">Turn on sync</button><button class="btn" data-sync="enter">I have a sync key</button></div>`;
+  }
+  const key = S.syncShow ? esc(SY.groupKey(SYNC.key)) : `${esc(SY.groupKey(SYNC.key).slice(0, 5))}-•••••-•••••-•••••-•••••-•`;
+  return ROW('Sync is on', SYNC.err ? `<span class="err-t">${esc(SYNC.err)}</span>` : SYNC.last ? `Last synced ${ago(SYNC.last)}` : 'Not synced yet', `<button class="btn sm" data-sync="now">Sync now</button>`)
+    + `<div class="set-row col"><span>Your sync key<small>Enter it on your other devices, or open the link there. Anyone with this key can read your synced places, so keep it like a password. If you lose every device and the key, the copy on the server cannot be opened.</small></span>`
+    + `<p class="sync-key" id="sync-shown">${key}</p><div class="btnrow"><button class="btn sm" data-sync="show">${S.syncShow ? 'Hide' : 'Show'}</button><button class="btn sm" data-sync="copy">Copy key</button><button class="btn sm" data-sync="share">Share link</button></div></div>`
+    + ROW('Stop syncing', 'Turning it off keeps everything on this device', `<span class="btnrow"><button class="btn sm" data-sync="off">Turn off here</button><button class="btn sm" data-sync="delete">${syncArm === 'delete' ? 'Tap again to delete' : 'Delete from server'}</button></span>`);
+}
+// A link from another device: #sync=KEY. Taken out of the address at once, then offered in Settings.
+(function syncFromLink() {
+  const m = /[#&]sync=([0-9A-Za-z-]{26,40})/.exec(location.hash); if (!m) return;
+  const raw = SY.parseKey(m[1]);
+  try { history.replaceState(null, '', location.pathname + location.search); } catch {}
+  if (!raw || SY.encodeKey(raw) === SYNC.key) return;
+  S.syncOffer = SY.encodeKey(raw); setTimeout(() => { openSettings(); const el = $('#set-sync'); el && el.scrollIntoView({ block: 'start' }); }, 0);
+})();
+if (SYNC.key) setTimeout(syncNow, 1200);
+addEventListener('online', () => syncSoon(500));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - SYNC.last > 60000) syncSoon(300); });
 const SEG = (key, opts, label) => `<div class="seg" role="group" aria-label="${esc(label)}">${opts.map(([v, t]) => `<button data-set="${key}" data-val="${v}" aria-pressed="${SET[key] === v}">${t}</button>`).join('')}</div>`;
 const TOG = (key, label, on = SET[key]) => `<button class="tog" role="switch" data-tog="${key}" aria-checked="${!!on}" aria-label="${esc(label)}"></button>`;
 const ROW = (title, sub, ctl) => `<div class="set-row"><span>${title}${sub ? `<small>${sub}</small>` : ''}</span>${ctl}</div>`;
@@ -2098,6 +2232,7 @@ function setHTML() {
     + ROW('World view', 'What you see zoomed all the way out', SEG('world', [['globe', '3D globe'], ['flat', 'Flat map']], 'World view'))
     + ROW('3D buildings', 'Buildings rise when you zoom into a street', TOG('three', '3D buildings'))
     + ROW('Terrain relief', 'Hills and mountains in 3D, with shading', TOG('terrain', 'Terrain relief'))
+    + ROW('Satellite photos', 'Cloud-free photos of the ground under the roads and names (about 10 m detail)', TOG('sat', 'Satellite photos'))
     + `</section><section><h3>Search</h3>`
     + ROW('Finish words as I type', 'The rest of the word shows greyed; Tab, → or a tap takes it', TOG('wordFinish', 'Finish words as I type'))
     + ROW('Pop up suggestions', 'A few places appear under the search box while you type', TOG('popup', 'Pop up suggestions'))
@@ -2111,10 +2246,12 @@ function setHTML() {
     + `<p class="note">DATUM shows on your car's screen with Android Auto: search, directions and turn-by-turn with voice. Because the app is installed from outside the Play Store, Android Auto needs one switch turned on first:</p>`
     + `<ol class="set-steps"><li>Open Android Auto settings (Settings › Connected devices › Android Auto${APP ? ', or the button below' : ''}).</li><li>Scroll to <b>Version</b> and tap it ten times, then allow developer settings.</li><li>From the ⋮ menu choose <b>Developer settings</b> and turn on <b>Unknown sources</b>.</li><li>Connect to your car. DATUM is in the app list; allow location on the phone when asked.</li></ol>`
     + (APP ? `<div class="btnrow"><button class="btn primary" id="set-auto">Open Android Auto</button></div>` : `<p class="note">Android Auto needs the DATUM Android app; this page alone cannot show on a car screen.</p>`)
-    + `</section><section><h3>Your data</h3><p class="note">All of this stays on this device; none of it is sent anywhere.</p>`
+    + `</section><section id="set-sync"><h3>Sync</h3>` + syncHTML()
+    + `</section><section><h3>Your data</h3><p class="note">${SYNC.key ? 'Home, Work, saved places and trips are also kept, sealed, on the sync server (see Sync). Everything else stays on this device.' : 'All of this stays on this device; none of it is sent anywhere.'}</p>`
     + ROW('Remember recent searches', '', TOG('keepRecent', 'Remember recent searches'))
     + ROW('Remember trips', 'Used to show how long trips really took', TOG('keepTrips', 'Remember trips'))
     + ROW(`Recent searches <small>${n.recent} kept</small>`, '', clr('recent'))
+    + ['home', 'work'].map(w => ROW(`${LABEL[w]} <small>${S[w] ? esc(S[w].name) : 'not set'}</small>`, '', S[w] ? `<button class="btn sm" data-unlabel="${w}">Remove</button>` : `<button class="btn sm" data-golabel="${w}">Set</button>`)).join('')
     + ROW(`Saved places <small>${n.saved} kept</small>`, '', clr('saved'))
     + ROW(`Trip history <small>${n.trips} kept</small>`, '', clr('trips'))
     + ROW('Offline areas', 'Maps kept on this device for use with no connection', `<button class="btn sm" id="set-off">Manage</button>`)
@@ -2131,6 +2268,7 @@ function applySet(key) {
   if (key === 'world') { if (SET.world === 'flat' && map && !S.world && map.getZoom() < 2.2) showWorld(); if (SET.world === 'globe' && S.world) enterMap(worldCentre(), 1.8); }
   if (key === 'three' && S.three !== SET.three) set3D(SET.three, false);
   if (key === 'terrain' && S.terrain !== SET.terrain) setTerrain(SET.terrain, false);
+  if (key === 'sat' && S.sat !== SET.sat) setSatellite(SET.sat);
   if (key === 'mode' && !S.route && !NAV.on) { S.mode = SET.mode; render(); }
   if (key === 'avoid' && !S.route) S.opts.avoid = { ...SET.avoid };
   if (key === 'voice') { NAV.mute = !SET.voice; $('#nav-mute').textContent = NAV.mute ? 'Voice off' : 'Voice on'; $('#nav-mute').setAttribute('aria-pressed', NAV.mute); if (NAV.mute) try { speechSynthesis.cancel(); } catch {} }
@@ -2149,14 +2287,18 @@ $('#settings').addEventListener('click', (e) => {
   if (d.clr) {
     // two taps: the first arms the button, the second clears
     if (clearArm !== d.clr) { clearArm = d.clr; clearTimeout(clearT); clearT = setTimeout(() => { clearArm = null; if (!$('#settings').hidden) drawSet(); }, 4000); return drawSet(); }
-    clearArm = null; S[d.clr] = []; store.set(d.clr, []); render(); toast('Cleared'); return drawSet();
+    if (d.clr === 'saved') { const now = Date.now(); for (const x of S.saved) S.tomb[keyOf(x)] = now; store.set('tomb', S.tomb); }
+    clearArm = null; S[d.clr] = []; store.set(d.clr, []); if (d.clr === 'saved') syncAppPlaces(); render(); toast('Cleared'); syncSoon(); return drawSet();
   }
+  if (d.unlabel) { setLabel(d.unlabel, null); return drawSet(); }
+  if (d.sync) { syncAction(d.sync); return; }
+  if (d.golabel) { closeSettings(); goLabel(d.golabel); return; }
   if (t.id === 'set-auto') { appSay({ openAuto: true }); return; }
   if (t.id === 'set-off') { closeSettings(); openOffline(); return; }
   if (t.id === 'set-about') { closeSettings(); openAbout(); return; }
   if (t.id === 'set-reset') {
     const keep = { keepRecent: SET.keepRecent, keepTrips: SET.keepTrips };
-    Object.assign(SET, structuredClone(SET_DEF), keep); for (const k of ['theme', 'units', 'world', 'three', 'terrain', 'voice', 'mode', 'avoid']) applySet(k);
+    Object.assign(SET, structuredClone(SET_DEF), keep); for (const k of ['theme', 'units', 'world', 'three', 'terrain', 'sat', 'voice', 'mode', 'avoid']) applySet(k);
     toast('Settings reset'); return drawSet();
   }
 });
@@ -2494,7 +2636,7 @@ let toastT;
 function toast(msg, ms = 2600) { const el = $('#toast'); el.textContent = msg; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, ms); }
 
 // ================================================================== SHAREABLE LINKS (state in the URL hash)
-// #map=Z/LAT/LON[/BEARING/PITCH] & pin=LAT,LON & name=… & reach=MODE | q=… | r=LAT,LON,LABEL;… & mode=… & avoid=… & alt=N, layers=terrain
+// #map=Z/LAT/LON[/BEARING/PITCH] & pin=LAT,LON & name=… & reach=MODE | q=… | r=LAT,LON,LABEL;… & mode=… & avoid=… & alt=N, layers=terrain,satellite
 let urlT = null, booted = false;
 const enc = (v) => encodeURIComponent(v).replace(/%20/g, '+').replace(/%2C/g, ',');
 const dec = (v) => { try { return decodeURIComponent(String(v || '').replace(/\+/g, ' ')); } catch { return ''; } };
@@ -2519,7 +2661,7 @@ function urlState() {
     if (S.card.kind !== 'pin') p.push('name=' + enc(S.card.name));
     if (S.iso && !S.iso.error) p.push('reach=' + S.iso.mode);
   } else if (S.tab === 'search' && S.q) p.push('q=' + enc(S.q));
-  if (S.terrain) p.push('layers=terrain');
+  const lay = [S.terrain && 'terrain', S.sat && 'satellite'].filter(Boolean); if (lay.length) p.push('layers=' + lay.join(','));
   return p.join('&');
 }
 function writeURL() {
@@ -2537,7 +2679,9 @@ function readURL() {
     if ((mv[4] || 0) > 1 || mv[3]) { map.dragRotate.enable(); map.touchZoomRotate.enableRotation(); }
     placed = true;
   }
-  if (get('layers') === 'terrain') setTerrain(true, !placed);
+  const lay = (get('layers') || '').split(',');
+  if (lay.includes('terrain')) setTerrain(true, !placed);
+  if (lay.includes('satellite')) setSatellite(true);
   if (raw.r) {
     const eps = raw.r.split(';').map(x => { if (!x) return null; const [la, lo, ...rest] = x.split(','); const lat = +la, lon = +lo;
       if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90) return null;
@@ -2652,6 +2796,24 @@ function setTerrain(on, ease = true) {
   queueURL();
 }
 $('#tterrain').addEventListener('click', () => setTerrain(!S.terrain));
+// Satellite photos sit above land and water but under roads, buildings and names, so the map stays readable.
+function setSatellite(on) {
+  if (!map) return;
+  if (!styleReady) { map.once('load', () => setSatellite(on)); return; }
+  S.sat = on; $('#tsat').setAttribute('aria-pressed', String(on)); $('#att-sat').hidden = !on; $('#att-sat-m').hidden = !on;
+  if (SET.sat !== on) { SET.sat = on; saveSet(); }
+  if (on) {
+    hideWorld();
+    if (!map.getSource('sat')) map.addSource('sat', { type:'raster', tiles:[CONFIG.satellite], tileSize:256, maxzoom:14,
+      attribution:'Sentinel-2 cloudless by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016 & 2017)' });
+    if (!map.getLayer('satellite')) {
+      const above = map.getStyle().layers.find(l => l.type === 'line' || l.type === 'symbol' || l.type === 'fill-extrusion');
+      map.addLayer({ id:'satellite', type:'raster', source:'sat', paint:{ 'raster-fade-duration': 150 } }, above && above.id);
+    }
+  } else if (map.getLayer('satellite')) map.removeLayer('satellite');
+  queueURL();
+}
+$('#tsat').addEventListener('click', () => setSatellite(!S.sat));
 
 // ================================================================== MAP POINT MENU (right-click / long-press)
 let ctxLL = null, suppressClick = false;
@@ -2793,11 +2955,12 @@ MOBILE.addEventListener('change', () => { render(); drawTicks(); drawWorld(); })
 showWorld(); // the flat world map stays when there is no street map (no WebGL)
 if (map && SET.world === 'globe') hideWorld();
 booted = true;
+if (S.home || S.work || S.saved.length) syncAppPlaces();
 // settings that change the map once it has loaded: 3D buildings shown when zoomed in, terrain relief
-if (map) map.once('load', () => { if (SET.three && !S.three) set3D(true, false); if (SET.terrain && !S.terrain) setTerrain(true, false); });
+if (map) map.once('load', () => { if (SET.three && !S.three) set3D(true, false); if (SET.terrain && !S.terrain) setTerrain(true, false); if (SET.sat && !S.sat) setSatellite(true); });
 if (map) readURL();
 addEventListener('hashchange', () => { if (location.hash.slice(1) !== urlState()) location.reload(); });
-window.__datum = { S, NAV, SET, openSettings, OFF, render, removePack, chooseHit, get LOCAL() { return LOCAL; }, bestStopOrder, urlState, reachFrom, setTerrain, startMeasure, openCtx, openSOS, sosRefresh, get map() { return map; }, doSearch, planRoute, loadPack, startNav, endNav, navFix, setTarget, startDownload, pickCatalog, openOffline, activeRoute, CONFIG, showWorld, hideWorld, get worldReady() { return !!WORLD; }, get worldProj() { return worldProj; } };
+window.__datum = { S, NAV, SET, SYNC, syncNow, openSettings, goLabel, setLabel, OFF, render, removePack, chooseHit, get LOCAL() { return LOCAL; }, bestStopOrder, urlState, reachFrom, setTerrain, startMeasure, openCtx, openSOS, sosRefresh, get map() { return map; }, doSearch, planRoute, loadPack, startNav, endNav, navFix, setTarget, startDownload, pickCatalog, openOffline, activeRoute, CONFIG, showWorld, hideWorld, get worldReady() { return !!WORLD; }, get worldProj() { return worldProj; } };
 })();
 </script>
 </body>

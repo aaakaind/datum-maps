@@ -31,6 +31,8 @@ device to use with no connection. No account, no ads, no analytics.
 | Search anywhere | Photon geocoder, biased to the map centre; falls back to downloaded areas and the city catalog when offline | Photon (komoot public server) |
 | Type-ahead in address fields | In Find, From, To and stop fields the rest of the word being typed shows greyed (Tab, → or a tap takes it, and after a space it offers the next word, such as the street type or the city), up to three whole words or street names sit above the suggestions as chips, and a few places pop up under the field (↑↓ and Enter on a keyboard). Words come from the suggestions on screen, saved and recent places, the region pack and places seen this session (`js/predict.js`). Enter only takes a suggestion that fits what was typed; otherwise it searches the text first | Nothing extra: the words come from searches DATUM already makes |
 | Settings | Gear button (or Settings in the footer): theme (follow the device, light or dark), kilometres or miles (screen and voice), world view (3D globe by default, or the flat Equal Earth map), 3D buildings and terrain on start, type-ahead switches, default travel mode and what to avoid, spoken directions, keeping the screen on, the pop-out window, Android Auto setup, and your data: remember or clear recent searches, saved places and trip history | Nothing: settings stay in the browser (`datum.settings`) |
+| Satellite photos | Cloud-free Sentinel-2 photos of the whole world under the roads and names (map button or Settings › Map; about 10 m per pixel). Kept on with the setting and in shared links (`layers=satellite`) | Satellite tiles are fetched from EOX (tiles.maps.eox.at) while the layer is on |
+| Sync across devices (Settings › Sync) | Home, Work, saved places and trips, merged between your phone, computer and car. A 26-character sync key is the account (no email or password); link a device by typing it or opening the share link. Removals and later changes win; nothing is lost when two devices change things at once | Only an AES-256-GCM sealed copy goes to `/api/sync` (a Vercel Function with a private Blob store). The server sees an id, a revision and ciphertext. Off by default |
 | Pop-out during a trip (Android app) | Leave the app while navigating and the next turn stays on screen in a small picture-in-picture window; the app also follows the phone's dark mode live, without restarting a trip | Nothing |
 | Directions anywhere | Valhalla routing with turn-by-turn steps and alternatives, when the trip is not inside one downloaded area | Valhalla on the FOSSGIS public server |
 | World view in the Equal Earth projection | Zoomed out, the world is drawn with d3-geo in Equal Earth, the area-true projection the UN General Assembly backed on 4 September 2026 | DATUM's own site (`data/world.json`) |
@@ -59,6 +61,9 @@ node tests/e2e/predict.e2e.js   # browser test of type-ahead in the address fiel
 node tests/e2e/settings.e2e.js  # browser test of the Settings screen; needs Playwright
 node tests/e2e/sos.e2e.js       # browser test of the SOS call lock; needs Playwright
 node tests/e2e/regions.e2e.js   # browser test of several region packs; needs Playwright
+node tests/e2e/satellite.e2e.js # browser test of satellite photos; needs Playwright and the network
+node tests/e2e/sync.e2e.js      # browser test of sync between devices; needs Playwright
+node tests/e2e/places.e2e.js    # browser test of Home and Work; needs Playwright
 ```
 
 Offline storage, the service worker and geolocation need `https://` or `localhost`.
@@ -309,3 +314,12 @@ runs from `appassets.androidplatform.net`, so links shared from there do not ope
 - The Canada address points in Overture (source `ca/countrywide`) are tagged
   `LicenseRef-Proprietary` in the row data, while Overture's documentation lists the
   source as openly licensed. They are left out of packs until that is resolved.
+
+## Sync server
+
+`api/sync.mjs` is a Vercel Function; the rules are in `lib/sync-server.mjs` and the device side
+(key, HKDF, AES-256-GCM, merging) in `js/sync.js`. It needs a **private** Vercel Blob store
+connected to the project (Storage › Create › Blob › Private, or
+`vercel blob create-store datum-sync --access private --yes`). Without one, `/api/sync`
+answers 503 and the app says sync is not set up. Each sync key is one small JSON record:
+`{v, w: sha256(write secret), rev, data, at}`.
