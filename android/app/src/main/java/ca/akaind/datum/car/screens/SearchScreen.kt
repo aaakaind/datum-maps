@@ -92,6 +92,16 @@ class SearchScreen(ctx: CarContext, private val session: DatumSession, initialQu
 
         val list = ItemList.Builder()
         if (res == null) {
+            for ((place, icon) in listOf(session.places.home() to R.drawable.ic_car_home, session.places.work() to R.drawable.ic_car_work)) {
+                if (place == null) continue
+                list.addItem(Row.Builder().setTitle(place.name).apply { if (place.address.isNotBlank()) addText(place.address) }
+                    .setImage(CarUi.icon(carContext, icon))
+                    .setOnClickListener { screenManager.push(RoutePreviewScreen(carContext, session, place)) }.build())
+            }
+            if (session.places.saved().isNotEmpty()) {
+                list.addItem(Row.Builder().setTitle(carContext.getString(R.string.car_saved)).setImage(CarUi.icon(carContext, R.drawable.ic_car_star)).setBrowsable(true)
+                    .setOnClickListener { screenManager.push(SavedScreen(carContext, session)) }.build())
+            }
             for (c in CATEGORIES) {
                 list.addItem(Row.Builder().setTitle(c.label).setImage(CarUi.icon(carContext, c.icon)).setBrowsable(true)
                     .setOnClickListener { screenManager.push(CategoryScreen(carContext, session, c)) }.build())

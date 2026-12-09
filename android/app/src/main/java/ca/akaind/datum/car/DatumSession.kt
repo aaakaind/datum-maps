@@ -31,6 +31,7 @@ open class DatumSession : Session() {
     private val listeners = CopyOnWriteArraySet<(Location) -> Unit>()
     private var voiceGuide: Voice? = null
     val recents by lazy { Recents(carContext) }
+    val places by lazy { PhonePlaces(carContext) }
 
     open val voice: Voice
         get() = voiceGuide ?: VoiceGuide(carContext).also { voiceGuide = it }
@@ -98,8 +99,16 @@ open class DatumSession : Session() {
         val target = parseGeo(intent.data) ?: return null
         return when (target) {
             is GeoTarget.Point -> RoutePreviewScreen(carContext, this, target.place)
-            is GeoTarget.Query -> SearchScreen(carContext, this, initialQuery = target.text)
+            // "Navigate home" / "navigate to work" go straight to the place set in DATUM, when there is one.
+            is GeoTarget.Query -> labelFor(target.text)?.let { RoutePreviewScreen(carContext, this, it) }
+                ?: SearchScreen(carContext, this, initialQuery = target.text)
         }
+    }
+
+    private fun labelFor(text: String): Place? = when (text.trim().lowercase()) {
+        "home", "my home" -> places.home()
+        "work", "my work", "the office", "office" -> places.work()
+        else -> null
     }
 
     sealed interface GeoTarget {
