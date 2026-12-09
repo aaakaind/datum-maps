@@ -272,6 +272,11 @@ button,input{font:inherit;color:inherit}
 .set-row{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;min-height:40px}
 .set-row>span{flex:1 1 180px;line-height:1.35}
 .set-row>span small{display:block;color:var(--ink-2);font-size:12.5px;margin-top:2px}
+.set-row.col{flex-direction:column;align-items:stretch}
+.set-row.col>span{flex:none}
+.sync-key{font-family:var(--mono,ui-monospace,monospace);font-size:14px;letter-spacing:.02em;background:var(--ground);border:2px solid var(--ink);border-radius:10px;padding:8px 12px;margin:6px 0;word-break:break-all;user-select:all}
+#sync-key{width:100%;box-sizing:border-box;font:15px var(--mono,ui-monospace,monospace);letter-spacing:.06em;text-transform:uppercase;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;margin:6px 0;background:var(--ground);color:var(--ink)}
+.err-t{color:var(--red,#c2402a)}
 .seg{display:inline-flex;border:2px solid var(--ink);border-radius:var(--r-pill);overflow:hidden;flex:none}
 .seg button{border:0;background:var(--card);color:var(--ink);font:500 13px/1 var(--body);padding:8px 12px;cursor:pointer;min-height:36px}
 .seg button+button{border-left:2px solid var(--ink)}
@@ -479,7 +484,8 @@ a.btn.primary{color:var(--on-red)}
           <li>Searches go to Photon, komoot's public geocoder, when you type 3 or more characters. Tapping the map sends that point to Photon to look up the nearest address.</li>
           <li>Routes go to Valhalla on the FOSSGIS public server when you ask for directions, and so do the start points of <b>Reachable from here</b> areas.</li>
           <li>Terrain relief, when you switch it on, loads elevation tiles from the Terrain Tiles dataset on AWS Open Data.</li>
-          <li>Home, Work, saved places, recent searches and your trip history are kept in this browser's local storage and never leave your device. In the Android app, Home, Work and saved places are also handed to the app on the same phone so Android Auto can offer them. Clear trips from the Directions tab.</li>
+          <li>Home, Work, saved places, recent searches and your trip history are kept in this browser's local storage. In the Android app, Home, Work and saved places are also handed to the app on the same phone so Android Auto can offer them.</li>
+          <li>Sync is off unless you turn it on (Settings › Sync). When it is on, Home, Work, saved places and trips are encrypted on your device with AES-256 using a key only your devices hold, and only that sealed copy goes to DATUM's sync server on Vercel. The server cannot read it, and there is no account, email or password. Recent searches and settings are never synced. Clear trips from the Directions tab.</li>
           <li>The address bar holds the view, place or route you are looking at, so a link you copy or share opens the same thing. That link is only sent where you send it.</li>
           <li>Inside a downloaded area, search and routing run on your device and nothing is sent. Downloading an area fetches its map tiles from OpenFreeMap, and label fonts from the same server.</li>
           <li>Your position, when you turn it on, stays in the page. It is only sent as a route start if you ask for directions from it outside a downloaded area.</li>
@@ -541,6 +547,7 @@ a.btn.primary{color:var(--on-red)}
 <script src="js/optimize.js"></script>
 <script src="js/offline.js"></script>
 <script src="js/predict.js"></script>
+<script src="js/sync.js"></script>
 <script>
 (() => {
 'use strict';
@@ -555,6 +562,8 @@ const CONFIG = {
   isochrone: 'https://valhalla1.openstreetmap.de/isochrone',
   matrix: 'https://valhalla1.openstreetmap.de/sources_to_targets',
   terrain: 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png',
+  // Sync (Settings › Sync): the website's own function; pages served from elsewhere (the Android app) use the website's.
+  syncSite: 'https://datum-maps.vercel.app/',
   // Live traffic is optional and needs the user's own key (Directions → Options). Nothing is requested without one.
   traffic: { route: 'https://api.tomtom.com/routing/1/calculateRoute', flow: 'https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?tileSize=256&key=', incidents: 'https://api.tomtom.com/traffic/map/4/tile/incidents/s3/{z}/{x}/{y}.png?tileSize=256&key=' },
   packs: [
@@ -641,6 +650,9 @@ S.saved = store.get('saved', []).filter(x => x && Array.isArray(x.ll));
 S.recent = store.get('recent', []).filter(x => x && Array.isArray(x.ll));
 // Home and Work: kept like saved places (this device only); the Android app gets a copy for Android Auto.
 for (const w of ['home', 'work']) { const v = store.get(w, null); S[w] = v && Array.isArray(v.ll) ? v : null; }
+// For sync: when Home and Work last changed, and which saved places were removed when (so another device does not bring them back).
+S.labelAt = Object.assign({ home: 0, work: 0 }, store.get('labelAt', {}));
+S.tomb = store.get('tomb', {});
 const keyOf = (c) => `${(+c.ll[0]).toFixed(5)},${(+c.ll[1]).toFixed(5)}`;
 function slim(c) { return { name: c.name, ll: [+(+c.ll[0]).toFixed(6), +(+c.ll[1]).toFixed(6)], cat: c.cat || '', g: c.g || 'place', addr: c.addr || c.near || '', kind: c.kind === 'pin' ? 'pin' : (c.kind || 'place') }; }
 // ---- settings: kept in this browser only
@@ -671,8 +683,9 @@ window.datumPip = (on) => { document.documentElement.classList.toggle('pip', !!o
 function isSaved(c) { const k = keyOf(c); return S.saved.some(x => keyOf(x) === k); }
 function toggleSave(c) {
   const k = keyOf(c), was = isSaved(c);
-  S.saved = was ? S.saved.filter(x => keyOf(x) !== k) : [slim(c), ...S.saved].slice(0, 200);
-  store.set('saved', S.saved); syncAppPlaces(); render(); toast(was ? 'Removed from saved places' : 'Saved on this device');
+  S.saved = was ? S.saved.filter(x => keyOf(x) !== k) : [{ ...slim(c), at: Date.now() }, ...S.saved].slice(0, 200);
+  if (was) { S.tomb[k] = Date.now(); store.set('tomb', S.tomb); }
+  store.set('saved', S.saved); syncAppPlaces(); render(); syncSoon(); toast(was ? 'Removed from saved places' : 'Saved on this device');
 }
 const LABEL = { home: 'Home', work: 'Work' };
 const isLabel = (c, w) => !!(c && S[w] && keyOf(S[w]) === keyOf(c));
@@ -681,6 +694,7 @@ function syncAppPlaces() { appSay({ places: { home: S.home, work: S.work, saved:
 function setLabel(w, c) {
   const was = isLabel(c, w);
   S[w] = was || !c ? null : slim(c); store.set(w, S[w]); S.labelFor = null; syncAppPlaces(); render();
+  S.labelAt[w] = Date.now(); store.set('labelAt', S.labelAt); syncSoon();
   toast(was || !c ? `${LABEL[w]} removed` : `Set as ${LABEL[w]} on this device`);
 }
 // One tap: directions from where you are to Home or Work. Not set yet: search for it first.
@@ -709,7 +723,7 @@ function recordTrip(r) {
   if (!r || !r.coords || !S.from || !S.to || !SET.keepTrips) return;
   const t = currentTrip(r), k = tripKey(t), old = S.trips.find(x => tripKey(x) === k);
   if (old && old.done) t.done = old.done;
-  S.trips = [t, ...S.trips.filter(x => x !== old)].slice(0, 30); store.set('trips', S.trips);
+  S.trips = [t, ...S.trips.filter(x => x !== old)].slice(0, 30); store.set('trips', S.trips); syncSoon();
 }
 function tripMark(patch) {
   const t = NAV.tripKey && S.trips.find(x => tripKey(x) === NAV.tripKey); if (!t) return;
@@ -2078,6 +2092,95 @@ $('#tab-sos').addEventListener('click', openSOS);
 $('#handle').addEventListener('click', () => $('#panel').classList.toggle('collapsed'));
 // ================================================================== SETTINGS
 // Every choice is kept in this browser (localStorage 'datum.settings') and takes effect at once.
+// ================================================================== SYNC (end-to-end encrypted; js/sync.js)
+const SY = DATUM.sync;
+const SYNC = Object.assign({ key: null, rev: 0, last: 0, err: '' }, store.get('sync', {}));
+const syncURL = () => (location.protocol === 'https:' && location.host !== 'appassets.androidplatform.net' && !/^localhost|^127\./.test(location.host) ? '/api/sync' : CONFIG.syncSite + 'api/sync');
+let syncK = null, syncBusy = null, syncT = null, syncArm = null;
+const saveSync = () => store.set('sync', { key: SYNC.key, rev: SYNC.rev, last: SYNC.last, err: SYNC.err });
+const syncLink = () => `${CONFIG.syncSite}#sync=${SYNC.key}`;
+function localDoc() { return { v: 1, saved: S.saved, home: S.home, work: S.work, stamp: S.labelAt, tomb: S.tomb, trips: SET.keepTrips ? S.trips : [] }; }
+function applyDoc(d) {
+  S.saved = d.saved; S.home = d.home; S.work = d.work; S.labelAt = { ...d.stamp }; S.tomb = d.tomb;
+  if (SET.keepTrips) S.trips = d.trips;
+  for (const k of ['saved', 'home', 'work', 'labelAt', 'tomb', 'trips']) store.set(k, S[k]);
+  syncAppPlaces(); render();
+}
+function syncSoon(ms = 1500) { if (!SYNC.key) return; clearTimeout(syncT); syncT = setTimeout(syncNow, ms); }
+async function syncNow() {
+  if (!SYNC.key) return;
+  if (syncBusy) return syncBusy;
+  syncBusy = (async () => {
+    try {
+      syncK = syncK || await SY.derive(SYNC.key);
+      const r = await SY.syncOnce(SY.client(syncURL()), syncK, localDoc(), tripKey);
+      if (!SY.same(r.doc, localDoc())) applyDoc(r.doc);
+      SYNC.rev = r.rev; SYNC.last = Date.now(); SYNC.err = '';
+    } catch (e) { SYNC.err = navigator.onLine === false ? 'Offline: will sync when you are back online' : e.message; console.warn('DATUM sync:', e.message); }
+    saveSync(); syncBusy = null; if (!$('#settings').hidden) drawSet();
+  })();
+  return syncBusy;
+}
+async function syncStart(key) {
+  SYNC.key = key; SYNC.rev = 0; SYNC.err = ''; syncK = null; S.syncEnter = false; S.syncOffer = null; S.syncShow = false; saveSync();
+  drawSet(); await syncNow();
+  toast(SYNC.err ? 'Sync key saved; the first sync did not finish' : 'Sync is on', 3000);
+}
+function syncOff() { SYNC.key = null; SYNC.rev = 0; SYNC.last = 0; SYNC.err = ''; syncK = null; saveSync(); drawSet(); toast('Sync is off on this device'); }
+async function syncAction(a) {
+  if (a === 'on') return syncStart(SY.newKey());
+  if (a === 'enter') { S.syncEnter = true; drawSet(); const i = $('#sync-key'); i && i.focus(); return; }
+  if (a === 'cancel') { S.syncEnter = false; S.syncOffer = null; return drawSet(); }
+  if (a === 'link') {
+    const k = S.syncOffer || ($('#sync-key') || {}).value; const raw = SY.parseKey(k);
+    if (!raw) { S.syncBad = true; return drawSet(); }
+    S.syncBad = false; return syncStart(SY.encodeKey(raw));
+  }
+  if (a === 'now') { SYNC.err = ''; drawSet(); await syncNow(); return toast(SYNC.err ? 'Sync did not finish' : 'Synced'); }
+  if (a === 'show') { S.syncShow = !S.syncShow; return drawSet(); }
+  if (a === 'copy') { try { await navigator.clipboard.writeText(SY.groupKey(SYNC.key)); toast('Sync key copied'); } catch { S.syncShow = true; drawSet(); } return; }
+  if (a === 'share') {
+    const url = syncLink();
+    try { if (navigator.share) { await navigator.share({ title: 'DATUM sync', text: 'Open on your other device to sync DATUM', url }); return; } } catch { return; }
+    try { await navigator.clipboard.writeText(url); toast('Link copied: open it on your other device'); } catch { S.syncShow = true; drawSet(); }
+    return;
+  }
+  if (a === 'off') return syncOff();
+  if (a === 'delete') {
+    if (syncArm !== 'delete') { syncArm = 'delete'; setTimeout(() => { syncArm = null; if (!$('#settings').hidden) drawSet(); }, 4000); return drawSet(); }
+    syncArm = null;
+    try { syncK = syncK || await SY.derive(SYNC.key); await SY.client(syncURL()).remove(syncK); syncOff(); toast('Deleted from the sync server; this device keeps its copy'); }
+    catch (e) { SYNC.err = e.message; saveSync(); drawSet(); }
+  }
+}
+const ago = (t) => { const s = (Date.now() - t) / 1000; return s < 60 ? 'just now' : s < 3600 ? `${Math.round(s / 60)} min ago` : s < 86400 ? `${Math.round(s / 3600)} h ago` : new Date(t).toLocaleDateString('en-CA'); };
+function syncHTML() {
+  if (S.syncOffer) return `<p class="note">This link connects this device to a sync key. Home, Work, saved places and trips from your other devices will be merged with the ones here.</p>`
+    + `<p class="sync-key">${esc(SY.groupKey(S.syncOffer))}</p><div class="btnrow"><button class="btn primary" data-sync="link">Link this device</button><button class="btn" data-sync="cancel">Not now</button></div>`;
+  if (!SYNC.key) {
+    const intro = `<p class="note">Keep Home, Work, saved places and trips the same on your phone, computer and car. They are locked on this device with a key only your devices have before they are uploaded, so the sync server cannot read them. No email or password.</p>`;
+    if (S.syncEnter) return intro + `<label class="label" for="sync-key">Sync key from your other device</label><input id="sync-key" class="field" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX-X">`
+      + (S.syncBad ? `<div class="err">That is not a sync key: it has 26 letters and digits.</div>` : '')
+      + `<div class="btnrow"><button class="btn primary" data-sync="link">Link</button><button class="btn" data-sync="cancel">Cancel</button></div>`;
+    return intro + `<div class="btnrow"><button class="btn primary" data-sync="on">Turn on sync</button><button class="btn" data-sync="enter">I have a sync key</button></div>`;
+  }
+  const key = S.syncShow ? esc(SY.groupKey(SYNC.key)) : `${esc(SY.groupKey(SYNC.key).slice(0, 5))}-•••••-•••••-•••••-•••••-•`;
+  return ROW('Sync is on', SYNC.err ? `<span class="err-t">${esc(SYNC.err)}</span>` : SYNC.last ? `Last synced ${ago(SYNC.last)}` : 'Not synced yet', `<button class="btn sm" data-sync="now">Sync now</button>`)
+    + `<div class="set-row col"><span>Your sync key<small>Enter it on your other devices, or open the link there. Anyone with this key can read your synced places, so keep it like a password. If you lose every device and the key, the copy on the server cannot be opened.</small></span>`
+    + `<p class="sync-key" id="sync-shown">${key}</p><div class="btnrow"><button class="btn sm" data-sync="show">${S.syncShow ? 'Hide' : 'Show'}</button><button class="btn sm" data-sync="copy">Copy key</button><button class="btn sm" data-sync="share">Share link</button></div></div>`
+    + ROW('Stop syncing', 'Turning it off keeps everything on this device', `<span class="btnrow"><button class="btn sm" data-sync="off">Turn off here</button><button class="btn sm" data-sync="delete">${syncArm === 'delete' ? 'Tap again to delete' : 'Delete from server'}</button></span>`);
+}
+// A link from another device: #sync=KEY. Taken out of the address at once, then offered in Settings.
+(function syncFromLink() {
+  const m = /[#&]sync=([0-9A-Za-z-]{26,40})/.exec(location.hash); if (!m) return;
+  const raw = SY.parseKey(m[1]);
+  try { history.replaceState(null, '', location.pathname + location.search); } catch {}
+  if (!raw || SY.encodeKey(raw) === SYNC.key) return;
+  S.syncOffer = SY.encodeKey(raw); setTimeout(() => { openSettings(); const el = $('#set-sync'); el && el.scrollIntoView({ block: 'start' }); }, 0);
+})();
+if (SYNC.key) setTimeout(syncNow, 1200);
+addEventListener('online', () => syncSoon(500));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - SYNC.last > 60000) syncSoon(300); });
 const SEG = (key, opts, label) => `<div class="seg" role="group" aria-label="${esc(label)}">${opts.map(([v, t]) => `<button data-set="${key}" data-val="${v}" aria-pressed="${SET[key] === v}">${t}</button>`).join('')}</div>`;
 const TOG = (key, label, on = SET[key]) => `<button class="tog" role="switch" data-tog="${key}" aria-checked="${!!on}" aria-label="${esc(label)}"></button>`;
 const ROW = (title, sub, ctl) => `<div class="set-row"><span>${title}${sub ? `<small>${sub}</small>` : ''}</span>${ctl}</div>`;
@@ -2106,7 +2209,8 @@ function setHTML() {
     + `<p class="note">DATUM shows on your car's screen with Android Auto: search, directions and turn-by-turn with voice. Because the app is installed from outside the Play Store, Android Auto needs one switch turned on first:</p>`
     + `<ol class="set-steps"><li>Open Android Auto settings (Settings › Connected devices › Android Auto${APP ? ', or the button below' : ''}).</li><li>Scroll to <b>Version</b> and tap it ten times, then allow developer settings.</li><li>From the ⋮ menu choose <b>Developer settings</b> and turn on <b>Unknown sources</b>.</li><li>Connect to your car. DATUM is in the app list; allow location on the phone when asked.</li></ol>`
     + (APP ? `<div class="btnrow"><button class="btn primary" id="set-auto">Open Android Auto</button></div>` : `<p class="note">Android Auto needs the DATUM Android app; this page alone cannot show on a car screen.</p>`)
-    + `</section><section><h3>Your data</h3><p class="note">All of this stays on this device; none of it is sent anywhere.</p>`
+    + `</section><section id="set-sync"><h3>Sync</h3>` + syncHTML()
+    + `</section><section><h3>Your data</h3><p class="note">${SYNC.key ? 'Home, Work, saved places and trips are also kept, sealed, on the sync server (see Sync). Everything else stays on this device.' : 'All of this stays on this device; none of it is sent anywhere.'}</p>`
     + ROW('Remember recent searches', '', TOG('keepRecent', 'Remember recent searches'))
     + ROW('Remember trips', 'Used to show how long trips really took', TOG('keepTrips', 'Remember trips'))
     + ROW(`Recent searches <small>${n.recent} kept</small>`, '', clr('recent'))
@@ -2145,9 +2249,11 @@ $('#settings').addEventListener('click', (e) => {
   if (d.clr) {
     // two taps: the first arms the button, the second clears
     if (clearArm !== d.clr) { clearArm = d.clr; clearTimeout(clearT); clearT = setTimeout(() => { clearArm = null; if (!$('#settings').hidden) drawSet(); }, 4000); return drawSet(); }
-    clearArm = null; S[d.clr] = []; store.set(d.clr, []); if (d.clr === 'saved') syncAppPlaces(); render(); toast('Cleared'); return drawSet();
+    if (d.clr === 'saved') { const now = Date.now(); for (const x of S.saved) S.tomb[keyOf(x)] = now; store.set('tomb', S.tomb); }
+    clearArm = null; S[d.clr] = []; store.set(d.clr, []); if (d.clr === 'saved') syncAppPlaces(); render(); toast('Cleared'); syncSoon(); return drawSet();
   }
   if (d.unlabel) { setLabel(d.unlabel, null); return drawSet(); }
+  if (d.sync) { syncAction(d.sync); return; }
   if (d.golabel) { closeSettings(); goLabel(d.golabel); return; }
   if (t.id === 'set-auto') { appSay({ openAuto: true }); return; }
   if (t.id === 'set-off') { closeSettings(); openOffline(); return; }
@@ -2790,7 +2896,7 @@ if (S.home || S.work || S.saved.length) syncAppPlaces();
 if (map) map.once('load', () => { if (SET.three && !S.three) set3D(true, false); if (SET.terrain && !S.terrain) setTerrain(true, false); });
 if (map) readURL();
 addEventListener('hashchange', () => { if (location.hash.slice(1) !== urlState()) location.reload(); });
-window.__datum = { S, NAV, SET, openSettings, goLabel, setLabel, OFF, render, bestStopOrder, urlState, reachFrom, setTerrain, startMeasure, openCtx, openSOS, sosRefresh, get map() { return map; }, doSearch, planRoute, loadPack, startNav, endNav, navFix, setTarget, startDownload, pickCatalog, openOffline, activeRoute, CONFIG, showWorld, hideWorld, get worldReady() { return !!WORLD; }, get worldProj() { return worldProj; } };
+window.__datum = { S, NAV, SET, SYNC, syncNow, openSettings, goLabel, setLabel, OFF, render, bestStopOrder, urlState, reachFrom, setTerrain, startMeasure, openCtx, openSOS, sosRefresh, get map() { return map; }, doSearch, planRoute, loadPack, startNav, endNav, navFix, setTarget, startDownload, pickCatalog, openOffline, activeRoute, CONFIG, showWorld, hideWorld, get worldReady() { return !!WORLD; }, get worldProj() { return worldProj; } };
 })();
 </script>
 </body>
