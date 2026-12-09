@@ -1,0 +1,13 @@
+{
+  "release": "2026-11-18.0",
+  "note": "minConf: dense city centres keep only the places Overture is most sure of, so each pack stays under about 10 MB",
+  "regions": [
+    {"id": "ottawa-gatineau", "name": "Ottawa–Gatineau", "bbox": [-75.74, 45.38, -75.65, 45.445], "keep": true},
+    {"id": "toronto", "name": "Toronto", "bbox": [-79.42, 43.635, -79.35, 43.68]},
+    {"id": "montreal", "name": "Montréal", "bbox": [-73.62, 45.485, -73.545, 45.53]},
+    {"id": "vancouver", "name": "Vancouver", "bbox": [-123.15, 49.26, -123.08, 49.295]},
+    {"id": "new-york", "name": "New York (Manhattan)", "bbox": [-74.02, 40.7, -73.955, 40.775], "minConf": 0.95},
+    {"id": "london", "name": "London", "bbox": [-0.18, 51.495, -0.07, 51.53], "minConf": 0.8},
+    {"id": "paris", "name": "Paris", "bbox": [2.29, 48.84, 2.38, 48.88], "minConf": 0.8}
+  ]
+}

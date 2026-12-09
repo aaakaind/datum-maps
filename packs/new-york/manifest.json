@@ -1,0 +1,23 @@
+{
+ "id": "new-york",
+ "name": "New York (Manhattan)",
+ "bbox": [
+  -74.02,
+  40.7,
+  -73.955,
+  40.775
+ ],
+ "files": [
+  "roads.json",
+  "areas.json",
+  "places.json"
+ ],
+ "bytes": 8390105,
+ "places": 51590,
+ "source": "Overture Maps Foundation release 2026-11-18.0",
+ "licences": {
+  "roads, areas": "ODbL-1.0 (© OpenStreetMap contributors)",
+  "places": "CDLA-Permissive-2.0 / Apache-2.0 (Foursquare OS Places) / CC0-1.0 (AllThePlaces)"
+ },
+ "built": "2026-12-08"
+}
