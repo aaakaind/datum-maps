@@ -22,7 +22,11 @@ const blobStore = {
   async del(path) { await del(path); },
 };
 
-export default async function handler(request) {
+async function handler(request) {
   try { return await handle(request, configured() ? blobStore : null); }
   catch (e) { console.error('sync', e); return new Response(JSON.stringify({ error: 'Sync server error' }), { status: 500, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' } }); }
 }
+
+// Vercel runs a Node.js function with the web Request/Response signature only for this shape;
+// a plain default function is treated as (req, res) and never answers.
+export default { fetch: handler };
