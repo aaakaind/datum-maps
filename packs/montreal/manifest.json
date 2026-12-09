@@ -1,0 +1,23 @@
+{
+ "id": "montreal",
+ "name": "Montréal",
+ "bbox": [
+  -73.62,
+  45.485,
+  -73.545,
+  45.53
+ ],
+ "files": [
+  "roads.json",
+  "areas.json",
+  "places.json"
+ ],
+ "bytes": 4761915,
+ "places": 19043,
+ "source": "Overture Maps Foundation release 2026-11-18.0",
+ "licences": {
+  "roads, areas": "ODbL-1.0 (© OpenStreetMap contributors)",
+  "places": "CDLA-Permissive-2.0 / Apache-2.0 (Foursquare OS Places) / CC0-1.0 (AllThePlaces)"
+ },
+ "built": "2026-12-08"
+}

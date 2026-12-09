@@ -33,6 +33,7 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import ca.akaind.datum.nearby.BleRadio
 import ca.akaind.datum.nearby.Nearby
+import ca.akaind.datum.car.PhonePlaces
 import ca.akaind.datum.web.SiteServer
 import org.json.JSONObject
 
@@ -42,7 +43,8 @@ import org.json.JSONObject
  *
  * The page talks to the app through `DatumApp.postMessage(json)`, open only to the
  * app's own origin: {trip, pip} while navigating (leaving the app then pops the trip
- * out into a small picture-in-picture window), {openAuto} from Settings, and
+ * out into a small picture-in-picture window), {openAuto} from Settings,
+ * {places: {home, work, saved}} whenever those change, for the car screen, and
  * {nearby: {on, name, status, lat, lon, acc}} for "Phones near me" (Bluetooth, no network);
  * the phones heard come back through datumNearby(). The app
  * tells the page the phone's dark mode with datumSystemDark() and the pop-out state
@@ -125,6 +127,7 @@ class MainActivity : ComponentActivity() {
         val m = runCatching { JSONObject(json) }.getOrNull() ?: return
         if (m.has("trip")) { tripPip = m.optBoolean("trip") && m.optBoolean("pip", true); updatePip() }
         if (m.optBoolean("openAuto")) openAndroidAuto()
+        m.optJSONObject("places")?.let { PhonePlaces(this).save(it) }
         m.optJSONObject("nearby")?.let { n ->
             if (!n.optBoolean("on")) { nearby.stop(); return@let }
             if (nearbyPerms.all { ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED }) startNearby(n)

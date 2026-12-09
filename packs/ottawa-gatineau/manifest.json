@@ -18,5 +18,6 @@
   "roads, areas": "ODbL-1.0 (© OpenStreetMap contributors)",
   "places": "CDLA-Permissive-2.0 / Apache-2.0 (Foursquare OS Places) / CC0-1.0 (AllThePlaces)"
  },
- "built": "2026-10-07"
+ "built": "2026-10-07",
+ "places": 11487
 }

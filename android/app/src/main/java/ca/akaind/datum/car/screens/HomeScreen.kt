@@ -33,7 +33,14 @@ class HomeScreen(ctx: CarContext, private val session: DatumSession) : Screen(ct
             .setIcon(CarUi.icon(carContext, R.drawable.ic_car_search))
             .setOnClickListener { screenManager.push(SearchScreen(carContext, session)) }
             .build()
-        val b = NavigationTemplate.Builder().setActionStrip(ActionStrip.Builder().addAction(search).build())
+        val strip = ActionStrip.Builder().addAction(search)
+        // One tap to Home or Work, when they are set in DATUM on the phone.
+        for ((place, icon) in listOf(session.places.home() to R.drawable.ic_car_home, session.places.work() to R.drawable.ic_car_work)) {
+            if (place == null) continue
+            strip.addAction(Action.Builder().setTitle(place.name).setIcon(CarUi.icon(carContext, icon))
+                .setOnClickListener { screenManager.push(RoutePreviewScreen(carContext, session, place)) }.build())
+        }
+        val b = NavigationTemplate.Builder().setActionStrip(strip.build())
         if (carContext.carAppApiLevel >= CarAppApiLevels.LEVEL_2) {
             b.setMapActionStrip(Templates.mapStrip(carContext, session.map::recenter, session.map::zoomBy))
             b.setPanModeListener { }

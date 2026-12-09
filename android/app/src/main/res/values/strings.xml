@@ -5,6 +5,10 @@
     <string name="nav_notification">Navigating to %1$s</string>
 
     <string name="car_search">Search</string>
+    <string name="car_home">Home</string>
+    <string name="car_work">Work</string>
+    <string name="car_saved">Saved places</string>
+    <string name="car_saved_none">No saved places yet. Save places in DATUM on your phone.</string>
     <string name="car_search_hint">Search places and addresses</string>
     <string name="car_search_failed">Search is not reachable right now</string>
     <string name="car_no_results">Nothing found for “%1$s”</string>
