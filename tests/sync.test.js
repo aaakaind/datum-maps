@@ -118,3 +118,12 @@ test('two devices through the server end up with the same places', async () => {
   assert.deepStrictEqual(r.doc.saved.map(x => x.name).sort(), ['Bakery', 'Café', 'Library', 'Park']);
   assert.ok(![...st.m.values()][0].text.includes('Café'), 'the server only holds ciphertext');
 });
+
+test('the Vercel function uses the fetch-handler shape and answers 503 with no storage', async () => {
+  delete process.env.BLOB_READ_WRITE_TOKEN; delete process.env.BLOB_STORE_ID;
+  const mod = (await import('../api/sync.mjs')).default;
+  assert.strictEqual(typeof mod.fetch, 'function', 'export default { fetch }');
+  const r = await mod.fetch(new Request('https://datum.test/api/sync?id=' + 'a'.repeat(64)));
+  assert.strictEqual(r.status, 503);
+  assert.match((await r.json()).error, /not set up/);
+});
