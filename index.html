@@ -380,7 +380,7 @@ a.btn.primary{color:var(--on-red)}
   .panel-body{padding:12px 16px 16px}
   .tools{bottom:auto;top:74px;right:10px;gap:6px}
   .tool{width:38px;height:38px}
-  #zin,#zout,#tinfo{display:none}
+  #zin,#zout,#tinfo,#tmeasure{display:none} /* measuring is in the long-press menu; keeps the column clear of the panel */
   .measure-box{top:58px;left:10px;right:58px;transform:none;justify-content:space-between}
   .toast{bottom:auto;top:58px}
   .nav-top{top:8px;left:8px;right:8px;padding:10px 12px;grid-template-columns:52px 1fr;gap:12px}
@@ -410,7 +410,7 @@ a.btn.primary{color:var(--on-red)}
     <span class="k">Equal Earth · areas true to scale</span>
     <span class="v">The world projection backed by the UN General Assembly on 4 September 2026.<span class="hint"> Click a place to zoom in.</span></span>
   </div>
-  <div class="matt"><a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · Data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <button id="about-m" style="border:0;background:none;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer">About</button> · <button id="set-m" style="border:0;background:none;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer">Settings</button></div>
+  <div class="matt"><a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · Data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a><span id="att-sat-m" hidden> · Imagery <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by EOX (Copernicus Sentinel data 2016)</span> · <button id="about-m" style="border:0;background:none;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer">About</button> · <button id="set-m" style="border:0;background:none;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer">Settings</button></div>
 
   <div class="offline-flag" id="offline-flag" hidden>Offline · stored maps only</div>
   <div class="nav-top" id="nav-top" hidden aria-live="polite">
@@ -452,6 +452,7 @@ a.btn.primary{color:var(--on-red)}
     <button class="tool" id="t3d" aria-pressed="false" aria-label="Toggle 3D buildings">3D</button>
     <button class="tool" id="tloc" aria-pressed="false" aria-label="Show my location"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="2"/></svg></button>
     <button class="tool" id="tterrain" aria-pressed="false" aria-label="Toggle terrain relief"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19.5l6.5-11 4 6.5 2.5-3.5 7 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+    <button class="tool" id="tsat" aria-pressed="false" aria-label="Toggle satellite photos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 5l5 5M21 19l-5-5M8.5 3.5L3.5 8.5M20.5 15.5L15.5 20.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button class="tool" id="tmeasure" aria-pressed="false" aria-label="Measure distance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16.5L16.5 3l4.5 4.5L7.5 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7.4 12.1l2 2M10.1 9.4l2 2M12.8 6.7l2 2" stroke="currentColor" stroke-width="1.8"/></svg></button>
     <button class="tool" id="tset" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button class="tool" id="tinfo" aria-label="About DATUM">i</button>
@@ -459,7 +460,7 @@ a.btn.primary{color:var(--on-red)}
 
   <footer class="strip">
     <div class="ruler"><div class="bar" id="rulerbar"><i></i><i></i><i></i><i></i></div><span id="rulerlab">—</span></div>
-    <div class="att"><a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · Search <a href="https://photon.komoot.io" target="_blank" rel="noopener">Photon</a> · Routing <a href="https://valhalla.github.io/valhalla/" target="_blank" rel="noopener">Valhalla</a> by FOSSGIS · World view <a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">Natural Earth</a><span id="att-pack" hidden> · Region pack: Overture Maps Foundation</span><span id="att-traffic" hidden> · Traffic © TomTom</span><span id="att-terrain" hidden> · Terrain <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (Mapzen, AWS Open Data)</span></div>
+    <div class="att"><a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · Search <a href="https://photon.komoot.io" target="_blank" rel="noopener">Photon</a> · Routing <a href="https://valhalla.github.io/valhalla/" target="_blank" rel="noopener">Valhalla</a> by FOSSGIS · World view <a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">Natural Earth</a><span id="att-pack" hidden> · Region pack: Overture Maps Foundation</span><span id="att-traffic" hidden> · Traffic © TomTom</span><span id="att-sat" hidden> · Imagery <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016 &amp; 2017)</span><span id="att-terrain" hidden> · Terrain <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (Mapzen, AWS Open Data)</span></div>
     <button id="set-link">Settings</button><button id="about-link">About DATUM</button>
   </footer>
 
@@ -521,6 +522,7 @@ a.btn.primary{color:var(--on-red)}
       <section>
         <h3>Data and licences</h3>
         <ul>
+          <li>Satellite view: <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by EOX IT Services GmbH, contains modified Copernicus Sentinel data 2016 &amp; 2017, CC BY 4.0. About 10 m per pixel: good for land, fields and coastlines, not for single houses.</li>
           <li>Map: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a>. Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> under ODbL 1.0.</li>
           <li>Search: <a href="https://github.com/komoot/photon" target="_blank" rel="noopener">Photon</a> by komoot, using OpenStreetMap data.</li>
           <li>Routing: <a href="https://github.com/valhalla/valhalla" target="_blank" rel="noopener">Valhalla</a>, served by <a href="https://www.fossgis.de" target="_blank" rel="noopener">FOSSGIS e.V.</a>, using OpenStreetMap data.</li>
@@ -562,6 +564,8 @@ const CONFIG = {
   isochrone: 'https://valhalla1.openstreetmap.de/isochrone',
   matrix: 'https://valhalla1.openstreetmap.de/sources_to_targets',
   terrain: 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png',
+  // Satellite photos: EOX Sentinel-2 cloudless 2016, the year released under CC BY 4.0 (later years are non-commercial).
+  satellite: 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg',
   // Sync (Settings › Sync): the website's own function; pages served from elsewhere (the Android app) use the website's.
   syncSite: 'https://datum-maps.vercel.app/',
   // Live traffic is optional and needs the user's own key (Directions → Options). Nothing is requested without one.
@@ -635,7 +639,7 @@ const S = {
   off:{ cat:null, catErr:null, path:[], filter:'', target:null, plan:null, progress:null, err:null, done:null, usage:null, resume:null },
 };
 try { S.live.key = localStorage.getItem('datum-traffic-key') || ''; } catch {}
-Object.assign(S, { stops:[], altWant:0, iso:null, measure:null, terrain:false, saved:[], recent:[] });
+Object.assign(S, { stops:[], altWant:0, iso:null, measure:null, terrain:false, sat:false, saved:[], recent:[] });
 // type-ahead: which text the hits and suggestions were found for, the pop-up under the Find
 // field, the highlighted row, a pick waiting for its search (Enter pressed early), the word prediction
 Object.assign(S, { hitsFor:'', suggestFor:'', qOpen:false, popK:-1, pick:null, pred:null });
@@ -656,7 +660,7 @@ S.tomb = store.get('tomb', {});
 const keyOf = (c) => `${(+c.ll[0]).toFixed(5)},${(+c.ll[1]).toFixed(5)}`;
 function slim(c) { return { name: c.name, ll: [+(+c.ll[0]).toFixed(6), +(+c.ll[1]).toFixed(6)], cat: c.cat || '', g: c.g || 'place', addr: c.addr || c.near || '', kind: c.kind === 'pin' ? 'pin' : (c.kind || 'place') }; }
 // ---- settings: kept in this browser only
-const SET_DEF = { theme:'auto', units:'metric', world:'globe', three:false, terrain:false, wordFinish:true, popup:true,
+const SET_DEF = { theme:'auto', units:'metric', world:'globe', three:false, terrain:false, sat:false, wordFinish:true, popup:true,
   mode:'walk', avoid:{ tolls:false, highways:false, ferries:false }, voice:true, wake:true, pip:true, keepRecent:true, keepTrips:true };
 const SET = Object.assign({}, SET_DEF, store.get('settings', {}));
 SET.avoid = Object.assign({}, SET_DEF.avoid, SET.avoid);
@@ -2196,6 +2200,7 @@ function setHTML() {
     + ROW('World view', 'What you see zoomed all the way out', SEG('world', [['globe', '3D globe'], ['flat', 'Flat map']], 'World view'))
     + ROW('3D buildings', 'Buildings rise when you zoom into a street', TOG('three', '3D buildings'))
     + ROW('Terrain relief', 'Hills and mountains in 3D, with shading', TOG('terrain', 'Terrain relief'))
+    + ROW('Satellite photos', 'Cloud-free photos of the ground under the roads and names (about 10 m detail)', TOG('sat', 'Satellite photos'))
     + `</section><section><h3>Search</h3>`
     + ROW('Finish words as I type', 'The rest of the word shows greyed; Tab, → or a tap takes it', TOG('wordFinish', 'Finish words as I type'))
     + ROW('Pop up suggestions', 'A few places appear under the search box while you type', TOG('popup', 'Pop up suggestions'))
@@ -2231,6 +2236,7 @@ function applySet(key) {
   if (key === 'world') { if (SET.world === 'flat' && map && !S.world && map.getZoom() < 2.2) showWorld(); if (SET.world === 'globe' && S.world) enterMap(worldCentre(), 1.8); }
   if (key === 'three' && S.three !== SET.three) set3D(SET.three, false);
   if (key === 'terrain' && S.terrain !== SET.terrain) setTerrain(SET.terrain, false);
+  if (key === 'sat' && S.sat !== SET.sat) setSatellite(SET.sat);
   if (key === 'mode' && !S.route && !NAV.on) { S.mode = SET.mode; render(); }
   if (key === 'avoid' && !S.route) S.opts.avoid = { ...SET.avoid };
   if (key === 'voice') { NAV.mute = !SET.voice; $('#nav-mute').textContent = NAV.mute ? 'Voice off' : 'Voice on'; $('#nav-mute').setAttribute('aria-pressed', NAV.mute); if (NAV.mute) try { speechSynthesis.cancel(); } catch {} }
@@ -2260,7 +2266,7 @@ $('#settings').addEventListener('click', (e) => {
   if (t.id === 'set-about') { closeSettings(); openAbout(); return; }
   if (t.id === 'set-reset') {
     const keep = { keepRecent: SET.keepRecent, keepTrips: SET.keepTrips };
-    Object.assign(SET, structuredClone(SET_DEF), keep); for (const k of ['theme', 'units', 'world', 'three', 'terrain', 'voice', 'mode', 'avoid']) applySet(k);
+    Object.assign(SET, structuredClone(SET_DEF), keep); for (const k of ['theme', 'units', 'world', 'three', 'terrain', 'sat', 'voice', 'mode', 'avoid']) applySet(k);
     toast('Settings reset'); return drawSet();
   }
 });
@@ -2598,7 +2604,7 @@ let toastT;
 function toast(msg, ms = 2600) { const el = $('#toast'); el.textContent = msg; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, ms); }
 
 // ================================================================== SHAREABLE LINKS (state in the URL hash)
-// #map=Z/LAT/LON[/BEARING/PITCH] & pin=LAT,LON & name=… & reach=MODE | q=… | r=LAT,LON,LABEL;… & mode=… & avoid=… & alt=N, layers=terrain
+// #map=Z/LAT/LON[/BEARING/PITCH] & pin=LAT,LON & name=… & reach=MODE | q=… | r=LAT,LON,LABEL;… & mode=… & avoid=… & alt=N, layers=terrain,satellite
 let urlT = null, booted = false;
 const enc = (v) => encodeURIComponent(v).replace(/%20/g, '+').replace(/%2C/g, ',');
 const dec = (v) => { try { return decodeURIComponent(String(v || '').replace(/\+/g, ' ')); } catch { return ''; } };
@@ -2623,7 +2629,7 @@ function urlState() {
     if (S.card.kind !== 'pin') p.push('name=' + enc(S.card.name));
     if (S.iso && !S.iso.error) p.push('reach=' + S.iso.mode);
   } else if (S.tab === 'search' && S.q) p.push('q=' + enc(S.q));
-  if (S.terrain) p.push('layers=terrain');
+  const lay = [S.terrain && 'terrain', S.sat && 'satellite'].filter(Boolean); if (lay.length) p.push('layers=' + lay.join(','));
   return p.join('&');
 }
 function writeURL() {
@@ -2641,7 +2647,9 @@ function readURL() {
     if ((mv[4] || 0) > 1 || mv[3]) { map.dragRotate.enable(); map.touchZoomRotate.enableRotation(); }
     placed = true;
   }
-  if (get('layers') === 'terrain') setTerrain(true, !placed);
+  const lay = (get('layers') || '').split(',');
+  if (lay.includes('terrain')) setTerrain(true, !placed);
+  if (lay.includes('satellite')) setSatellite(true);
   if (raw.r) {
     const eps = raw.r.split(';').map(x => { if (!x) return null; const [la, lo, ...rest] = x.split(','); const lat = +la, lon = +lo;
       if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90) return null;
@@ -2756,6 +2764,24 @@ function setTerrain(on, ease = true) {
   queueURL();
 }
 $('#tterrain').addEventListener('click', () => setTerrain(!S.terrain));
+// Satellite photos sit above land and water but under roads, buildings and names, so the map stays readable.
+function setSatellite(on) {
+  if (!map) return;
+  if (!styleReady) { map.once('load', () => setSatellite(on)); return; }
+  S.sat = on; $('#tsat').setAttribute('aria-pressed', String(on)); $('#att-sat').hidden = !on; $('#att-sat-m').hidden = !on;
+  if (SET.sat !== on) { SET.sat = on; saveSet(); }
+  if (on) {
+    hideWorld();
+    if (!map.getSource('sat')) map.addSource('sat', { type:'raster', tiles:[CONFIG.satellite], tileSize:256, maxzoom:14,
+      attribution:'Sentinel-2 cloudless by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016 & 2017)' });
+    if (!map.getLayer('satellite')) {
+      const above = map.getStyle().layers.find(l => l.type === 'line' || l.type === 'symbol' || l.type === 'fill-extrusion');
+      map.addLayer({ id:'satellite', type:'raster', source:'sat', paint:{ 'raster-fade-duration': 150 } }, above && above.id);
+    }
+  } else if (map.getLayer('satellite')) map.removeLayer('satellite');
+  queueURL();
+}
+$('#tsat').addEventListener('click', () => setSatellite(!S.sat));
 
 // ================================================================== MAP POINT MENU (right-click / long-press)
 let ctxLL = null, suppressClick = false;
@@ -2893,7 +2919,7 @@ if (map && SET.world === 'globe') hideWorld();
 booted = true;
 if (S.home || S.work || S.saved.length) syncAppPlaces();
 // settings that change the map once it has loaded: 3D buildings shown when zoomed in, terrain relief
-if (map) map.once('load', () => { if (SET.three && !S.three) set3D(true, false); if (SET.terrain && !S.terrain) setTerrain(true, false); });
+if (map) map.once('load', () => { if (SET.three && !S.three) set3D(true, false); if (SET.terrain && !S.terrain) setTerrain(true, false); if (SET.sat && !S.sat) setSatellite(true); });
 if (map) readURL();
 addEventListener('hashchange', () => { if (location.hash.slice(1) !== urlState()) location.reload(); });
 window.__datum = { S, NAV, SET, SYNC, syncNow, openSettings, goLabel, setLabel, OFF, render, bestStopOrder, urlState, reachFrom, setTerrain, startMeasure, openCtx, openSOS, sosRefresh, get map() { return map; }, doSearch, planRoute, loadPack, startNav, endNav, navFix, setTarget, startDownload, pickCatalog, openOffline, activeRoute, CONFIG, showWorld, hideWorld, get worldReady() { return !!WORLD; }, get worldProj() { return worldProj; } };
