@@ -1,0 +1,64 @@
+# Builds a signed release bundle on a version tag (v0.3.0, v0.3.1, …) and uploads it as a
+# DRAFT to the Google Play internal testing track. Nothing reaches testers or the public
+# until Ajani presses release in Play Console; this service account cannot touch production.
+#
+# Needs: repo secrets AKA_KEYSTORE (base64 of the upload keystore), AKA_KEYSTORE_PASSWORD,
+# AKA_KEY_ALIAS, AKA_KEY_PASSWORD; the repo granted on the `github` workload identity pool
+# in Cloud project aka-play-publish; the app created in Play Console with one bundle
+# uploaded by hand first (the API cannot make an app's first upload).
+name: Play internal
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: play-internal
+  cancel-in-progress: false
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '17', cache: gradle }
+      - name: Decode keystore
+        env:
+          AKA_KEYSTORE_B64: ${{ secrets.AKA_KEYSTORE }}
+        run: |
+          test -n "$AKA_KEYSTORE_B64" || { echo "::error::Secret AKA_KEYSTORE is missing"; exit 1; }
+          echo "$AKA_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+      - name: Unit tests
+        run: ./gradlew --no-daemon testDebugUnitTest
+      - name: Build signed bundle
+        env:
+          AKA_KEYSTORE: ${{ runner.temp }}/upload.jks
+          AKA_KEYSTORE_PASSWORD: ${{ secrets.AKA_KEYSTORE_PASSWORD }}
+          AKA_KEY_ALIAS: ${{ secrets.AKA_KEY_ALIAS }}
+          AKA_KEY_PASSWORD: ${{ secrets.AKA_KEY_PASSWORD }}
+          # every upload needs a higher versionCode: 1000 + run number stays above the hand-made 200s
+          AKA_VERSION_CODE: ${{ 1000 + github.run_number }}
+          AKA_VERSION_NAME: ${{ github.ref_name }}
+        run: |
+          ./gradlew --no-daemon :app:bundleRelease
+          f=app/build/outputs/bundle/release/app-release.aab
+          test -f "$f" || { echo "::error::No bundle at $f"; exit 1; }
+          # refuse to upload an unsigned bundle
+          unzip -l "$f" | grep -q 'META-INF/.*\.RSA\|META-INF/.*\.EC\|META-INF/.*\.DSA' || { echo "::error::Bundle is not signed"; exit 1; }
+          rm -f "$RUNNER_TEMP/upload.jks"
+      - id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/987018934877/locations/global/workloadIdentityPools/github/providers/github-actions
+          service_account: play-uploader@aka-play-publish.iam.gserviceaccount.com
+      - uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJson: ${{ steps.auth.outputs.credentials_file_path }}
+          packageName: ca.akaind.datum
+          releaseFiles: android/app/build/outputs/bundle/release/app-release.aab
+          track: internal
+          status: draft
