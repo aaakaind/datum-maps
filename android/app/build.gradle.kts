@@ -10,6 +10,8 @@ plugins {
 // which is git-ignored. Point DATUM_KEYSTORE_PROPERTIES at it, or keep it at
 // android/keystore.properties. A relative storeFile is read from the same folder
 // as keystore.properties. Without the file, release builds come out unsigned.
+// In CI (the Play internal workflow) the key comes from environment variables instead:
+// AKA_KEYSTORE (path to the decoded keystore), AKA_KEYSTORE_PASSWORD, AKA_KEY_ALIAS, AKA_KEY_PASSWORD.
 val keystoreFile = file(System.getenv("DATUM_KEYSTORE_PROPERTIES") ?: rootProject.file("keystore.properties").path)
 val keystoreProps = Properties().apply {
     if (keystoreFile.isFile) keystoreFile.inputStream().use { load(it) }
@@ -23,15 +25,25 @@ android {
         applicationId = "ca.akaind.datum"
         minSdk = 26
         targetSdk = 36
-        versionCode = 200
-        versionName = "0.2.0"
+        // Play needs a higher versionCode for every upload: CI passes AKA_VERSION_CODE (from the run
+        // number) and AKA_VERSION_NAME (from the tag). Local builds keep these values.
+        versionCode = System.getenv("AKA_VERSION_CODE")?.toIntOrNull() ?: 200
+        versionName = System.getenv("AKA_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "0.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86") }
     }
 
     signingConfigs {
+        val ciStore = System.getenv("AKA_KEYSTORE")?.takeIf { it.isNotBlank() && File(it).isFile }
         val store = keystoreProps.getProperty("storeFile")
-        if (store != null) {
+        if (ciStore != null) {
+            create("release") {
+                storeFile = File(ciStore)
+                storePassword = System.getenv("AKA_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("AKA_KEY_ALIAS")
+                keyPassword = System.getenv("AKA_KEY_PASSWORD")
+            }
+        } else if (store != null) {
             create("release") {
                 storeFile = File(store).let { if (it.isAbsolute) it else File(keystoreFile.parentFile, store) }
                 storePassword = keystoreProps.getProperty("storePassword")
