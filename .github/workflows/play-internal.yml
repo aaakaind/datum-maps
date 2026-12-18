@@ -50,6 +50,14 @@ jobs:
           # refuse to upload an unsigned bundle
           unzip -l "$f" | grep -q 'META-INF/.*\.RSA\|META-INF/.*\.EC\|META-INF/.*\.DSA' || { echo "::error::Bundle is not signed"; exit 1; }
           rm -f "$RUNNER_TEMP/upload.jks"
+      # Keep the signed bundle on the run page: it is the file for Play's first (manual)
+      # upload, and a copy of what was sent on every later run.
+      - uses: actions/upload-artifact@v6
+        with:
+          name: datum-${{ github.ref_name }}-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30
+          if-no-files-found: error
       - id: auth
         uses: google-github-actions/auth@v3
         with:
