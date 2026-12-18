@@ -402,7 +402,75 @@ a.btn.primary{color:var(--on-red)}
   .matt{display:block;position:absolute;top:10px;left:10px;z-index:3;max-width:44%;background:var(--card);border:1.5px solid var(--ink);padding:3px 7px;font:500 9.5px/1.35 var(--mono);color:var(--ink-2)}
   .matt a{color:inherit}
 }
-@media (prefers-reduced-motion: reduce){ .btn:hover{transform:none} }
+/* ---- finish (v0.5): motion, press feedback, depth, loading, touch sizes. Same paper-and-ink look. */
+:root{--ease:cubic-bezier(.2,.8,.2,1);--t-fast:.12s;--lift:3px 3px 0 var(--ink)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+h2,h3,.wordmark,.summary .t,.nav-dist,.nav-eta{text-rendering:optimizeLegibility;font-kerning:normal}
+::selection{background:var(--ochre);color:#1C1A17}
+button,a,[role="switch"]{-webkit-tap-highlight-color:transparent}
+.panel-body,.about-card,.pop .words{scrollbar-width:thin;scrollbar-color:var(--rule) transparent}
+/* everything that can be pressed answers the finger */
+.btn,.chip,.tool,.swap,.sbtn,.word,.alt,.seg button,.tabs button,.modes button,.copy,.xbtn,.addstop,.back,.res,.steps li,.ctx .it,.tog,.depchart .bar i{transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease),transform var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease)}
+@media (hover:hover){ .btn:not([disabled]):hover,.tool:hover,.swap:hover{box-shadow:2px 2px 0 var(--ink)} }
+@media (hover:none){ .btn:hover{transform:none} }
+.btn:not([disabled]):active,.chip:active,.sbtn:active,.word:active,.alt:active,.copy:active{transform:translateY(1px) scale(.98);box-shadow:none}
+.tool:active,.swap:active{transform:scale(.92);box-shadow:none}
+.tabs button:not([aria-selected="true"]):active,.modes button:not([aria-pressed="true"]):active,.seg button:not([aria-pressed="true"]):active{background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.res:active,.steps li:active,.ctx .it:active{background:color-mix(in srgb,var(--ink) 8%,var(--ground))}
+.depchart .bar:active i{transform:scaleY(.96);transform-origin:bottom}
+/* depth: what floats over the map lifts off it */
+.ctx{box-shadow:var(--lift)}
+.pop,.map-err,.measure-box,.world-cap,.offline-flag,.nav-bot{box-shadow:var(--lift)}
+.about-card{box-shadow:6px 6px 0 var(--ink)}
+@media (min-width:721px){ .panel{box-shadow:4px 4px 0 var(--ink)} }
+/* screens come in, they don't jump */
+@keyframes d-rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes d-pop{from{opacity:0;transform:translateY(4px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes d-fade{from{opacity:0}to{opacity:1}}
+@keyframes d-toast{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+.panel-body.enter>*{animation:d-rise .24s var(--ease) both}
+.panel-body.enter>*:nth-child(2){animation-delay:.025s}
+.panel-body.enter>*:nth-child(3){animation-delay:.05s}
+.panel-body.enter>*:nth-child(n+4){animation-delay:.075s}
+.about:not([hidden]){animation:d-fade .16s ease-out both}
+.about:not([hidden]) .about-card{animation:d-pop .22s var(--ease) both}
+.ctx:not([hidden]),.map-err:not([hidden]),.measure-box:not([hidden]){animation:d-pop .18s var(--ease) both}
+.toast:not([hidden]){animation:d-toast .22s var(--ease) both;box-shadow:0 6px 18px rgb(0 0 0/.18)}
+.nav-top:not([hidden]),.nav-bot:not([hidden]){animation:d-rise .26s var(--ease) both}
+/* loading: a moving rule beside the words, and placeholder rows while a search runs */
+@keyframes d-scan{from{background-position:-60% 0}to{background-position:160% 0}}
+@keyframes d-shim{from{background-position:100% 0}to{background-position:-100% 0}}
+.busy{display:inline-flex;align-items:center;gap:10px}
+.busy::before{content:"";flex:none;width:30px;height:4px;border-radius:2px;background:var(--rule) linear-gradient(90deg,transparent,var(--ink),transparent) no-repeat;background-size:50% 100%;animation:d-scan 1.1s var(--ease) infinite}
+.skel{list-style:none;margin:0;padding:6px 4px;display:flex;flex-direction:column;gap:16px}
+.skel li{display:grid;grid-template-columns:14px 1fr 36px;gap:10px;align-items:start}
+.skel i{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--rule) 0,color-mix(in srgb,var(--rule) 35%,var(--card)) 50%,var(--rule) 100%);background-size:200% 100%;animation:d-shim 1.3s linear infinite}
+.skel .d{width:11px;height:11px;border-radius:50%;margin-top:1px}
+.skel .l{display:flex;flex-direction:column;gap:7px}
+.skel .l i:last-child{width:55%;height:8px}
+/* an error is a card with its way out */
+.err{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;background:color-mix(in srgb,var(--red) 6%,var(--card));line-height:1.45}
+.err>span{flex:1 1 200px}
+/* touch: nothing smaller than a fingertip */
+@media (pointer:coarse){
+  .chip{min-height:36px;padding:7px 13px 7px 11px}
+  .word{min-height:36px}
+  .sbtn{min-height:34px;padding:6px 12px}
+  .xbtn{min-height:36px;padding:8px 10px}
+  .back,.addstop{min-height:36px;padding:8px 2px}
+  .btn{min-height:40px}
+  .btn.sm{min-height:36px}
+  .tabs button,.modes button{min-height:40px}
+  .copy{padding:4px 10px}
+  .depchart .bars{height:72px}
+}
+@media (max-width:720px){ .tool{width:40px;height:40px} }
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  .btn:hover{transform:none}
+  .sos-lock.holding .fill{transition-duration:1.5s!important} /* the hold-to-unlock bar is feedback, not decoration */
+}
 </style>
 </head>
 <body>
@@ -410,7 +478,7 @@ a.btn.primary{color:var(--on-red)}
   <div id="map" role="region" aria-label="World map"></div>
   <canvas id="ticks" aria-hidden="true"></canvas>
   <canvas id="world" role="img" aria-label="World map in the Equal Earth projection. Click a place to zoom in."></canvas>
-  <div class="map-err" id="map-err" role="alert" hidden><b>The street map could not start</b><p id="map-err-why"></p><code id="map-err-code"></code></div>
+  <div class="map-err" id="map-err" role="alert" hidden><b>The street map could not start</b><p id="map-err-why"></p><code id="map-err-code"></code><div class="btnrow"><button class="btn sm primary" id="map-retry">Try again</button><button class="btn sm" id="map-err-hide">Hide</button></div></div>
   <div class="world-cap" id="world-cap">
     <span class="k">Equal Earth · areas true to scale</span>
     <span class="v">The world projection backed by the UN General Assembly on 4 September 2026.<span class="hint"> Click a place to zoom in.</span></span>
@@ -547,6 +615,32 @@ a.btn.primary{color:var(--on-red)}
   </div>
 </div>
 
+<script>
+// DATUM · diagnostics. The last few problems on this page (scripts that failed to load, errors,
+// rejected promises), kept in this tab only (sessionStorage) and never sent anywhere. Settings ›
+// Your data › "Copy diagnostics" puts them on the clipboard for a bug report. Runs before the map
+// library so a failed download of it is noted too.
+(function () {
+  const KEY = 'datum.diag', MAX = 20, list = [];
+  try { list.push(...JSON.parse(sessionStorage.getItem(KEY) || '[]')); } catch {}
+  const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(list.slice(-MAX))); } catch {} };
+  function note(kind, msg, where) {
+    msg = String(msg == null ? '' : msg).slice(0, 300); if (!msg) return;
+    const last = list[list.length - 1];
+    if (last && last.msg === msg && last.kind === kind) { last.n = (last.n || 1) + 1; last.t = Date.now(); save(); return; }
+    list.push({ t: Date.now(), kind, msg, where: where ? String(where).slice(0, 160) : undefined });
+    while (list.length > MAX) list.shift();
+    save();
+  }
+  addEventListener('error', (e) => {
+    const el = e.target;
+    if (el && el !== window && (el.src || el.href)) note('load', `Could not load ${(el.src || el.href).split('?')[0]}`);
+    else note('error', e.message || (e.error && e.error.message), e.filename ? `${e.filename.split('/').pop()}:${e.lineno}` : '');
+  }, true);
+  addEventListener('unhandledrejection', (e) => { const r = e.reason; if (r && r.name === 'AbortError') return; note('promise', (r && (r.message || r.name)) || r); });
+  self.DATUM_DIAG = { note, list: () => list.map(x => ({ ...x })), clear() { list.length = 0; save(); } };
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.24.0/maplibre-gl.js" integrity="sha384-5+cfbwT0iiub6VsQAdn6yz16nr6sDiQoHx6tm4O8OVYXHYOxcffFmCJBL0dgdvGp" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
 <script src="js/idb.js"></script>
@@ -660,6 +754,32 @@ Object.assign(S, { stops:[], altWant:0, iso:null, measure:null, terrain:false, s
 Object.assign(S, { hitsFor:'', suggestFor:'', qOpen:false, popK:-1, pick:null, pred:null });
 const MAX_STOPS = 5;
 
+// ---- network: every request to an outside service has a time limit and a plain-language error.
+// The caller's own signal still cancels it (AbortError, as before); running out of time is a
+// TimeoutError and a failed connection a NetworkError, each with a message fit to show.
+const SERVICE = (u) => {
+  try { const h = new URL(u, location.href).hostname; return /photon/.test(h) ? 'The search service' : /valhalla/.test(h) ? 'The routing service' : /tomtom/.test(h) ? 'The live traffic service' : h; } catch { return 'The service'; }
+};
+async function net(url, opts = {}, ms = 15000) {
+  const ctl = new AbortController(), outer = opts.signal; let timedOut = false;
+  const t = setTimeout(() => { timedOut = true; ctl.abort(); }, ms);
+  const onAbort = () => ctl.abort();
+  if (outer) { if (outer.aborted) ctl.abort(); else outer.addEventListener('abort', onAbort, { once: true }); }
+  try { return await fetch(url, { ...opts, signal: ctl.signal }); }
+  catch (e) {
+    if (outer && outer.aborted) throw e;
+    const err = timedOut
+      ? Object.assign(new Error(`${SERVICE(url)} did not answer within ${Math.round(ms / 1000)} s. Try again in a moment.`), { name: 'TimeoutError' })
+      : Object.assign(new Error(navigator.onLine === false ? 'You are offline.' : `${SERVICE(url)} could not be reached. Check your connection and try again.`), { name: 'NetworkError' });
+    if (self.DATUM_DIAG) DATUM_DIAG.note('net', err.message, String(url).split('?')[0]);
+    throw err;
+  } finally { clearTimeout(t); if (outer) outer.removeEventListener('abort', onAbort); }
+}
+// A failed request's message, or the fallback when it is not one of ours.
+// A short buzz to confirm a deliberate action (phones that support it; never while reduced motion is asked for).
+const buzz = (p) => { try { if (navigator.vibrate && !matchMedia('(prefers-reduced-motion: reduce)').matches) navigator.vibrate(p); } catch {} };
+const netMsg = (e, fallback) => (e && (e.name === 'TimeoutError' || e.name === 'NetworkError')) ? e.message : fallback;
+
 // ---- saved places and recent searches: localStorage only, never sent anywhere
 const store = {
   get(k, d) { try { const v = localStorage.getItem('datum.' + k); return v ? JSON.parse(v) : d; } catch { return d; } },
@@ -704,7 +824,7 @@ function toggleSave(c) {
   const k = keyOf(c), was = isSaved(c);
   S.saved = was ? S.saved.filter(x => keyOf(x) !== k) : [{ ...slim(c), at: Date.now() }, ...S.saved].slice(0, 200);
   if (was) { S.tomb[k] = Date.now(); store.set('tomb', S.tomb); }
-  store.set('saved', S.saved); syncAppPlaces(); render(); syncSoon(); toast(was ? 'Removed from saved places' : 'Saved on this device');
+  store.set('saved', S.saved); syncAppPlaces(); render(); syncSoon(); toast(was ? 'Removed from saved places' : 'Saved on this device'); if (!was) buzz(12);
 }
 const LABEL = { home: 'Home', work: 'Work' };
 const isLabel = (c, w) => !!(c && S[w] && keyOf(S[w]) === keyOf(c));
@@ -1068,7 +1188,7 @@ async function photon(q, limit) {
   const c = centerLL(), z = map ? map.getZoom() : 2;
   const url = `${CONFIG.search}/api/?q=${encodeURIComponent(q)}&limit=${limit}&lang=en&lat=${c[1].toFixed(4)}&lon=${c[0].toFixed(4)}&zoom=${Math.max(3, Math.min(16, Math.round(z)))}&location_bias_scale=0.35`;
   if (searchCtl) searchCtl.abort(); searchCtl = new AbortController();
-  const res = await fetch(url, { signal: searchCtl.signal });
+  const res = await net(url, { signal: searchCtl.signal }, 12000);
   if (!res.ok) throw new Error(`Search service returned ${res.status}`);
   const j = await res.json();
   return (j.features || []).map(photonToItem).map(it => ({ ...it, m: geoDist(centerLL(), it.ll) }));
@@ -1123,7 +1243,7 @@ async function doSearch(q, target) { // target: 'q' | 'from' | 'to' | 'stopN'
     const gz = await gazetteer(q, 6);
     if (seq !== searchSeq) return;
     local = merge(local, gz, limit); set(local);
-    S.searchErr = local.length ? null : 'Search service unreachable. Downloaded areas are still searched on your device; elsewhere, check your connection.';
+    S.searchErr = local.length ? null : `${netMsg(e, 'The search service could not be reached.')} Downloaded areas are still searched on your device.`;
   }
   if (seq === searchSeq) { S.searching = false; settle(target, q); refresh(); }
 }
@@ -1283,7 +1403,7 @@ let revCtl;
 async function reverse(card) {
   try {
     if (revCtl) revCtl.abort(); revCtl = new AbortController();
-    const res = await fetch(`${CONFIG.search}/reverse?lon=${card.ll[0].toFixed(6)}&lat=${card.ll[1].toFixed(6)}&lang=en&limit=1`, { signal: revCtl.signal });
+    const res = await net(`${CONFIG.search}/reverse?lon=${card.ll[0].toFixed(6)}&lat=${card.ll[1].toFixed(6)}&lang=en&limit=1`, { signal: revCtl.signal }, 10000);
     if (!res.ok) { nearStreet(card); return; }
     const f = ((await res.json()).features || [])[0]; if (!f || S.card !== card) return;
     const it = photonToItem(f);
@@ -1356,7 +1476,7 @@ async function routeValhalla(from, to, mode, signal) {
   const body = { locations: [{ lat: from.lat, lon: from.lon }, { lat: to.lat, lon: to.lon }], costing, alternates: 2, directions_options: { units: 'kilometers', language: 'en-US' } };
   if (Object.keys(co).length) body.costing_options = { [costing]: co };
   if (mode === 'car' && S.opts.depart) body.date_time = { type: 1, value: departISO() };
-  const res = await fetch(`${CONFIG.route}?json=${encodeURIComponent(JSON.stringify(body))}`, { signal });
+  const res = await net(`${CONFIG.route}?json=${encodeURIComponent(JSON.stringify(body))}`, { signal }, 25000);
   const j = await res.json().catch(() => ({}));
   if (!res.ok || !j.trip) return { error: j.error ? `Routing service: ${j.error}.` : `Routing service returned ${res.status}.` };
   const r = parseTrip(j.trip); r.alts = (j.alternates || []).filter(a => a && a.trip).map(a => parseTrip(a.trip));
@@ -1368,7 +1488,7 @@ async function routeLive(from, to, signal) {
   q.set('key', S.live.key); q.set('traffic', 'true'); q.set('travelMode', 'car'); q.set('instructionsType', 'text'); q.set('language', 'en-GB'); q.set('maxAlternatives', '2'); q.set('computeTravelTimeFor', 'all'); q.set('routeType', 'fastest');
   if (S.opts.avoid.tolls) q.append('avoid', 'tollRoads'); if (S.opts.avoid.highways) q.append('avoid', 'motorways'); if (S.opts.avoid.ferries) q.append('avoid', 'ferries');
   if (S.opts.depart && S.opts.depart > Date.now() + 60000) q.set('departAt', new Date(S.opts.depart).toISOString().slice(0, 19) + 'Z');
-  const res = await fetch(u, { signal }), j = await res.json().catch(() => ({}));
+  const res = await net(u, { signal }, 20000), j = await res.json().catch(() => ({}));
   if (!res.ok || !j.routes || !j.routes.length) return { error: `Live traffic service returned ${res.status}${j.detailedError && j.detailedError.message ? ': ' + j.detailedError.message : ''}.` };
   const conv = (rt) => {
     const coords = []; for (const leg of rt.legs) for (const p of leg.points) coords.push([p.longitude, p.latitude]);
@@ -1407,7 +1527,7 @@ async function routePair(from, to, signal, stale, offsetSec = 0) {
     try { r = typicalOnValhalla(await routeValhalla(from, to, S.mode, signal), offsetSec); }
     catch (e) {
       if (e.name === 'AbortError') throw e;
-      r = { error: online ? 'Routing service unreachable. Check your connection and try again.' : 'You are offline and this trip is not inside one downloaded area. Download an area that covers both ends from the Offline tab.' };
+      r = { error: online ? netMsg(e, 'The routing service could not be reached. Check your connection and try again.') : 'You are offline and this trip is not inside one downloaded area. Download an area that covers both ends from the Offline tab.', retry: online };
     }
     if (stale()) return null;
   }
@@ -1482,7 +1602,7 @@ async function travelMatrix(pts) {
   if (navigator.onLine !== false) {
     try {
       const body = { sources: pts.map(p => ({ lat: p.lat, lon: p.lon })), targets: pts.map(p => ({ lat: p.lat, lon: p.lon })), costing: MODES[S.mode].costing };
-      const res = await fetch(`${CONFIG.matrix}?json=${encodeURIComponent(JSON.stringify(body))}`), j = await res.json();
+      const res = await net(`${CONFIG.matrix}?json=${encodeURIComponent(JSON.stringify(body))}`, {}, 20000), j = await res.json();
       const rows = j.sources_to_targets;
       if (res.ok && Array.isArray(rows)) {
         rows.forEach((row, i) => row.forEach((c, k) => { const jx = c.to_index != null ? c.to_index : k; if (c && c.time != null) M[i][jx] = c.time; }));
@@ -1505,7 +1625,7 @@ async function bestStopOrder() {
   const oldKey = tripKey({ mode: S.mode, from: epSlim(S.from), to: epSlim(S.to), stops: stops.map(epSlim) });
   S.trips = S.trips.filter(x => tripKey(x) !== oldKey); // the reordered trip replaces it in history
   S.stops = b.order.map(i => pts[i]);
-  render(); planRoute(); toast(`Stops reordered: about ${save} min quicker (compared ${how}).`, 3600);
+  render(); planRoute(); buzz(12); toast(`Stops reordered: about ${save} min quicker (compared ${how}).`, 3600);
 }
 function openTrip(t) {
   if (!t) return;
@@ -1536,6 +1656,7 @@ function pad() {
   return MOBILE.matches ? { top: 70, right: 60, bottom: Math.min(el.offsetHeight, 420) + 24, left: 30 } : { top: 140, right: 90, bottom: 70, left: el.offsetWidth + 50 };
 }
 // ================================================================== PANEL RENDERING
+let enterT;
 function render() {
   $('#tab-search').setAttribute('aria-selected', S.tab === 'search');
   $('#tab-dirs').setAttribute('aria-selected', S.tab === 'dirs');
@@ -1543,6 +1664,10 @@ function render() {
   $('#tab-sos').setAttribute('aria-selected', S.tab === 'sos');
   const body = $('#body'), act = document.activeElement, active = act && act.id, caret = act && act.selectionStart;
   const keep = S.tab === body.dataset.tab ? body.scrollTop : 0; body.dataset.tab = S.tab;
+  const view = S.tab + (S.tab === 'search' && S.card ? ':card' : '');
+  // only the first drawing of a new view eases in; redrawing it (a result arriving) must not flash
+  if (body.dataset.view !== view) { body.dataset.view = view; body.classList.add('enter'); clearTimeout(enterT); enterT = setTimeout(() => body.classList.remove('enter'), 320); }
+  else body.classList.remove('enter');
   body.innerHTML = S.tab === 'search' ? (S.card ? cardHTML(S.card) : searchHTML()) : S.tab === 'off' ? offHTML() : S.tab === 'sos' ? sosHTML() : dirsHTML();
   if (S.tab === 'off') body.scrollTop = keep;
   if (active && document.getElementById(active)) { const el = document.getElementById(active); el.focus(); if (caret != null && el.setSelectionRange) try { el.setSelectionRange(caret, caret); } catch {} }
@@ -1558,6 +1683,7 @@ function handoffHTML(to, from) {
   return `<div class="handoff"><span class="label">Open in</span><a href="${esc(g)}" target="_blank" rel="noopener">Google Maps</a><a href="${esc(a)}" target="_blank" rel="noopener">Apple Maps</a><a href="geo:${ll(to)}?q=${ll(to)}">Other app</a></div>`;
 }
 const SRC = { pack:'On device', area:'On device', photon:'Photon', tiles:'From map', gaz:'Offline list', saved:'Saved', recent:'Recent', home:'Home', work:'Work' };
+const SKEL = `<ul class="skel" aria-hidden="true">${'<li><i class="d"></i><span class="l"><i></i><i></i></span><i></i></li>'.repeat(3)}</ul>`;
 function resultRows(list, attr) {
   return `<ul class="results">${list.map((it, k) => `<li><button class="res" data-${attr}="${k}">${markHTML(it)}<span class="nm">${esc(it.name)}<span class="sub">${esc(it.sub)}</span></span><span class="km">${it.m != null ? fmtKm(it.m) : ''}<span class="src">${SRC[it.src] || ''}</span></span></button></li>`).join('')}</ul>`;
 }
@@ -1586,8 +1712,8 @@ function qBelowHTML() {
       : `<div class="label" aria-live="polite">${esc(CHIPS[S.chip].label)} in view · nearest first</div>` + (S.hits.length ? resultRows(S.hits, 'hit') : `<p class="note">None on the map here. Pan or zoom out a little and tap the chip again.</p>`);
   } else if (S.q) {
     const head = S.searching ? 'Searching…' : `${S.hits.length} result${S.hits.length === 1 ? '' : 's'}`;
-    main = `<div class="label" aria-live="polite">${head}</div>` + (S.searchErr ? `<div class="err">${esc(S.searchErr)}</div>` : '') +
-      (S.hits.length ? resultRows(S.hits, 'hit') : (!S.searching && !S.searchErr && norm(S.q).length >= 3 ? `<p class="note">Nothing found for “${esc(S.q)}”. Check the spelling or add a city.</p>` : (norm(S.q).length < 3 ? `<p class="note">Keep typing. Search starts at 3 characters.</p>` : '')));
+    main = `<div class="label" aria-live="polite">${head}</div>` + (S.searchErr ? `<div class="err"><span>${esc(S.searchErr)}</span><button class="btn sm" id="search-retry">Try again</button></div>` : '') +
+      (S.hits.length ? resultRows(S.hits, 'hit') : S.searching ? SKEL : (!S.searching && !S.searchErr && norm(S.q).length >= 3 ? `<p class="note">Nothing found for “${esc(S.q)}”. Check the spelling or add a city.</p>` : (norm(S.q).length < 3 ? `<p class="note">Keep typing. Search starts at 3 characters.</p>` : '')));
   } else {
     const lists = (S.saved.length ? `<div class="list-h"><span class="label">Saved · ${S.saved.length}</span></div>` + resultRows(asItems(S.saved, 'saved'), 'saved') : '')
       + (S.recent.length ? `<div class="list-h"><span class="label">Recent</span><button class="xbtn" id="recent-clear">CLEAR</button></div>` + resultRows(asItems(S.recent, 'recent'), 'recent') : '');
@@ -1683,7 +1809,7 @@ function dirsOutHTML() {
   const R0 = S.route, r = activeRoute(); let out = '';
   if (S.navErr) out += `<div class="err">${esc(S.navErr)}</div>`;
   if (R0 && R0.loading) out += `<p class="busy">${R0.where === 'device' ? 'Finding a route on your device…' : 'Asking the routing service…'}</p>`;
-  else if (R0 && R0.error) out += `<div class="err">${esc(R0.error)}</div>`;
+  else if (R0 && R0.error) out += `<div class="err"><span>${esc(R0.error)}</span>${R0.retry ? '<button class="btn sm" id="route-retry">Try again</button>' : ''}</div>`;
   else if (r) {
     const where = r.engine === 'device' ? 'on your device' : r.engine === 'live' ? 'live traffic' : 'by Valhalla';
     const all = [R0, ...(R0.alts || [])];
@@ -1742,7 +1868,7 @@ async function sosRefresh() {
   if (seq !== o.seq) return;
   if (!list.length && navigator.onLine !== false) { // nothing stored here: ask the search service
     try {
-      const res = await fetch(`${CONFIG.search}/api/?q=${encodeURIComponent(kind.one)}&osm_tag=${kind.tag}&lat=${pt.lat.toFixed(4)}&lon=${pt.lon.toFixed(4)}&limit=20&lang=en&bbox=${(pt.lon - 1).toFixed(3)},${(pt.lat - 0.7).toFixed(3)},${(pt.lon + 1).toFixed(3)},${(pt.lat + 0.7).toFixed(3)}`);
+      const res = await net(`${CONFIG.search}/api/?q=${encodeURIComponent(kind.one)}&osm_tag=${kind.tag}&lat=${pt.lat.toFixed(4)}&lon=${pt.lon.toFixed(4)}&limit=20&lang=en&bbox=${(pt.lon - 1).toFixed(3)},${(pt.lat - 0.7).toFixed(3)},${(pt.lon + 1).toFixed(3)},${(pt.lat + 0.7).toFixed(3)}`, {}, 15000);
       if (res.ok) list = ((await res.json()).features || []).map(photonToItem).map(it => Object.assign(it, { m: geoDist(here, it.ll) })).filter(it => it.m < 80000);
     } catch {}
     if (seq !== o.seq) return;
@@ -2115,6 +2241,8 @@ $('#body').addEventListener('click', (e) => {
   if (t.id === 'depart-now') { S.opts.depart = null; render(); planRoute(false); return; }
   if (d.dep) { const v = +d.dep; S.opts.depart = v - Date.now() < 60000 ? null : v; render(); planRoute(false); return; }
   if (t.id === 'stop-order') { bestStopOrder(); return; }
+  if (t.id === 'route-retry') { planRoute(); return; }
+  if (t.id === 'search-retry') { S.searchErr = null; doSearch(S.q, 'q'); return; }
   if (d.trip != null) { openTrip(S.trips[+d.trip]); return; }
   if (t.id === 'trips-clear') { if (confirm('Clear your trip history on this device?')) { S.trips = []; store.set('trips', []); render(); } return; }
   if (t.id === 'tkey-save') {
@@ -2287,6 +2415,21 @@ const SEG = (key, opts, label) => `<div class="seg" role="group" aria-label="${e
 const TOG = (key, label, on = SET[key]) => `<button class="tog" role="switch" data-tog="${key}" aria-checked="${!!on}" aria-label="${esc(label)}"></button>`;
 const ROW = (title, sub, ctl) => `<div class="set-row"><span>${title}${sub ? `<small>${sub}</small>` : ''}</span>${ctl}</div>`;
 let clearArm = null, clearT;
+// Diagnostics for a bug report: what the page knows about itself and the problems noted this session.
+const diagCount = () => (self.DATUM_DIAG ? DATUM_DIAG.list().length : 0);
+function diagReport() {
+  const L = self.DATUM_DIAG ? DATUM_DIAG.list() : [];
+  const gl2 = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
+  const lines = [
+    'DATUM Maps · DTM-04 · v0.4', `Page: ${location.origin}${location.pathname}${APP ? ' (Android app)' : ''}`, `Browser: ${navigator.userAgent}`,
+    `Screen: ${innerWidth}×${innerHeight} at ${devicePixelRatio}x · theme ${document.documentElement.dataset.theme || 'device'} · ${DARK.matches ? 'dark' : 'light'} device`,
+    `Online: ${navigator.onLine !== false} · map: ${map ? (styleReady ? 'running' : 'starting') : 'not started'} · WebGL 2: ${gl2} · service worker: ${!!(navigator.serviceWorker && navigator.serviceWorker.controller)}`,
+    `Offline areas: ${(OFF.O.areas || []).length} · region packs on device: ${PACKS.filter(pk => packState(pk.id).status === 'ready').length}`,
+    `Problems noted: ${L.length}`,
+    ...L.map(x => `  ${new Date(x.t).toISOString().slice(11, 19)} ${x.kind}${x.n > 1 ? ` ×${x.n}` : ''}: ${x.msg}${x.where ? ` (${x.where})` : ''}`),
+  ];
+  return lines.join('\n');
+}
 function setHTML() {
   const n = { recent: S.recent.length, saved: S.saved.length, trips: S.trips.length };
   const clr = (k, what) => `<button class="btn sm" data-clr="${k}" ${n[k] ? '' : 'disabled'}>${clearArm === k ? `Tap again to clear ${n[k]}` : 'Clear'}</button>`;
@@ -2321,6 +2464,7 @@ function setHTML() {
     + ROW(`Saved places <small>${n.saved} kept</small>`, '', clr('saved'))
     + ROW(`Trip history <small>${n.trips} kept</small>`, '', clr('trips'))
     + ROW('Offline areas', 'Maps kept on this device for use with no connection', `<button class="btn sm" id="set-off">Manage</button>`)
+    + ROW('Diagnostics', `${diagCount() ? `${diagCount()} problem${diagCount() === 1 ? '' : 's'} noted since this page opened.` : 'No problems noted since this page opened.'} Copy a short report for a bug report; nothing is sent`, `<button class="btn sm" id="set-diag">Copy</button>`)
     + `</section><section><div class="btnrow"><button class="btn" id="set-reset">Reset all settings</button><button class="btn" id="set-about">About DATUM</button></div></section>`;
 }
 const drawSet = () => { const b = $('#set-body'), y = b.parentElement.scrollTop; b.innerHTML = setHTML(); b.parentElement.scrollTop = y; };
@@ -2361,6 +2505,15 @@ $('#settings').addEventListener('click', (e) => {
   if (d.golabel) { closeSettings(); goLabel(d.golabel); return; }
   if (t.id === 'set-auto') { appSay({ openAuto: true }); return; }
   if (t.id === 'set-off') { closeSettings(); openOffline(); return; }
+  if (t.id === 'set-diag') {
+    const txt = diagReport(), done = (ok) => { toast(ok ? 'Diagnostics copied' : 'Could not copy here: they are printed in the browser console'); if (!ok) console.info(txt); };
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => done(true), () => {
+      // older WebViews: copy through a hidden text box
+      const ta = document.createElement('textarea'); ta.value = txt; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+      document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch {} ta.remove(); done(ok);
+    });
+    return;
+  }
   if (t.id === 'set-about') { closeSettings(); openAbout(); return; }
   if (t.id === 'set-reset') {
     const keep = { keepRecent: SET.keepRecent, keepTrips: SET.keepTrips };
@@ -2602,7 +2755,7 @@ function startNav(sim) {
   const r = activeRoute(); if (!r) return;
   if (!map) { S.navErr = 'Navigation needs the street map, which could not start in this browser. The steps below still list every turn.'; render(); return; }
   if (!sim && !navigator.geolocation) { S.navErr = 'This browser does not share a location, so navigation cannot follow you. Use Preview drive instead.'; render(); return; }
-  hideWorld(); S.navErr = null;
+  hideWorld(); S.navErr = null; if (!sim) buzz([18, 60, 18]);
   Object.assign(NAV, { on: true, sim: !!sim, tr: new DATUM.nav.Tracker(r), offN: 0, said: new Set(), follow: true, simM: 0, arrived: false, busy: false, lastRe: Date.now(), t0: Date.now(), est: r.seconds, tripKey: null });
   if (!sim && S.from && S.to) { recordTrip(r); NAV.tripKey = tripKey(currentTrip(r)); }
   $('#sheet').classList.add('is-nav'); $('#nav-top').hidden = false; $('#nav-bot').hidden = false; $('#nav-center').hidden = true;
@@ -2793,12 +2946,12 @@ async function reachFrom(card, mode = S.mode, fit = true) {
   const body = { locations: [{ lat: card.ll[1], lon: card.ll[0] }], costing, contours: iso.mins.map(time => ({ time })), polygons: true, denoise: 0.4, generalize: 30 };
   if (Object.keys(co).length) body.costing_options = { [costing]: co };
   try {
-    const res = await fetch(`${CONFIG.isochrone}?json=${encodeURIComponent(JSON.stringify(body))}`, { signal: isoCtl.signal });
+    const res = await net(`${CONFIG.isochrone}?json=${encodeURIComponent(JSON.stringify(body))}`, { signal: isoCtl.signal }, 25000);
     const j = await res.json().catch(() => ({}));
     if (S.iso !== iso) return;
     if (!res.ok || !Array.isArray(j.features)) iso.error = j.error ? `Routing service: ${j.error}.` : `Routing service returned ${res.status}.`;
     else iso.features = j.features.filter(f => f.geometry && /Polygon$/.test(f.geometry.type)).sort((a, b) => (b.properties.contour || 0) - (a.properties.contour || 0));
-  } catch (e) { if (e.name === 'AbortError') return; if (S.iso === iso) iso.error = navigator.onLine === false ? 'Reachable areas need a connection.' : 'Routing service unreachable. Check your connection and try again.'; }
+  } catch (e) { if (e.name === 'AbortError') return; if (S.iso === iso) iso.error = navigator.onLine === false ? 'Reachable areas need a connection.' : netMsg(e, 'The routing service could not be reached. Check your connection and try again.'); }
   if (S.iso !== iso) return;
   iso.loading = false; syncIso(); render();
   if (fit && map && iso.features && iso.features.length) {
@@ -2901,7 +3054,7 @@ function openCtx(pt, ll) {
 }
 async function reverseLabel(ll) {
   try {
-    const res = await fetch(`${CONFIG.search}/reverse?lon=${ll[0].toFixed(6)}&lat=${ll[1].toFixed(6)}&lang=en&limit=1`);
+    const res = await net(`${CONFIG.search}/reverse?lon=${ll[0].toFixed(6)}&lat=${ll[1].toFixed(6)}&lang=en&limit=1`, {}, 10000);
     if (res.ok) { const f = ((await res.json()).features || [])[0]; if (f) return photonToItem(f).name; }
   } catch {}
   try { const r = await OFF.engine('nearestName', { lon: ll[0], lat: ll[1] }); return r && r.name ? `Near ${r.name}` : null; } catch { return null; }
@@ -2943,16 +3096,25 @@ function bootError(what, e) {
   console.error(`DATUM: ${what} failed:`, e);
   let msg = (e && (e.message || e.statusMessage)) || String(e);
   try { const j = JSON.parse(msg); msg = [j.message, j.statusMessage].filter(Boolean).join(': ') || msg; } catch {}
-  if (what !== 'map') { S.off.err = `Offline areas are unavailable in this browser: ${msg}`; return; }
+  const noLib = typeof maplibregl === 'undefined';
+  if (what !== 'map') { if (!noLib) S.off.err = `Offline areas are unavailable in this browser: ${msg}`; return; }
+  if (noLib) { // the map library itself did not download: no connection, or a blocker in the way
+    $('#map-err-why').textContent = navigator.onLine === false
+      ? 'DATUM opened from its stored copy, but the map library was never stored. Connect once and tap Try again; after that the map starts offline too. Search, directions and the world view still work.'
+      : 'The map library did not download (the connection dropped, or a content blocker stopped it). Tap Try again. Search, directions and the world view still work.';
+    $('#map-err-code').textContent = 'maplibre-gl did not load'; $('#map-err').hidden = false; return;
+  }
   const gl2 = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
   $('#map-err-why').textContent = gl2
-    ? 'Search, directions and the world view still work. Reload the page; if this stays, open DATUM in Chrome or Firefox.'
+    ? 'Search, directions and the world view still work. Tap Try again; if this stays, open DATUM in Chrome or Firefox.'
     : 'This browser did not give the page WebGL 2, which the street map needs. Turn on hardware acceleration (and WebGL, if your browser has a setting for it), or open DATUM in Chrome or Firefox. Search, directions and the world view still work.';
   $('#map-err-code').textContent = msg;
   $('#map-err').hidden = false;
 }
+$('#map-retry').addEventListener('click', () => location.reload());
+$('#map-err-hide').addEventListener('click', () => { $('#map-err').hidden = true; });
 try {
-  maplibregl.addProtocol('datum', OFF.protocol);
+  if (typeof maplibregl !== 'undefined') maplibregl.addProtocol('datum', OFF.protocol); // without the map, stored areas still search and route
   OFF.O.onchange = () => { syncAreas(); if (S.tab === 'off' && !S.off.progress) render(); };
   OFF.init(CONFIG);
 } catch (e) { bootError('offline storage', e); }

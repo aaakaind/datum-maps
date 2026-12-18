@@ -37,6 +37,8 @@ device to use with no connection. No account, no ads, no analytics.
 | Pop-out during a trip (Android app) | Leave the app while navigating and the next turn stays on screen in a small picture-in-picture window; the app also follows the phone's dark mode live, without restarting a trip | Nothing |
 | Directions anywhere | Valhalla routing with turn-by-turn steps and alternatives, when the trip is not inside one downloaded area | Valhalla on the FOSSGIS public server |
 | World view in the Equal Earth projection | Zoomed out, the world is drawn with d3-geo in Equal Earth, the area-true projection the UN General Assembly backed on 4 September 2026 | DATUM's own site (`data/world.json`) |
+| When a service is slow or down | Every request to an outside service has a time limit (10–25 s). Search, directions and reachable areas then say which service did not answer and offer **Try again**; downloaded areas keep working. If the map library itself does not download, a card says so with **Try again** and **Hide**, and search, directions and offline areas still work | Nothing extra |
+| Diagnostics for a bug report | Settings › Your data › Diagnostics counts the problems noted since the page opened (failed downloads, errors, services that did not answer) and **Copy** puts a short report on the clipboard: browser, screen, map state and those problems. Kept in this tab only | Nothing: it is only sent if you paste it somewhere |
 | Installable, starts offline | Web app manifest and a service worker that keeps the app shell | DATUM's own site |
 | Shareable links | The address bar holds the view, the open place, a route (with stops, mode and avoid options) or a search; **Share** copies it or opens the phone's share sheet. See [Link format](#link-format) | Nowhere, unless you send the link |
 | Map point menu (right-click, or long-press on touch) | What's here, directions from or to here, add as a stop, reachable from here, measure, share, copy coordinates | Photon to name the point, or the device inside a downloaded area |
@@ -56,7 +58,9 @@ worker. `vercel.json` sets cache and security headers for Vercel; any static hos
 
 ```sh
 npm start          # python3 -m http.server 8080
-npm test           # engine tests, Node 20+, no dependencies
+npm ci             # once: the sync function's storage client and axe-core for the accessibility check
+npm test           # engine tests, Node 20+
+npm run test:e2e   # every browser test below, one after another; needs Playwright
 node tests/e2e/plan.e2e.js   # browser test of traffic, stop order and history; needs Playwright
 node tests/e2e/predict.e2e.js   # browser test of type-ahead in the address fields; needs Playwright
 node tests/e2e/settings.e2e.js  # browser test of the Settings screen; needs Playwright
@@ -66,7 +70,10 @@ node tests/e2e/regions.e2e.js   # browser test of several region packs; needs Pl
 node tests/e2e/satellite.e2e.js # browser test of satellite photos; needs Playwright and the network
 node tests/e2e/sync.e2e.js      # browser test of sync between devices; needs Playwright
 node tests/e2e/places.e2e.js    # browser test of Home and Work; needs Playwright
+node tests/e2e/polish.e2e.js    # browser test of failures (map library, slow search, routing down), diagnostics, motion and accessibility
 ```
+
+CI (`.github/workflows/ci.yml`) runs the engine tests and every browser test on each pull request and on `main`.
 
 Offline storage, the service worker and geolocation need `https://` or `localhost`.
 

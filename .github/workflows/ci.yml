@@ -1,0 +1,29 @@
+# Runs on every pull request and on main: the engine tests, then every browser test in tests/e2e.
+# The browser tests mock the outside services, so they do not depend on Photon or Valhalla being up.
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Engine tests
+        run: npm test
+      - name: Chromium for the browser tests
+        run: npm i --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+      - name: Browser tests
+        run: npm run test:e2e
