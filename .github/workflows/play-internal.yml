@@ -40,10 +40,11 @@ jobs:
           AKA_KEYSTORE_PASSWORD: ${{ secrets.AKA_KEYSTORE_PASSWORD }}
           AKA_KEY_ALIAS: ${{ secrets.AKA_KEY_ALIAS }}
           AKA_KEY_PASSWORD: ${{ secrets.AKA_KEY_PASSWORD }}
-          # every upload needs a higher versionCode: 1000 + run number stays above the hand-made 200s
-          AKA_VERSION_CODE: ${{ 1000 + github.run_number }}
           AKA_VERSION_NAME: ${{ github.ref_name }}
         run: |
+          # every upload needs a higher versionCode: 1000 + run number stays above the hand-made 200s
+          # (Actions expressions have no arithmetic, so add it up here)
+          export AKA_VERSION_CODE=$((1000 + GITHUB_RUN_NUMBER))
           ./gradlew --no-daemon :app:bundleRelease
           f=app/build/outputs/bundle/release/app-release.aab
           test -f "$f" || { echo "::error::No bundle at $f"; exit 1; }
