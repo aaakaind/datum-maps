@@ -25,7 +25,7 @@ const PLACE = (name, lon, lat) => ({ type: 'Feature', geometry: { type: 'Point',
   const tog = (key) => page.tap(`#settings [data-tog="${key}"]`);
 
   // open from the gear
-  await page.tap('#tset'); assert.ok(await page.isVisible('#settings'));
+  await page.tap('#tlayers'); await page.tap('#tset'); assert.ok(await page.isVisible('#settings'));
   for (const h of ['Appearance', 'Map', 'Search', 'Directions and navigation', 'Android Auto', 'Your data']) assert.match(await page.textContent('#settings'), new RegExp(h));
 
   // theme: Dark, Light, then Device follows the phone (the app reports it)

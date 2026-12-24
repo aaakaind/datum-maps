@@ -24,7 +24,7 @@ const ROOT = path.join(__dirname, '..', '..'), ORIGIN = 'https://datum.test';
   }, jolts);
   // Opening SOS starts a nearby search that redraws the panel when it lands; wait for it, so a
   // press is not measured on a button that is about to be replaced.
-  const toSOS = async () => { await page.tap('#tab-sos'); await page.waitForSelector('#sos-hold');
+  const toSOS = async () => { await page.tap('#bn-sos'); await page.waitForSelector('#sos-hold');
     await page.waitForFunction(() => !__datum.S.sos.loading); await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); };
 
   await toSOS();
@@ -40,7 +40,7 @@ const ROOT = path.join(__dirname, '..', '..'), ORIGIN = 'https://datum.test';
   assert.match(await page.getAttribute('#sos-tel', 'href'), /^tel:\d+$/);
   assert.match(await page.textContent('#body'), /Call button unlocked \(shaken\)/);
 
-  await page.tap('#tab-search'); await toSOS();
+  await page.tap('#bn-search'); await toSOS();
   assert.strictEqual(await tel(), null, 'leaving SOS locks it again');
 
   const box = await page.locator('#sos-hold').boundingBox(), x = box.x + box.width / 2, y = box.y + box.height / 2;
@@ -51,7 +51,7 @@ const ROOT = path.join(__dirname, '..', '..'), ORIGIN = 'https://datum.test';
   await page.waitForSelector('#sos-tel');
   assert.match(await page.textContent('#body'), /\(held\)/);
 
-  await page.tap('#tab-search'); await toSOS();
+  await page.tap('#bn-search'); await toSOS();
   await page.focus('#sos-hold'); await page.keyboard.down('Space'); await page.waitForTimeout(1700); await page.keyboard.up('Space');
   await page.waitForSelector('#sos-tel');
 
