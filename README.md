@@ -46,6 +46,9 @@ device to use with no connection. No account, no ads, no analytics.
 | Best stop order | With 2 or more stops, measures the travel time between every pair of points and tries every order of the stops between a fixed start and destination (`js/optimize.js`) | Nothing sent inside one downloaded area; otherwise one Valhalla `sources_to_targets` request; straight lines with no connection |
 | Reachable from here | Valhalla isochrones: 5/10/15 min on foot, 10/20/30 min by bike or car, honouring the avoid options | Valhalla (`/isochrone`); needs a connection |
 | Measure distance | Great-circle distance along points you tap, with undo | Nothing sent |
+| Phone layout | Full-screen map with a bottom navigation bar (Explore, Go, Saved, Offline, SOS) and a bottom sheet you drag between three heights; extra map tools fold behind one layers button. In the Android app, Back closes what is on top before leaving | Nothing sent |
+| Saved lists and notes | Saved places sort into lists (Favourites, Want to go, and your own), each with a note; the Saved tab searches names and notes. Lists sync with the rest when sync is on | Nothing sent |
+| Ideas and problems | Request a feature, report a problem or fix the map from the Saved tab: opens a prefilled issue on the public GitHub tracker, or copies the text | GitHub, only when you press Post |
 | Saved places and recent searches | `localStorage` in this browser; listed on the search home and offered as quick picks in directions | Nothing sent |
 | Trip history | The last 30 routes you planned, in `localStorage`; listed on the empty Directions tab, tap one to plan it again. After real navigation (not Preview drive) it also keeps how long the trip took against the estimate | Nothing sent |
 | Terrain | Hillshade and 3D relief from Terrain Tiles (Terrarium encoding) | AWS Open Data (`elevation-tiles-prod`) |
@@ -69,6 +72,7 @@ node tests/e2e/nearby.e2e.js    # browser test of Phones near me (app faked); ne
 node tests/e2e/regions.e2e.js   # browser test of several region packs; needs Playwright
 node tests/e2e/satellite.e2e.js # browser test of satellite photos; needs Playwright and the network
 node tests/e2e/sync.e2e.js      # browser test of sync between devices; needs Playwright
+node tests/e2e/shell.e2e.js     # browser test of the phone layout, Saved lists and Back; needs Playwright
 node tests/e2e/places.e2e.js    # browser test of Home and Work; needs Playwright
 node tests/e2e/polish.e2e.js    # browser test of failures (map library, slow search, routing down), diagnostics, motion and accessibility
 ```
@@ -284,6 +288,10 @@ turn on Android Auto's developer settings (tap *Version* ten times) and enable *
 sources*. On a computer, Google's Desktop Head Unit stands in for the car. Once
 guidance has started, `adb shell dumpsys activity service
 ca.akaind.datum/.car.DatumCarAppService AUTO_DRIVE` drives the route for you.
+
+## iPhone
+
+Not built yet. The phone interface is shared web code, so an iPhone version needs only a native shell; [docs/IOS.md](docs/IOS.md) lists what it must provide, the bridge contract it shares with Android, and the order of work.
 
 ## Link format
 

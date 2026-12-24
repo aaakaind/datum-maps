@@ -71,7 +71,8 @@ function merge(a, b, tripKey, now = Date.now()) {
   for (const x of [...(a.saved || []), ...(b.saved || [])]) {
     if (!x || !Array.isArray(x.ll)) continue;
     const k = placeKey(x), cur = byKey.get(k);
-    if (!cur || (x.at || 0) > (cur.at || 0)) byKey.set(k, x);
+    const t = (o) => Math.max(o.at || 0, o.ed || 0); // ed: when its list or note last changed
+    if (!cur || t(x) > t(cur)) byKey.set(k, x);
   }
   out.saved = [...byKey.values()].filter(x => (x.at || 0) > (out.tomb[placeKey(x)] || 0))
     .sort((x, y) => (y.at || 0) - (x.at || 0)).slice(0, MAX_SAVED);

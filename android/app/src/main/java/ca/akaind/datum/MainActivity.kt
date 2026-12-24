@@ -117,8 +117,13 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) web.loadUrl(Config.SITE_URL)
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            // The page closes what is on top first (a dialog, a place card, another tab, an open
+            // sheet) and answers true; only when it has nothing left to close does Back leave.
             override fun handleOnBackPressed() {
-                if (web.canGoBack()) web.goBack() else { isEnabled = false; onBackPressedDispatcher.onBackPressed() }
+                web.evaluateJavascript("(window.datumBack && window.datumBack()) === true") { handled ->
+                    if (handled == "true") return@evaluateJavascript
+                    if (web.canGoBack()) web.goBack() else { isEnabled = false; onBackPressedDispatcher.onBackPressed(); isEnabled = true }
+                }
             }
         })
     }
