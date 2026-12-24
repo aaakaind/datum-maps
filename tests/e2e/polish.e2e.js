@@ -118,12 +118,12 @@ async function axeScan(page, label) {
   await page.evaluate(() => { document.querySelector('#settings').hidden = true; });
 
   // 5. motion: a new tab eases in; reduced motion stops it
-  await page.click('#tab-search');
+  await page.click('#bn-search');
   assert.ok(await page.evaluate(() => document.querySelector('#body').classList.contains('enter')), 'the panel eases in on a tab change');
   const anim = () => page.evaluate(() => { const el = document.querySelector('#body > *'); return parseFloat(getComputedStyle(el).animationDuration); });
   assert.ok(await anim() > 0.1);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.click('#tab-dirs');
+  await page.click('#bn-dirs');
   assert.ok(await anim() < 0.01, 'no movement with reduced motion');
 
   // 6. accessibility, light and dark
