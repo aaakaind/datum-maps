@@ -58,5 +58,17 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/reports/:id/vote",
+      "destination": "/api/reports?id=:id&action=vote"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/reports?sweep=1",
+      "schedule": "17 4 * * *"
+    }
   ]
 }
