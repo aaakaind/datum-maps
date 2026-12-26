@@ -14,6 +14,10 @@ device to use with no connection. No account, no ads, no analytics.
 
 ![Turn-by-turn navigation preview](docs/screenshots/navigation.png)
 
+| Open World | Night Run | 8-Bit | Atlas Quest | Tactical HUD |
+|---|---|---|---|---|
+| ![Open World map style](docs/screenshots/mapstyle-open-world.png) | ![Night Run map style](docs/screenshots/mapstyle-night-run.png) | ![8-Bit map style](docs/screenshots/mapstyle-8-bit.png) | ![Atlas Quest map style](docs/screenshots/mapstyle-atlas-quest.png) | ![Tactical HUD map style](docs/screenshots/mapstyle-tactical-hud.png) |
+
 ## What works in v0.4
 
 | Feature | How it works | Where the request goes |
@@ -31,6 +35,7 @@ device to use with no connection. No account, no ads, no analytics.
 | Search anywhere | Photon geocoder, biased to the map centre; falls back to downloaded areas and the city catalog when offline | Photon (komoot public server) |
 | Type-ahead in address fields | In Find, From, To and stop fields the rest of the word being typed shows greyed (Tab, → or a tap takes it, and after a space it offers the next word, such as the street type or the city), up to three whole words or street names sit above the suggestions as chips, and a few places pop up under the field (↑↓ and Enter on a keyboard). Words come from the suggestions on screen, saved and recent places, the region pack and places seen this session (`js/predict.js`). Enter only takes a suggestion that fits what was typed; otherwise it searches the text first | Nothing extra: the words come from searches DATUM already makes |
 | Settings | Gear button (or Settings in the footer): theme (follow the device, light or dark), kilometres or miles (screen and voice), world view (3D globe by default, or the flat Equal Earth map), 3D buildings and terrain on start, type-ahead switches, default travel mode and what to avoid, spoken directions, keeping the screen on, the pop-out window, Android Auto setup, and your data: remember or clear recent searches, saved places and trip history | Nothing: settings stay in the browser (`datum.settings`) |
+| Map styles | Six looks for the map (the app around it keeps its own theme): **Classic** paper and ink (follows light and dark), and five original looks after game genres: **Open World** (sunny city, bold white roads), **Night Run** (neon streets with a glow), **8-Bit** (flat retro colours, square line ends), **Atlas Quest** (fantasy parchment, dashed paths) and **Tactical HUD** (vector lines on a dark grid). Routes keep a contrast of at least 3:1 against the land in every style. Pick one from the layers button (phones) or Settings › Map; the choice is kept | Nothing extra: the same OpenFreeMap tiles and Noto Sans glyphs |
 | Phones near me, no signal (Android app, SOS tab) | Phones within about 50–100 m share a name, an OK / Need help / SOS status and their position over a Bluetooth Low Energy beacon, with no network, pairing, account or Google services. Others show on the map and in a list with distance; tap one for directions. Off by default; turns itself off after an hour; a new random id each time | Nothing goes over the internet. The beacon is public by design: any DATUM phone in range can read it while it is on |
 | Satellite photos | Cloud-free Sentinel-2 photos of the whole world under the roads and names (map button or Settings › Map; about 10 m per pixel). Kept on with the setting and in shared links (`layers=satellite`) | Satellite tiles are fetched from EOX (tiles.maps.eox.at) while the layer is on |
 | Sync across devices (Settings › Sync) | Home, Work, saved places and trips, merged between your phone, computer and car. A 26-character sync key is the account (no email or password); link a device by typing it or opening the share link. Removals and later changes win; nothing is lost when two devices change things at once | Only an AES-256-GCM sealed copy goes to `/api/sync` (a Vercel Function with a private Blob store). The server sees an id, a revision and ciphertext. Off by default |
@@ -74,6 +79,7 @@ node tests/e2e/satellite.e2e.js # browser test of satellite photos; needs Playwr
 node tests/e2e/sync.e2e.js      # browser test of sync between devices; needs Playwright
 node tests/e2e/shell.e2e.js     # browser test of the phone layout, Saved lists and Back; needs Playwright
 node tests/e2e/places.e2e.js    # browser test of Home and Work; needs Playwright
+node tests/e2e/mapstyle.e2e.js  # browser test of the map styles; needs Playwright and the network
 node tests/e2e/polish.e2e.js    # browser test of failures (map library, slow search, routing down), diagnostics, motion and accessibility
 ```
 

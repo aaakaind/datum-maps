@@ -512,6 +512,81 @@ button,a,[role="switch"]{-webkit-tap-highlight-color:transparent}
   .btn:hover{transform:none}
   .sos-lock.holding .fill{transition-duration:1.5s!important} /* the hold-to-unlock bar is feedback, not decoration */
 }
+/* ---- Map styles: five game-genre looks for the map only (the app around it keeps its theme).
+   Each sets the map tokens on <html data-mapstyle>; html:root out-ranks the light/dark blocks.
+   Extra paint and layout (glow, square caps, dashes, letter case) is in MAPSTYLES in the script. */
+html:root[data-mapstyle="open-world"]{
+  --m-land:#ECE7D8; --m-park:#7CC46A; --m-wood:#55A84B; --m-pitch:#8FD27A; --m-plaza:#E4DED0; --m-farm:#CDE39C;
+  --m-sand:#F2DE9C; --m-ice:#F5F9FA; --m-rock:#D6D1C4; --m-resid:#E7E2D4;
+  --m-campus:#F4D89A; --m-water:#36B5C4; --m-waterline:#1E93A5; --m-water-label:#08525C;
+  --m-bldg:#D8D1C1; --m-bldg-line:#A9A08E; --m-bldg-3d:#CEC6B4;
+  --m-road:#FFFFFF; --m-road-case:#3A3A3A; --m-art:#FFFFFF; --m-art-case:#262626;
+  --m-hwy:#FFD23F; --m-hwy-case:#262626; --m-path:#A0764A; --m-rail:#4A4A4A; --m-border:#7A3E9D;
+  --m-label:#161616; --m-label-2:#3E3E3E; --m-park-label:#245C1C; --m-halo:#FFFFFF;
+  --m-route:#E6177F; --m-route-case:#1E1E1E;
+  --p-food:#F28C1C; --p-shop:#8E44AD; --p-health:#E53935; --p-civic:#1E88E5; --p-rec:#2E9E3E; --p-serv:#6D6D6D; --p-transit:#161616;
+}
+html:root[data-mapstyle="night-run"]{
+  --m-land:#0B0A14; --m-park:#0F241C; --m-wood:#0D2018; --m-pitch:#12281F; --m-plaza:#14121F; --m-farm:#0F0E18;
+  --m-sand:#1A1622; --m-ice:#1C1A28; --m-rock:#15131E; --m-resid:#100E1A;
+  --m-campus:#1A1426; --m-water:#2A1048; --m-waterline:#8A4CE8; --m-water-label:#CDA6FF;
+  --m-bldg:#17142A; --m-bldg-line:#3A2F66; --m-bldg-3d:#241D42;
+  --m-road:#2C8DA6; --m-road-case:#0B0A14; --m-art:#FF2BD6; --m-art-case:#6A1260;
+  --m-hwy:#18F0FF; --m-hwy-case:#00515E; --m-path:#9B6BFF; --m-rail:#6E5FA0; --m-border:#FF2BD6;
+  --m-label:#F4F2FF; --m-label-2:#ABA5CC; --m-park-label:#4BE3A2; --m-halo:#0B0A14;
+  --m-route:#F6FF3A; --m-route-case:#ECEAFF;
+  --p-food:#FFB13B; --p-shop:#FF2BD6; --p-health:#FF4D6A; --p-civic:#18F0FF; --p-rec:#4BE3A2; --p-serv:#9A93C0; --p-transit:#F4F2FF;
+}
+html:root[data-mapstyle="8-bit"]{
+  --m-land:#8BD86A; --m-park:#4FAE3E; --m-wood:#3E8F31; --m-pitch:#4FAE3E; --m-plaza:#F7E7A6; --m-farm:#8BD86A;
+  --m-sand:#F7E7A6; --m-ice:#F7E7A6; --m-rock:#F7E7A6; --m-resid:#8BD86A;
+  --m-campus:#F7E7A6; --m-water:#3C7DE0; --m-waterline:#3C7DE0; --m-water-label:#1B1B2F;
+  --m-bldg:#A0642E; --m-bldg-line:#1B1B2F; --m-bldg-3d:#A0642E;
+  --m-road:#F7E7A6; --m-road-case:#F7E7A6; --m-art:#F7E7A6; --m-art-case:#F7E7A6;
+  --m-hwy:#F7E7A6; --m-hwy-case:#F7E7A6; --m-path:#A0642E; --m-rail:#1B1B2F; --m-border:#1B1B2F;
+  --m-label:#1B1B2F; --m-label-2:#1B1B2F; --m-park-label:#1B1B2F; --m-halo:#F7E7A6;
+  --m-route:#C4161C; --m-route-case:#1B1B2F;
+  --p-food:#E03C31; --p-shop:#A0642E; --p-health:#E03C31; --p-civic:#3C7DE0; --p-rec:#3E8F31; --p-serv:#1B1B2F; --p-transit:#1B1B2F;
+}
+html:root[data-mapstyle="atlas-quest"]{
+  --m-land:#E9D6A6; --m-park:#C6BF84; --m-wood:#A3A86A; --m-pitch:#CFC58C; --m-plaza:#E2CB96; --m-farm:#E5D29C;
+  --m-sand:#EDD9A2; --m-ice:#F3E9CC; --m-rock:#D3BD8A; --m-resid:#E4CE9C;
+  --m-campus:#E7CB8E; --m-water:#8EA8BD; --m-waterline:#1F3A5F; --m-water-label:#14284A;
+  --m-bldg:#D6BB86; --m-bldg-line:#8A6A3A; --m-bldg-3d:#CDB07A;
+  --m-road:#F2E3BD; --m-road-case:#7A5530; --m-art:#EBCF95; --m-art-case:#6B4423;
+  --m-hwy:#CC8C3A; --m-hwy-case:#4A2A14; --m-path:#6B4423; --m-rail:#4A2A14; --m-border:#8A2E2E;
+  --m-label:#3B2414; --m-label-2:#6B4A2E; --m-park-label:#4A5622; --m-halo:#F2E3BD;
+  --m-route:#A3192B; --m-route-case:#2A1608;
+  --p-food:#B5651D; --p-shop:#6B4423; --p-health:#A3192B; --p-civic:#1F3A5F; --p-rec:#4A5622; --p-serv:#7A6A55; --p-transit:#2A1608;
+}
+html:root[data-mapstyle="tactical-hud"]{
+  --m-land:#0F181D; --m-park:#10261D; --m-wood:#0E2219; --m-pitch:#123022; --m-plaza:#13202A; --m-farm:#101C20;
+  --m-sand:#18222A; --m-ice:#1A262D; --m-rock:#142028; --m-resid:#111D23;
+  --m-campus:#15232C; --m-water:#08222C; --m-waterline:#1E8C8C; --m-water-label:#5FD8CC;
+  --m-bldg:#15262E; --m-bldg-line:#2E6E5A; --m-bldg-3d:#1C3540;
+  --m-road:#2FAF6A; --m-road-case:#0F181D; --m-art:#5CFF9D; --m-art-case:#0C3A22;
+  --m-hwy:#FFB000; --m-hwy-case:#3A2800; --m-path:#2F8F5A; --m-rail:#7A8F7F; --m-border:#FFB000;
+  --m-label:#B8FFD6; --m-label-2:#6FBF95; --m-park-label:#5CFF9D; --m-halo:#0A1418;
+  --m-route:#FF3B6B; --m-route-case:#E6FFF2;
+  --p-food:#FFB000; --p-shop:#5CFF9D; --p-health:#FF3B6B; --p-civic:#3DE7FF; --p-rec:#2FAF6A; --p-serv:#6FBF95; --p-transit:#B8FFD6;
+}
+/* overlays drawn over the map only: a sunny vignette, burnt parchment edges, a targeting grid */
+html[data-mapstyle] #map::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:1}
+html[data-mapstyle="open-world"] #map::after{background:radial-gradient(ellipse at center,transparent 58%,rgb(20 30 40/.28) 100%)}
+html[data-mapstyle="atlas-quest"] #map::after{background:radial-gradient(ellipse at center,transparent 55%,rgb(110 70 25/.38) 100%);mix-blend-mode:multiply}
+html[data-mapstyle="tactical-hud"] #map::after{background:repeating-linear-gradient(0deg,rgb(92 255 157/.07) 0 1px,transparent 1px 48px),repeating-linear-gradient(90deg,rgb(92 255 157/.07) 0 1px,transparent 1px 48px),radial-gradient(ellipse at center,transparent 60%,rgb(0 0 0/.35) 100%)}
+html[data-mapstyle="night-run"] #map::after{background:radial-gradient(ellipse at center,transparent 60%,rgb(40 0 60/.35) 100%)}
+/* the chooser: a swatch and a name per style */
+.ms-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.ms-opt{border:1.5px solid var(--rule);border-radius:14px;background:transparent;padding:6px 6px 8px;display:flex;flex-direction:column;gap:6px;cursor:pointer;color:var(--ink);text-align:left;font:600 13px/1.2 var(--body)}
+.ms-opt small{font:400 11.5px/1.3 var(--body);color:var(--ink-2)}
+.ms-opt:hover{border-color:var(--ink-2)}
+.ms-opt[aria-pressed="true"]{border:2px solid var(--ink);box-shadow:inset 0 0 0 2px var(--ochre)}
+.ms-sw{display:block;height:62px;border-radius:9px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);
+  background:linear-gradient(150deg,transparent 64%,var(--w) 64%),
+    linear-gradient(72deg,transparent 46%,var(--k) 46%,var(--k) 49%,var(--r) 49%,var(--r) 55%,var(--k) 55%,var(--k) 58%,transparent 58%),
+    linear-gradient(180deg,transparent 30%,var(--c) 30%,var(--c) 33%,var(--d) 33%,var(--d) 41%,var(--c) 41%,var(--c) 44%,transparent 44%),
+    radial-gradient(circle at 22% 78%,var(--p) 0 18%,transparent 19%),var(--l)}
 </style>
 </head>
 <body>
@@ -576,6 +651,7 @@ button,a,[role="switch"]{-webkit-tap-highlight-color:transparent}
     <button class="tool" id="tloc" aria-pressed="false" aria-label="Show my location"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="2"/></svg></button>
     <button class="tool opt" id="tterrain" aria-pressed="false" aria-label="Toggle terrain relief"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19.5l6.5-11 4 6.5 2.5-3.5 7 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
     <button class="tool opt" id="tsat" aria-pressed="false" aria-label="Toggle satellite photos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 5l5 5M21 19l-5-5M8.5 3.5L3.5 8.5M20.5 15.5L15.5 20.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button class="tool opt" id="tstyle" aria-haspopup="dialog" aria-label="Map style"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.4-1.2-1.6-1.2-2.8 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.5" cy="11" r="1.4" fill="currentColor"/><circle cx="10" cy="7" r="1.4" fill="currentColor"/><circle cx="15" cy="7.2" r="1.4" fill="currentColor"/></svg></button>
     <button class="tool" id="tmeasure" aria-pressed="false" aria-label="Measure distance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16.5L16.5 3l4.5 4.5L7.5 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7.4 12.1l2 2M10.1 9.4l2 2M12.8 6.7l2 2" stroke="currentColor" stroke-width="1.8"/></svg></button>
     <button class="tool opt" id="tset" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button class="tool" id="tinfo" aria-label="About DATUM">i</button>
@@ -589,6 +665,13 @@ button,a,[role="switch"]{-webkit-tap-highlight-color:transparent}
 
   <div class="ctx" id="ctx" role="menu" aria-label="Map point menu" hidden></div>
   <div class="measure-box" id="measure-box" role="status" hidden><span class="label">Distance</span><span class="v" id="measure-v">—</span><button class="xbtn" id="measure-undo">UNDO</button><button class="btn sm" id="measure-done">Done</button></div>
+  <div class="about" id="mstyle" hidden>
+    <div class="about-card" role="dialog" aria-modal="true" aria-labelledby="ms-h">
+      <div class="brand"><h2 id="ms-h">Map style</h2><button class="btn" id="ms-close">Close</button></div>
+      <p class="note">Change how the map is drawn. Routes, places and your position stay easy to see in every style; the rest of the app keeps its look.</p>
+      <div class="ms-grid" id="ms-grid" role="group" aria-label="Map style"></div>
+    </div>
+  </div>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <div class="about" id="fb" hidden>
@@ -1010,7 +1093,7 @@ function poiColor(C) {
   m.push(C['p-serv']); return m;
 }
 function paintFor(C) {
-  return {
+  return msPaint(C, {
     'bg': { 'background-color': C.land },
     'landcover': { 'fill-color': ['match', ['get','class'], 'wood', C.wood, 'grass', C.park, 'wetland', C.wood, 'farmland', C.farm, 'sand', C.sand, 'ice', C.ice, 'rock', C.rock, C.park], 'fill-opacity': W([0, .6, 8, .85, 12, 1]) },
     'landuse': { 'fill-color': ['match', ['get','class'], ['residential','suburb','quarter','neighbourhood'], C.resid, ['cemetery'], C.park, ['hospital','school','university','college','kindergarten','library'], C.campus, ['stadium','pitch','playground','track'], C.pitch, ['commercial','retail'], C.plaza, C.plaza], 'fill-opacity': W([10, 0, 12, 1]) },
@@ -1063,7 +1146,7 @@ function paintFor(C) {
     'poi-label-near': { 'text-color': C.label, 'text-halo-color': C.halo, 'text-halo-width': 1.5 },
     'hits': { 'circle-color': ['match', ['get','g'], 'food', C['p-food'], 'shop', C['p-shop'], 'health', C['p-health'], 'civic', C['p-civic'], 'rec', C['p-rec'], 'transit', C['p-transit'], 'place', C.label, 'street', C.road, 'water', C.water, 'area', C.park, C['p-serv']], 'circle-radius': W([3, 5, 17, 8]), 'circle-stroke-color': C.label, 'circle-stroke-width': 2.2 },
     'hits-label': { 'text-color': C.label, 'text-halo-color': C.halo, 'text-halo-width': 1.8 },
-  };
+  });
 }
 function buildStyle(C) {
   const paint = paintFor(C);
@@ -1072,7 +1155,7 @@ function buildStyle(C) {
   const RO = ['Noto Sans Regular'], BO = ['Noto Sans Bold'], IT = ['Noto Sans Italic'];
   const roadOrder = ['match', ['get','class'], ['motorway','trunk'], 5, ['primary','secondary'], 4, 'tertiary', 3, 'minor', 2, 1];
   const isRoad = ['match', ['get','class'], ['motorway','trunk','primary','secondary','tertiary','minor','service','track'], true, false];
-  return {
+  return msStyle({
     version: 8,
     projection: { type: 'globe' },
     glyphs: 'datum://glyphs/{fontstack}/{range}',
@@ -1137,7 +1220,7 @@ function buildStyle(C) {
       G('measure-pt', 'circle', 'measure', { filter: ['==', ['geometry-type'], 'Point'] }),
       G('hits-label', 'symbol', 'hits', { layout: { 'text-field': ['get','n'], 'text-font': BO, 'text-size': 12, 'text-anchor':'top', 'text-offset':[0, .9], 'text-max-width': 10 } }),
     ],
-  };
+  });
 }
 function applyPalette() {
   if (!map || !map.isStyleLoaded()) return;
@@ -1146,8 +1229,105 @@ function applyPalette() {
     if (!map.getLayer(id)) continue;
     for (const [k, v] of Object.entries(props)) { try { map.setPaintProperty(id, k, v); } catch {} }
   }
+  msReset(paint); msLayout();
   drawTicks();
 }
+
+// ---- Map styles: five looks after game genres, plus Classic. Colours are CSS tokens on
+// <html data-mapstyle> (see the CSS); MAPSTYLES adds what tokens cannot say. Only Noto Sans
+// Regular, Bold and Italic exist on the glyph server, so type is styled by weight, case and spacing.
+const MS_ROADS = ['roads', 'roads-case', 'route', 'route-case', 'route-alt', 'route-alt-case', 'waterway'];
+const msEach = (ids, o) => Object.fromEntries(ids.map(id => [id, o]));
+const msUpper = (sp) => ({ 'text-transform': 'uppercase', 'text-letter-spacing': sp });
+const MAPSTYLES = {
+  classic: { name: 'Classic', sub: 'Paper and ink; follows light and dark', sw: ['#F3EEE4', '#D8DCBC', '#A9C3DA', '#BDB19D', '#FFFDF8', '#1C1A17', '#C8432B'] },
+  'open-world': { name: 'Open World', sub: 'Sunny city, bold roads', sw: ['#ECE7D8', '#7CC46A', '#36B5C4', '#262626', '#FFFFFF', '#1E1E1E', '#E6177F'],
+    paint: (C) => ({ 'road-label': { 'text-halo-width': 2.2 }, 'place-city': { 'text-halo-width': 2.6 }, 'place-minor': { 'text-halo-width': 2.2 } }),
+    layout: { 'road-label': { 'text-font': ['Noto Sans Bold'], 'text-size': W([12, 11, 16, 13.5, 18, 16]) }, 'place-city': { 'text-font': ['Noto Sans Bold'] }, 'poi-label': { 'text-font': ['Noto Sans Bold'] }, 'poi-label-near': { 'text-font': ['Noto Sans Bold'] } } },
+  'night-run': { name: 'Night Run', sub: 'Neon streets after dark', sw: ['#0B0A14', '#0F241C', '#2A1048', '#6A1260', '#FF2BD6', '#ECEAFF', '#F6FF3A'],
+    paint: (C) => { const glow = ['match', ['get', 'class'], ['motorway', 'trunk'], C.hwy, ['primary', 'secondary'], C.art, C.road];
+      return { roads: { 'line-blur': .5 },
+        'roads-case': { 'line-color': glow, 'line-blur': W([5, 1, 13, 3, 16, 8, 18, 14]), 'line-opacity': .45 },
+        'route-case': { 'line-color': C.route, 'line-blur': W([5, 3, 15, 8, 18, 14]), 'line-opacity': .6 },
+        waterway: { 'line-blur': 1.2 }, 'border-country': { 'line-blur': 1.5 }, 'buildings-line': { 'line-color': C['bldg-line'] } }; },
+    layout: { 'place-city': msUpper(.14), 'road-label': msUpper(.08) } },
+  '8-bit': { name: '8-Bit', sub: 'Flat retro console colours', sw: ['#8BD86A', '#4FAE3E', '#3C7DE0', '#F7E7A6', '#F7E7A6', '#1B1B2F', '#C4161C'],
+    paint: (C) => ({ ...msEach(['landcover', 'landuse', 'park', 'water', 'buildings', 'aeroway-area'], { 'fill-antialias': false }),
+      landcover: { 'fill-antialias': false, 'fill-opacity': 1 }, park: { 'fill-antialias': false, 'fill-opacity': 1 },
+      'roads-case': { 'line-opacity': 0 },
+      roads: { 'line-width': W([5, byClass({hwy:1.6, art:.9, ter:0, min:0, svc:0}), 10, byClass({hwy:3.2, art:2.2, ter:1.5, min:0, svc:0}), 13, byClass({hwy:5.5, art:4.5, ter:3.4, min:2.2, svc:0}), 16, byClass({hwy:15, art:13, ter:11, min:9, svc:4.5}), 18, byClass({hwy:32, art:29, ter:25, min:21, svc:12})]) },
+      'roads-path': { 'line-dasharray': [1, 1], 'line-width': W([13, 1, 16, 2.4, 18, 4]), 'line-opacity': 1 },
+      'buildings-line': { 'line-width': 2 }, 'buildings-3d': { 'fill-extrusion-vertical-gradient': false, 'fill-extrusion-opacity': 1 },
+      ...msEach(['road-label', 'place-city', 'place-minor', 'place-country', 'poi-label', 'poi-label-near', 'hits-label'], { 'text-halo-width': 2.4, 'text-halo-blur': 0 }) }),
+    layout: { ...msEach(MS_ROADS, { 'line-cap': 'square', 'line-join': 'miter' }),
+      'road-label': { 'text-font': ['Noto Sans Bold'], ...msUpper(.1) }, 'place-city': { 'text-font': ['Noto Sans Bold'], ...msUpper(.12) },
+      'poi-label': { 'text-font': ['Noto Sans Bold'] }, 'poi-label-near': { 'text-font': ['Noto Sans Bold'] } } },
+  'atlas-quest': { name: 'Atlas Quest', sub: 'Fantasy parchment and ink', sw: ['#E9D6A6', '#C6BF84', '#8EA8BD', '#7A5530', '#F2E3BD', '#2A1608', '#A3192B'],
+    paint: (C) => ({ 'roads-path': { 'line-dasharray': [1.2, 1.2], 'line-width': W([13, 1, 16, 2, 18, 3.2]), 'line-opacity': 1 },
+      'border-country': { 'line-dasharray': [3, 1.5, 1, 1.5], 'line-width': W([1, 1, 6, 2, 12, 3]) },
+      water: { 'fill-outline-color': C.waterline }, 'place-city': { 'text-halo-width': 2.2 }, 'place-country': { 'text-halo-width': 2.4 } }),
+    layout: { 'place-city': { 'text-font': ['Noto Sans Italic'], ...msUpper(.22) }, 'place-minor': { 'text-font': ['Noto Sans Italic'] },
+      'place-country': msUpper(.32), 'road-label': { 'text-font': ['Noto Sans Italic'] }, 'park-name': { 'text-font': ['Noto Sans Italic'] },
+      'poi-label': { 'text-font': ['Noto Sans Italic'] }, 'poi-label-near': { 'text-font': ['Noto Sans Italic'] } } },
+  'tactical-hud': { name: 'Tactical HUD', sub: 'Vector lines on a dark grid', sw: ['#0F181D', '#10261D', '#08222C', '#0F181D', '#5CFF9D', '#E6FFF2', '#FF3B6B'],
+    paint: (C) => ({ 'roads-case': { 'line-opacity': 0 },
+      roads: { 'line-width': W([5, byClass({hwy:.8, art:.4, ter:0, min:0, svc:0}), 10, byClass({hwy:1.4, art:1, ter:.6, min:0, svc:0}), 13, byClass({hwy:2, art:1.6, ter:1.2, min:.8, svc:0}), 16, byClass({hwy:4, art:3.2, ter:2.6, min:2, svc:1}), 18, byClass({hwy:8, art:6, ter:5, min:4, svc:2})]) },
+      buildings: { 'fill-opacity': W([13.2, 0, 14.4, .75]) }, water: { 'fill-outline-color': C.waterline },
+      'border-country': { 'line-dasharray': [6, 2] }, 'route-case': { 'line-blur': 2 } }),
+    layout: { 'road-label': { ...msUpper(.18), 'text-size': W([12, 9, 16, 11, 18, 12.5]) }, 'place-city': msUpper(.25), 'place-minor': msUpper(.22),
+      'poi-label': msUpper(.12), 'poi-label-near': msUpper(.12), 'water-name': msUpper(.2), 'park-name': msUpper(.14) } },
+};
+if (!MAPSTYLES[SET.mapStyle]) SET.mapStyle = 'classic';
+SET_DEF.mapStyle = 'classic';
+const msCur = () => MAPSTYLES[SET.mapStyle] || MAPSTYLES.classic;
+// Paint: the style's extras on top of the token paint.
+function msPaint(C, base) {
+  const fx = msCur().paint; if (!fx) return base;
+  for (const [id, props] of Object.entries(fx(C))) base[id] = Object.assign({}, base[id], props);
+  return base;
+}
+// Layout: the style's extras, and the original values kept from the built style to go back to.
+const MS_BASE = {};
+function msStyle(st) {
+  for (const s of Object.values(MAPSTYLES)) for (const [id, props] of Object.entries(s.layout || {})) {
+    const l = st.layers.find(x => x.id === id); if (!l) continue;
+    for (const k of Object.keys(props)) { MS_BASE[id] = MS_BASE[id] || {}; if (!(k in MS_BASE[id])) MS_BASE[id][k] = l.layout ? l.layout[k] : undefined; }
+  }
+  for (const [id, props] of Object.entries(msCur().layout || {})) { const l = st.layers.find(x => x.id === id); if (l) l.layout = Object.assign({}, l.layout, props); }
+  return st;
+}
+// On a live map: clear paint another style added, then set this style's layout.
+function msReset(paint) {
+  const C = palette();
+  for (const s of Object.values(MAPSTYLES)) if (s.paint) for (const [id, props] of Object.entries(s.paint(C)))
+    for (const k of Object.keys(props)) if (!(paint[id] && k in paint[id]) && map.getLayer(id)) try { map.setPaintProperty(id, k, undefined); } catch {}
+}
+function msLayout() {
+  const want = msCur().layout || {};
+  for (const [id, props] of Object.entries(MS_BASE)) {
+    if (!map.getLayer(id)) continue;
+    for (const [k, v] of Object.entries(props)) { const nv = want[id] && k in want[id] ? want[id][k] : v; try { map.setLayoutProperty(id, k, nv); } catch {} }
+  }
+}
+function applyMapStyle() {
+  const el = document.documentElement;
+  if (SET.mapStyle && SET.mapStyle !== 'classic') el.dataset.mapstyle = SET.mapStyle; else delete el.dataset.mapstyle;
+  // the attribute change repaints the map (see the observer at the end); draw the choosers' state
+  for (const b of document.querySelectorAll('[data-mstyle]')) b.setAttribute('aria-pressed', String(b.dataset.mstyle === SET.mapStyle));
+}
+const msHTML = () => Object.entries(MAPSTYLES).map(([id, s]) => { const [l, p, w, c, d, k, r] = s.sw;
+  return `<button class="ms-opt" data-mstyle="${id}" aria-pressed="${SET.mapStyle === id}"><span class="ms-sw" aria-hidden="true" style="--l:${l};--p:${p};--w:${w};--c:${c};--d:${d};--k:${k};--r:${r}"></span>${esc(s.name)}<small>${esc(s.sub)}</small></button>`; }).join('');
+function openMapStyle() { $('#ms-grid').innerHTML = msHTML(); $('#mstyle').hidden = false; const on = $('#ms-grid [aria-pressed="true"]'); (on || $('#ms-close')).focus(); }
+function setMapStyle(id) {
+  if (!MAPSTYLES[id] || id === SET.mapStyle) return;
+  SET.mapStyle = id; saveSet(); applyMapStyle();
+  if (!$('#settings').hidden) drawSet();
+}
+applyMapStyle();
+$('#tstyle').addEventListener('click', openMapStyle);
+$('#ms-close').addEventListener('click', () => { $('#mstyle').hidden = true; });
+$('#mstyle').addEventListener('click', (e) => { if (e.target.id === 'mstyle') $('#mstyle').hidden = true; });
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-mstyle]'); if (b) setMapStyle(b.dataset.mstyle); });
 
 // ================================================================== OFFLINE ENGINE (worker) + REGION PACKS
 // Routing and the search over downloaded areas run in js/worker.js. Region packs
@@ -2497,7 +2677,7 @@ $('#fb-send').addEventListener('click', () => {
 $('#fb-copy').addEventListener('click', (e) => { const t = fbText(); copyText(`${t.title}\n\n${t.body}`, e.target); });
 // ---- the phone's back button (Android app): close what is on top first, leave the app last
 window.datumBack = () => {
-  for (const id of ['fb', 'settings', 'about']) { const el = document.getElementById(id); if (el && !el.hidden) { el.hidden = true; return true; } }
+  for (const id of ['mstyle', 'fb', 'settings', 'about']) { const el = document.getElementById(id); if (el && !el.hidden) { el.hidden = true; return true; } }
   const ctx = $('#ctx'); if (ctx && !ctx.hidden) { ctx.hidden = true; return true; }
   if ($('#tools').classList.contains('open')) { $('#tlayers').click(); return true; }
   if (NAV.on) { toast('Tap End to stop navigation'); return true; }
@@ -2624,6 +2804,7 @@ function setHTML() {
     + ROW('Theme', SET.theme === 'auto' ? 'Follows your device: light by day, dark at night if your phone is set that way' : '', SEG('theme', [['auto', 'Device'], ['light', 'Light'], ['dark', 'Dark']], 'Theme'))
     + ROW('Units', '', SEG('units', [['metric', 'Kilometres'], ['imperial', 'Miles']], 'Units'))
     + `</section><section><h3>Map</h3>`
+    + `<div class="set-row col"><span>Map style<small>How the map is drawn; the app keeps its own theme</small></span><div class="ms-grid">${msHTML()}</div></div>`
     + ROW('World view', 'What you see zoomed all the way out', SEG('world', [['globe', '3D globe'], ['flat', 'Flat map']], 'World view'))
     + ROW('3D buildings', 'Buildings rise when you zoom into a street', TOG('three', '3D buildings'))
     + ROW('Terrain relief', 'Hills and mountains in 3D, with shading', TOG('terrain', 'Terrain relief'))
@@ -2660,6 +2841,7 @@ const closeSettings = () => { $('#settings').hidden = true; };
 function applySet(key) {
   saveSet();
   if (key === 'theme') applyTheme();
+  if (key === 'mapStyle') applyMapStyle();
   if (key === 'units') { DATUM.nav.units = SET.units; if (map) updateReadout(); render(); }
   if (key === 'world') { if (SET.world === 'flat' && map && !S.world && map.getZoom() < 2.2) showWorld(); if (SET.world === 'globe' && S.world) enterMap(worldCentre(), 1.8); }
   if (key === 'three' && S.three !== SET.three) set3D(SET.three, false);
@@ -2703,7 +2885,7 @@ $('#settings').addEventListener('click', (e) => {
   if (t.id === 'set-about') { closeSettings(); openAbout(); return; }
   if (t.id === 'set-reset') {
     const keep = { keepRecent: SET.keepRecent, keepTrips: SET.keepTrips };
-    Object.assign(SET, structuredClone(SET_DEF), keep); for (const k of ['theme', 'units', 'world', 'three', 'terrain', 'sat', 'voice', 'mode', 'avoid']) applySet(k);
+    Object.assign(SET, structuredClone(SET_DEF), keep); for (const k of ['theme', 'units', 'world', 'three', 'terrain', 'sat', 'voice', 'mode', 'avoid', 'mapStyle']) applySet(k);
     toast('Settings reset'); return drawSet();
   }
 });
@@ -2717,7 +2899,7 @@ $('#about-m').addEventListener('click', openAbout);
 $('#about-close').addEventListener('click', () => { $('#about').hidden = true; });
 $('#about').addEventListener('click', (e) => { if (e.target.id === 'about') $('#about').hidden = true; });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { $('#about').hidden = true; closeSettings(); closeCtx(); if (S.measure) stopMeasure(); }
+  if (e.key === 'Escape') { $('#about').hidden = true; $('#mstyle').hidden = true; closeSettings(); closeCtx(); if (S.measure) stopMeasure(); }
   const typing = e.target.closest && e.target.closest('input, textarea, select, [contenteditable]');
   if (e.key === '/' && !typing && !NAV.on && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); S.tab = 'search'; S.card = null; setMarker('sel', null); $('#panel').classList.remove('collapsed'); render(); const q = $('#q'); q && q.focus(); }
 });
@@ -3364,7 +3546,7 @@ map.once('load', () => { styleReady = true; updateReadout(); drawTicks(); syncAr
 } // if (map)
 for (const pk of PACKS) packCached(pk).then(c => { if (c) loadPack(pk.id); });
 DARK.addEventListener('change', () => { applyPalette(); drawWorld(); });
-new MutationObserver(() => { applyPalette(); drawWorld(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+new MutationObserver(() => { applyPalette(); drawWorld(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-mapstyle'] });
 MOBILE.addEventListener('change', () => { render(); drawTicks(); drawWorld(); });
 showWorld(); // the flat world map stays when there is no street map (no WebGL)
 if (map && SET.world === 'globe') hideWorld();
