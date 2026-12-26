@@ -125,10 +125,11 @@ function engine(op, payload, onProgress, transfer) {
 // ------------------------------------------------------------------ boot
 function init(cfg) {
   O.cfg = cfg;
-  try { O.template = localStorage.getItem('datum-tile-template'); } catch {}
+  // the cached template is only reused for the same TileJSON, so a change of tile server (config.js) takes effect at once
+  try { const t = JSON.parse(localStorage.getItem('datum-tile-template') || 'null'); if (t && t.src === cfg.tiles) O.template = t.tpl; } catch {}
   // the tile server publishes a versioned URL template; remember the last one for offline starts
   O.templateP = fetch(cfg.tiles).then(r => { if (!r.ok) throw new Error('TileJSON ' + r.status); return r.json(); })
-    .then(j => { O.template = j.tiles[0]; try { localStorage.setItem('datum-tile-template', O.template); } catch {} return O.template; })
+    .then(j => { O.template = j.tiles[0]; try { localStorage.setItem('datum-tile-template', JSON.stringify({ src: cfg.tiles, tpl: O.template })); } catch {} return O.template; })
     .catch(() => O.template);
   O.ready = (async () => {
     try {

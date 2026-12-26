@@ -111,7 +111,7 @@ button,input{font:inherit;color:inherit}
 .wordmark i{font-style:normal;display:inline-block;width:.42em;height:.42em;border-radius:50%;background:var(--red);border:2px solid var(--ink);margin-left:.18em;transform:translateY(-.02em)}
 .specline{font:500 10px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);text-align:right}
 .handle{display:none}
-.tabs{display:grid;grid-template-columns:.95fr 1.25fr .9fr .95fr .7fr;border:2px solid var(--ink);border-radius:var(--r-pill);overflow:hidden}
+.tabs{display:grid;grid-template-columns:1fr 1.25fr 1fr 1fr;border:2px solid var(--ink);border-radius:var(--r-pill);overflow:hidden}
 .tabs button{border:0;background:transparent;padding:7px 4px;font:600 13px/1.2 var(--body);cursor:pointer}
 .tabs button+button{border-left:2px solid var(--ink)}
 .tabs button[aria-selected="true"]{background:var(--ink);color:var(--card)}
@@ -350,8 +350,6 @@ button,input{font:inherit;color:inherit}
 .puck.dir i{display:block;position:absolute;left:50%;top:-13px;margin-left:-7px;border:7px solid transparent;border-bottom:11px solid var(--ink);border-top:0}
 .offline-flag{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:5;background:var(--ochre);color:#1C1A17;border:2px solid var(--ink);border-radius:var(--r-pill);padding:3px 12px;font:500 10.5px/1.5 var(--mono);letter-spacing:.12em;text-transform:uppercase}
 .sheet.is-nav .offline-flag{display:none}
-.tabs button#tab-sos{color:var(--red);font-weight:700;letter-spacing:.04em}
-.tabs button#tab-sos[aria-selected="true"]{background:var(--red);color:var(--on-red)}
 .near{margin-top:14px;border-top:2px dashed var(--line,#0003);padding-top:12px;display:flex;flex-direction:column;gap:8px}
 .near-name{border:2px solid var(--ink);border-radius:10px;padding:9px 12px;font:inherit;background:var(--ground);color:var(--ink)}
 .near-pin{font:700 12px/1 var(--body,inherit);background:var(--paper,#fff);color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:5px 9px;white-space:nowrap;box-shadow:0 2px 0 var(--ink)}
@@ -489,13 +487,11 @@ button,a,[role="switch"]{-webkit-tap-highlight-color:transparent}
   .panel-head{padding:4px 16px 6px;border-bottom:0;touch-action:none;cursor:grab}
   .handle{width:64px;height:22px}
   .panel-body{padding:4px 16px 18px}
-  .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:absolute;left:0;right:0;bottom:0;z-index:6;height:var(--bnav-h);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--card);border-top:2px solid var(--ink)}
+  .bnav{display:grid;grid-template-columns:repeat(4,1fr);position:absolute;left:0;right:0;bottom:0;z-index:6;height:var(--bnav-h);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--card);border-top:2px solid var(--ink)}
   .bnav button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 11px/1.1 var(--body);color:var(--ink-2);cursor:pointer;min-height:48px;-webkit-tap-highlight-color:transparent}
   .bnav button svg{width:24px;height:24px;padding:2px 14px;box-sizing:content-box;border-radius:999px;transition:background .18s}
   .bnav button[aria-current="page"]{color:var(--ink)}
   .bnav button[aria-current="page"] svg{background:color-mix(in srgb,var(--ochre) 55%,transparent)}
-  .bnav button#bn-sos{color:var(--red)}
-  .bnav button#bn-sos[aria-current="page"] svg{background:color-mix(in srgb,var(--red) 22%,transparent)}
   .sheet.is-nav .bnav{display:none}
   .tools{top:calc(10px + env(safe-area-inset-top,0px));right:10px}
   .tools:not(.open) .tool.opt{display:none}
@@ -506,12 +502,156 @@ button,a,[role="switch"]{-webkit-tap-highlight-color:transparent}
   .offline-flag{bottom:calc(var(--sheet-h,186px) + var(--bnav-h) + 36px)}
   .toast{top:calc(10px + env(safe-area-inset-top,0px))}
 }
+/* Transit itineraries, place details, speed limit sign and lane arrows */
+.modes{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
+.itins{display:flex;flex-direction:column;gap:6px}
+.itin{display:grid;gap:4px;border:1.5px solid var(--ink);border-radius:14px;background:transparent;padding:8px 12px;cursor:pointer;text-align:left;font-size:13px;color:inherit}
+.itin[aria-pressed="true"]{background:var(--ground);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.itin .tt{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.itin .tt b{font:700 15px/1.2 var(--display);font-variant-numeric:tabular-nums}
+.itin .tt span,.itin .tm{font:500 11px/1.4 var(--mono);color:var(--ink-2);font-variant-numeric:tabular-nums}
+.itin .tl{display:flex;flex-wrap:wrap;align-items:center;gap:3px 4px}
+.tline{display:inline-block;min-width:22px;text-align:center;padding:1px 6px;border-radius:6px;background:var(--lc);color:var(--lt);font:700 12px/1.35 var(--body);border:1px solid var(--ink)}
+.tkind,.twalk{font:500 10.5px/1.3 var(--mono);letter-spacing:.06em;color:var(--ink-2)}
+.tsep{color:var(--ink-2);font-size:12px}
+.late{color:var(--red);font-weight:600}
+.tsteps .n{min-width:36px}
+.tsteps li{grid-template-columns:40px 1fr auto}
+.tsteps li.tride{border-left:5px solid var(--lc);padding-left:6px}
+.tsteps li.twalkleg{border-left:5px dotted var(--rule);padding-left:6px}
+.tsteps .tag,.kv .tag{display:block;font:500 10px/1.5 var(--mono);letter-spacing:.08em;color:var(--ink-2)}
+.hrs{font-weight:600}
+.hrs.open{color:var(--olive)}
+.hrs.closed{color:var(--red)}
+.det-wait{color:var(--ink-2)}
+.kv details.week summary{cursor:pointer;font:500 11px/1.8 var(--mono);color:var(--blue)}
+.kv details.week table{border-collapse:collapse;font:500 12px/1.6 var(--mono);font-variant-numeric:tabular-nums}
+.kv details.week th{text-align:left;padding-right:12px;font-weight:500;color:var(--ink-2)}
+.kv details.week tr.today{font-weight:700}
+.kv details.week tr.today th{color:var(--ink)}
+.nav-spd{display:flex;align-items:center;gap:10px}
+.nav-limit{width:52px;height:52px;border-radius:50%;background:#fff;color:#1C1A17;border:6px solid #C8432B;display:grid;place-items:center;align-content:center;text-align:center;font-variant-numeric:tabular-nums}
+.nav-limit b{font:700 19px/1 var(--display)}
+.nav-limit small{font:600 6.5px/1.2 var(--mono);letter-spacing:.08em}
+.nav-limit.over{background:#C8432B;color:#fff;border-color:#1C1A17;animation:limitpulse 1s ease-in-out infinite alternate}
+@keyframes limitpulse{to{transform:scale(1.08)}}
+.nav-lanes{display:flex;gap:4px;margin-top:8px}
+.nav-lanes .lane{width:30px;height:34px;display:grid;place-items:center;border:1.5px solid currentColor;border-radius:6px;opacity:.38}
+.nav-lanes .lane svg{width:20px;height:20px}
+.nav-lanes .lane.valid{opacity:.75}
+.nav-lanes .lane.active{opacity:1;background:var(--card);color:var(--ink)}
 #tlayers{display:none}
+/* ---- road reports (community, Waze-style): report button, quick picker, map symbols */
+.rep-fab{display:none;position:absolute;right:14px;bottom:calc(var(--navbot,110px) + 26px);z-index:6;width:58px;height:58px;border-radius:50%;border:2px solid var(--ink);background:var(--ochre);color:#1C1A17;cursor:pointer;place-items:center;box-shadow:var(--lift)}
+.rep-fab svg{width:28px;height:28px}
+.sheet.is-nav .rep-fab{display:grid}
+.sheet.no-rep .rep-fab,.sheet.no-rep #trep,.pip .rep-fab,.pip .rep-sheet,.sheet:not(.is-nav) #panel[data-snap="full"]~.rep-fab{display:none!important}
+.rep-mk{width:34px;height:34px;padding:0;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;cursor:pointer;color:var(--card);background:var(--rep);box-shadow:0 2px 0 var(--ink)}
+.rep-mk svg{width:20px;height:20px}
+.rep-far .rep-mk{display:none}
+.rep-mk,.rep-big i,.rep-head i{--rep:var(--red)}
+[data-type="police"]>i,.rep-mk[data-type="police"]{--rep:var(--blue)}
+[data-type="jam"]>i,.rep-mk[data-type="jam"]{--rep:var(--walnut)}
+[data-type="hazard"]>i,[data-type="construction"]>i,.rep-mk[data-type="hazard"],.rep-mk[data-type="construction"]{--rep:var(--ochre);color:#1C1A17}
+.rep-sheet{position:absolute;left:12px;right:12px;bottom:14px;z-index:8;max-width:480px;margin:0 auto;background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:var(--r-card);padding:12px 14px 14px;box-shadow:var(--lift);display:flex;flex-direction:column;gap:10px;animation:d-rise .2s var(--ease) both}
+.rep-sheet[hidden]{display:none}
+.rep-sheet p{margin:0;font-size:13.5px;line-height:1.45}
+.rep-head{display:flex;align-items:center;gap:10px}
+.rep-head h3{margin:0;flex:1;font:700 19px/1.2 var(--display)}
+.rep-head i,.rep-big i{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--rep);color:var(--card);border:2px solid var(--ink)}
+.rep-head svg,.rep-big svg{width:26px;height:26px}
+.rep-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rep-big{min-height:96px;border:2px solid var(--ink);border-radius:16px;background:var(--ground);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:600 13px/1.15 var(--body);cursor:pointer;padding:8px 4px}
+.rep-big:hover{background:color-mix(in srgb,var(--ochre) 18%,var(--ground))}
+.rep-big:active{transform:translateY(1px)}
+@media (max-width:720px){
+  .rep-fab{display:grid;right:10px;bottom:calc(var(--sheet-h,186px) + var(--bnav-h) + 14px)}
+  .sheet.is-nav .rep-fab{bottom:calc(var(--navbot,110px) + 22px)}
+  #trep{display:none!important}
+  .rep-sheet{bottom:calc(var(--bnav-h) + 8px)}
+  .sheet.is-nav .rep-sheet{bottom:8px}
+}
+.sheet.is-nav .toast{top:auto;bottom:calc(var(--navbot,110px) + 26px)}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
   .btn:hover{transform:none}
   .sos-lock.holding .fill{transition-duration:1.5s!important} /* the hold-to-unlock bar is feedback, not decoration */
 }
+/* ---- Map styles: five game-genre looks for the map only (the app around it keeps its theme).
+   Each sets the map tokens on <html data-mapstyle>; html:root out-ranks the light/dark blocks.
+   Extra paint and layout (glow, square caps, dashes, letter case) is in MAPSTYLES in the script. */
+html:root[data-mapstyle="open-world"]{
+  --m-land:#ECE7D8; --m-park:#7CC46A; --m-wood:#55A84B; --m-pitch:#8FD27A; --m-plaza:#E4DED0; --m-farm:#CDE39C;
+  --m-sand:#F2DE9C; --m-ice:#F5F9FA; --m-rock:#D6D1C4; --m-resid:#E7E2D4;
+  --m-campus:#F4D89A; --m-water:#36B5C4; --m-waterline:#1E93A5; --m-water-label:#08525C;
+  --m-bldg:#D8D1C1; --m-bldg-line:#A9A08E; --m-bldg-3d:#CEC6B4;
+  --m-road:#FFFFFF; --m-road-case:#3A3A3A; --m-art:#FFFFFF; --m-art-case:#262626;
+  --m-hwy:#FFD23F; --m-hwy-case:#262626; --m-path:#A0764A; --m-rail:#4A4A4A; --m-border:#7A3E9D;
+  --m-label:#161616; --m-label-2:#3E3E3E; --m-park-label:#245C1C; --m-halo:#FFFFFF;
+  --m-route:#E6177F; --m-route-case:#1E1E1E;
+  --p-food:#F28C1C; --p-shop:#8E44AD; --p-health:#E53935; --p-civic:#1E88E5; --p-rec:#2E9E3E; --p-serv:#6D6D6D; --p-transit:#161616;
+}
+html:root[data-mapstyle="night-run"]{
+  --m-land:#0B0A14; --m-park:#0F241C; --m-wood:#0D2018; --m-pitch:#12281F; --m-plaza:#14121F; --m-farm:#0F0E18;
+  --m-sand:#1A1622; --m-ice:#1C1A28; --m-rock:#15131E; --m-resid:#100E1A;
+  --m-campus:#1A1426; --m-water:#2A1048; --m-waterline:#8A4CE8; --m-water-label:#CDA6FF;
+  --m-bldg:#17142A; --m-bldg-line:#3A2F66; --m-bldg-3d:#241D42;
+  --m-road:#2C8DA6; --m-road-case:#0B0A14; --m-art:#FF2BD6; --m-art-case:#6A1260;
+  --m-hwy:#18F0FF; --m-hwy-case:#00515E; --m-path:#9B6BFF; --m-rail:#6E5FA0; --m-border:#FF2BD6;
+  --m-label:#F4F2FF; --m-label-2:#ABA5CC; --m-park-label:#4BE3A2; --m-halo:#0B0A14;
+  --m-route:#F6FF3A; --m-route-case:#ECEAFF;
+  --p-food:#FFB13B; --p-shop:#FF2BD6; --p-health:#FF4D6A; --p-civic:#18F0FF; --p-rec:#4BE3A2; --p-serv:#9A93C0; --p-transit:#F4F2FF;
+}
+html:root[data-mapstyle="8-bit"]{
+  --m-land:#8BD86A; --m-park:#4FAE3E; --m-wood:#3E8F31; --m-pitch:#4FAE3E; --m-plaza:#F7E7A6; --m-farm:#8BD86A;
+  --m-sand:#F7E7A6; --m-ice:#F7E7A6; --m-rock:#F7E7A6; --m-resid:#8BD86A;
+  --m-campus:#F7E7A6; --m-water:#3C7DE0; --m-waterline:#3C7DE0; --m-water-label:#1B1B2F;
+  --m-bldg:#A0642E; --m-bldg-line:#1B1B2F; --m-bldg-3d:#A0642E;
+  --m-road:#F7E7A6; --m-road-case:#F7E7A6; --m-art:#F7E7A6; --m-art-case:#F7E7A6;
+  --m-hwy:#F7E7A6; --m-hwy-case:#F7E7A6; --m-path:#A0642E; --m-rail:#1B1B2F; --m-border:#1B1B2F;
+  --m-label:#1B1B2F; --m-label-2:#1B1B2F; --m-park-label:#1B1B2F; --m-halo:#F7E7A6;
+  --m-route:#C4161C; --m-route-case:#1B1B2F;
+  --p-food:#E03C31; --p-shop:#A0642E; --p-health:#E03C31; --p-civic:#3C7DE0; --p-rec:#3E8F31; --p-serv:#1B1B2F; --p-transit:#1B1B2F;
+}
+html:root[data-mapstyle="atlas-quest"]{
+  --m-land:#E9D6A6; --m-park:#C6BF84; --m-wood:#A3A86A; --m-pitch:#CFC58C; --m-plaza:#E2CB96; --m-farm:#E5D29C;
+  --m-sand:#EDD9A2; --m-ice:#F3E9CC; --m-rock:#D3BD8A; --m-resid:#E4CE9C;
+  --m-campus:#E7CB8E; --m-water:#8EA8BD; --m-waterline:#1F3A5F; --m-water-label:#14284A;
+  --m-bldg:#D6BB86; --m-bldg-line:#8A6A3A; --m-bldg-3d:#CDB07A;
+  --m-road:#F2E3BD; --m-road-case:#7A5530; --m-art:#EBCF95; --m-art-case:#6B4423;
+  --m-hwy:#CC8C3A; --m-hwy-case:#4A2A14; --m-path:#6B4423; --m-rail:#4A2A14; --m-border:#8A2E2E;
+  --m-label:#3B2414; --m-label-2:#6B4A2E; --m-park-label:#4A5622; --m-halo:#F2E3BD;
+  --m-route:#A3192B; --m-route-case:#2A1608;
+  --p-food:#B5651D; --p-shop:#6B4423; --p-health:#A3192B; --p-civic:#1F3A5F; --p-rec:#4A5622; --p-serv:#7A6A55; --p-transit:#2A1608;
+}
+html:root[data-mapstyle="tactical-hud"]{
+  --m-land:#0F181D; --m-park:#10261D; --m-wood:#0E2219; --m-pitch:#123022; --m-plaza:#13202A; --m-farm:#101C20;
+  --m-sand:#18222A; --m-ice:#1A262D; --m-rock:#142028; --m-resid:#111D23;
+  --m-campus:#15232C; --m-water:#08222C; --m-waterline:#1E8C8C; --m-water-label:#5FD8CC;
+  --m-bldg:#15262E; --m-bldg-line:#2E6E5A; --m-bldg-3d:#1C3540;
+  --m-road:#2FAF6A; --m-road-case:#0F181D; --m-art:#5CFF9D; --m-art-case:#0C3A22;
+  --m-hwy:#FFB000; --m-hwy-case:#3A2800; --m-path:#2F8F5A; --m-rail:#7A8F7F; --m-border:#FFB000;
+  --m-label:#B8FFD6; --m-label-2:#6FBF95; --m-park-label:#5CFF9D; --m-halo:#0A1418;
+  --m-route:#FF3B6B; --m-route-case:#E6FFF2;
+  --p-food:#FFB000; --p-shop:#5CFF9D; --p-health:#FF3B6B; --p-civic:#3DE7FF; --p-rec:#2FAF6A; --p-serv:#6FBF95; --p-transit:#B8FFD6;
+}
+/* overlays drawn over the map only: a sunny vignette, burnt parchment edges, a targeting grid */
+html[data-mapstyle] #map::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:1}
+html[data-mapstyle="open-world"] #map::after{background:radial-gradient(ellipse at center,transparent 58%,rgb(20 30 40/.28) 100%)}
+html[data-mapstyle="atlas-quest"] #map::after{background:radial-gradient(ellipse at center,transparent 55%,rgb(110 70 25/.38) 100%);mix-blend-mode:multiply}
+html[data-mapstyle="tactical-hud"] #map::after{background:repeating-linear-gradient(0deg,rgb(92 255 157/.07) 0 1px,transparent 1px 48px),repeating-linear-gradient(90deg,rgb(92 255 157/.07) 0 1px,transparent 1px 48px),radial-gradient(ellipse at center,transparent 60%,rgb(0 0 0/.35) 100%)}
+html[data-mapstyle="night-run"] #map::after{background:radial-gradient(ellipse at center,transparent 60%,rgb(40 0 60/.35) 100%)}
+/* the chooser: a swatch and a name per style */
+.ms-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));grid-auto-rows:max-content;align-items:start;align-content:start;gap:10px;flex:none}
+.ms-opt{border:1.5px solid var(--rule);border-radius:14px;background:transparent;padding:6px 6px 8px;display:flex;flex-direction:column;gap:6px;cursor:pointer;color:var(--ink);text-align:left;font:600 13px/1.2 var(--body)}
+.ms-opt small{font:400 11.5px/1.3 var(--body);color:var(--ink-2)}
+.ms-opt:hover{border-color:var(--ink-2)}
+.ms-opt[aria-pressed="true"]{border:2px solid var(--ink);box-shadow:inset 0 0 0 2px var(--ochre)}
+.ms-sw{display:block;height:62px;border-radius:9px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);
+  background:linear-gradient(150deg,transparent 64%,var(--w) 64%),
+    linear-gradient(72deg,transparent 46%,var(--k) 46%,var(--k) 49%,var(--r) 49%,var(--r) 55%,var(--k) 55%,var(--k) 58%,transparent 58%),
+    linear-gradient(180deg,transparent 30%,var(--c) 30%,var(--c) 33%,var(--d) 33%,var(--d) 41%,var(--c) 41%,var(--c) 44%,transparent 44%),
+    radial-gradient(circle at 22% 78%,var(--p) 0 18%,transparent 19%),var(--l)}
 </style>
 </head>
 <body>
@@ -529,11 +669,11 @@ button,a,[role="switch"]{-webkit-tap-highlight-color:transparent}
   <div class="offline-flag" id="offline-flag" hidden>Offline · stored maps only</div>
   <div class="nav-top" id="nav-top" hidden aria-live="polite">
     <div class="nav-arrow" id="nav-arrow"></div>
-    <div><div class="nav-dist" id="nav-dist">—</div><div class="nav-road" id="nav-road"></div><div class="nav-then" id="nav-then"></div></div>
+    <div><div class="nav-dist" id="nav-dist">—</div><div class="nav-road" id="nav-road"></div><div class="nav-then" id="nav-then"></div><div class="nav-lanes" id="nav-lanes" hidden></div></div>
   </div>
   <div class="nav-bot" id="nav-bot" hidden>
     <div><div class="nav-eta" id="nav-eta">—</div><div class="label" id="nav-rem"></div></div>
-    <div class="nav-speed" id="nav-speed" hidden></div>
+    <div class="nav-spd"><div class="nav-limit" id="nav-limit" hidden></div><div class="nav-speed" id="nav-speed" hidden></div></div>
     <div class="btnrow"><button class="btn" id="nav-mute" aria-pressed="false">Voice on</button><button class="btn" id="nav-center" hidden>Re-centre</button><button class="btn primary" id="nav-end">End</button></div>
   </div>
 
@@ -554,7 +694,6 @@ button,a,[role="switch"]{-webkit-tap-highlight-color:transparent}
         <button role="tab" id="tab-dirs" aria-selected="false">Directions</button>
         <button role="tab" id="tab-saved" aria-selected="false">Saved</button>
         <button role="tab" id="tab-off" aria-selected="false">Offline</button>
-        <button role="tab" id="tab-sos" aria-selected="false" aria-label="Emergency">SOS</button>
       </div>
     </div>
     <div class="panel-body" id="body"></div>
@@ -564,8 +703,9 @@ button,a,[role="switch"]{-webkit-tap-highlight-color:transparent}
     <button data-go="dirs" id="bn-dirs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l9.5 9.5-9.5 9.5L2.5 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 14v-3h5m-2-2l2 2-2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Go</button>
     <button data-go="saved" id="bn-saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Saved</button>
     <button data-go="off" id="bn-off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11m-4.5-4.5L12 14.5l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v3.5h16V17" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Offline</button>
-    <button data-go="sos" id="bn-sos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9.5 17h-19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9.5v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.2" fill="currentColor"/></svg>SOS</button>
   </nav>
+  <button class="rep-fab" id="rep-fab" aria-label="Report on the road: police, crash, hazard…"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16v11.5h-9.5L5.5 20v-4H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 7.5v4.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="14" r="1.2" fill="currentColor"/></svg></button>
+  <div class="rep-sheet" id="rep-sheet" role="dialog" aria-labelledby="rep-h" hidden></div>
 
   <div class="tools" id="tools">
     <button class="tool" id="tlayers" aria-expanded="false" aria-label="Map layers and tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M3 12.5l9 5 9-5M3 16.5l9 5 9-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
@@ -576,6 +716,8 @@ button,a,[role="switch"]{-webkit-tap-highlight-color:transparent}
     <button class="tool" id="tloc" aria-pressed="false" aria-label="Show my location"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="2"/></svg></button>
     <button class="tool opt" id="tterrain" aria-pressed="false" aria-label="Toggle terrain relief"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19.5l6.5-11 4 6.5 2.5-3.5 7 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
     <button class="tool opt" id="tsat" aria-pressed="false" aria-label="Toggle satellite photos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 5l5 5M21 19l-5-5M8.5 3.5L3.5 8.5M20.5 15.5L15.5 20.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button class="tool opt" id="tstyle" aria-haspopup="dialog" aria-label="Map style"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.4-1.2-1.6-1.2-2.8 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.5" cy="11" r="1.4" fill="currentColor"/><circle cx="10" cy="7" r="1.4" fill="currentColor"/><circle cx="15" cy="7.2" r="1.4" fill="currentColor"/></svg></button>
+    <button class="tool" id="trep" aria-label="Report on the road: police, crash, hazard…"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16v11.5h-9.5L5.5 20v-4H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 7.5v4.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="14" r="1.2" fill="currentColor"/></svg></button>
     <button class="tool" id="tmeasure" aria-pressed="false" aria-label="Measure distance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16.5L16.5 3l4.5 4.5L7.5 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7.4 12.1l2 2M10.1 9.4l2 2M12.8 6.7l2 2" stroke="currentColor" stroke-width="1.8"/></svg></button>
     <button class="tool opt" id="tset" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button class="tool" id="tinfo" aria-label="About DATUM">i</button>
@@ -589,6 +731,13 @@ button,a,[role="switch"]{-webkit-tap-highlight-color:transparent}
 
   <div class="ctx" id="ctx" role="menu" aria-label="Map point menu" hidden></div>
   <div class="measure-box" id="measure-box" role="status" hidden><span class="label">Distance</span><span class="v" id="measure-v">—</span><button class="xbtn" id="measure-undo">UNDO</button><button class="btn sm" id="measure-done">Done</button></div>
+  <div class="about" id="mstyle" hidden>
+    <div class="about-card" role="dialog" aria-modal="true" aria-labelledby="ms-h">
+      <div class="brand"><h2 id="ms-h">Map style</h2><button class="btn" id="ms-close">Close</button></div>
+      <p class="note">Change how the map is drawn. Routes, places and your position stay easy to see in every style; the rest of the app keeps its look.</p>
+      <div class="ms-grid" id="ms-grid" role="group" aria-label="Map style"></div>
+    </div>
+  </div>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <div class="about" id="fb" hidden>
@@ -623,10 +772,14 @@ button,a,[role="switch"]{-webkit-tap-highlight-color:transparent}
           <li>Map tiles load from OpenFreeMap. Like any tile server, it sees your IP address and the area you are viewing.</li>
           <li>Searches go to Photon, komoot's public geocoder, when you type 3 or more characters. Tapping the map sends that point to Photon to look up the nearest address.</li>
           <li>Routes go to Valhalla on the FOSSGIS public server when you ask for directions, and so do the start points of <b>Reachable from here</b> areas.</li>
+          <li>Transit directions, when you choose <b>Transit</b>, send the start, the destination and the departure time to Transitous (api.transitous.org), a community-run public transit router.</li>
+          <li>Opening a place card for an OpenStreetMap place (from search) asks the Overpass API (overpass-api.de) for that one object's tags, for its hours, phone, website, wheelchair access and cuisine. Each place is asked once per session.</li>
+          <li>Starting driving navigation on a route from Valhalla sends the route's shape once more to the same FOSSGIS Valhalla server (trace_attributes) to read the speed limits along it.</li>
           <li>Terrain relief, when you switch it on, loads elevation tiles from the Terrain Tiles dataset on AWS Open Data.</li>
           <li>Home, Work, saved places, recent searches and your trip history are kept in this browser's local storage. In the Android app, Home, Work and saved places are also handed to the app on the same phone so Android Auto can offer them.</li>
           <li>Sync is off unless you turn it on (Settings › Sync). When it is on, Home, Work, saved places and trips are encrypted on your device with AES-256 using a key only your devices hold, and only that sealed copy goes to DATUM's sync server on Vercel. The server cannot read it, and there is no account, email or password. Recent searches and settings are never synced. Clear trips from the Directions tab.</li>
-          <li>Phones near me (SOS tab, Android app) is off unless you turn it on. While on, your chosen name, status and position are broadcast over Bluetooth to DATUM phones within range, with a random id that changes each time; it turns off after an hour. Nothing is sent over the internet.</li>
+          <li>Road reports (Settings › Directions › Road reports, on by default; off sends nothing). While on, the app asks DATUM's reports server on Vercel for reports in the map squares you are viewing or driving through (each about 40 km across), every two minutes while the app is open. When you send a report or answer Still there / Not there, the type, the position (your position, or the map centre if your location is off) and your direction of travel are sent, with a random id this install made for itself. There is no free text and no account; the server never stores IP addresses or that id, only a salted hash of it that changes every day, used to limit how many reports one device can send. Reports disappear when they expire (45 minutes for a jam up to 3 days for roadworks, or when drivers say they are gone) and are deleted from the server within a day after that.</li>
+          <li>Phones near me (SOS, in Settings; Android app) is off unless you turn it on. While on, your chosen name, status and position are broadcast over Bluetooth to DATUM phones within range, with a random id that changes each time; it turns off after an hour. Nothing is sent over the internet.</li>
           <li>The address bar holds the view, place or route you are looking at, so a link you copy or share opens the same thing. That link is only sent where you send it.</li>
           <li>Inside a downloaded area, search and routing run on your device and nothing is sent. Downloading an area fetches its map tiles from OpenFreeMap, and label fonts from the same server.</li>
           <li>Your position, when you turn it on, stays in the page. It is only sent as a route start if you ask for directions from it outside a downloaded area.</li>
@@ -642,7 +795,7 @@ button,a,[role="switch"]{-webkit-tap-highlight-color:transparent}
       </section>
       <section>
         <h3>Emergency (SOS)</h3>
-        <p>The SOS tab shows your coordinates in large type, the emergency number for the country you are in (its call button unlocks when you shake the phone or press and hold it, so it cannot dial from a pocket), and the nearest hospitals, clinics, pharmacies, police and fire stations, shelters and fuel, with one tap for directions. Inside a downloaded area all of it works with no connection. Share position sends your coordinates through your phone's own share sheet or a text message; DATUM sends them nowhere itself. Place data comes from OpenStreetMap and can be incomplete: call the emergency number first.</p>
+        <p>SOS (open it from Settings) shows your coordinates in large type, the emergency number for the country you are in (its call button unlocks when you shake the phone or press and hold it, so it cannot dial from a pocket), and the nearest hospitals, clinics, pharmacies, police and fire stations, shelters and fuel, with one tap for directions. Inside a downloaded area all of it works with no connection. Share position sends your coordinates through your phone's own share sheet or a text message; DATUM sends them nowhere itself. Place data comes from OpenStreetMap and can be incomplete: call the emergency number first.</p>
       </section>
       <section>
         <h3>Navigation</h3>
@@ -665,7 +818,9 @@ button,a,[role="switch"]{-webkit-tap-highlight-color:transparent}
           <li>Satellite view: <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by EOX IT Services GmbH, contains modified Copernicus Sentinel data 2016 &amp; 2017, CC BY 4.0. About 10 m per pixel: good for land, fields and coastlines, not for single houses.</li>
           <li>Map: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a>. Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> under ODbL 1.0.</li>
           <li>Search: <a href="https://github.com/komoot/photon" target="_blank" rel="noopener">Photon</a> by komoot, using OpenStreetMap data.</li>
-          <li>Routing: <a href="https://github.com/valhalla/valhalla" target="_blank" rel="noopener">Valhalla</a>, served by <a href="https://www.fossgis.de" target="_blank" rel="noopener">FOSSGIS e.V.</a>, using OpenStreetMap data.</li>
+          <li>Routing: <a href="https://github.com/valhalla/valhalla" target="_blank" rel="noopener">Valhalla</a>, served by <a href="https://www.fossgis.de" target="_blank" rel="noopener">FOSSGIS e.V.</a>, using OpenStreetMap data, including speed limits and turn lanes.</li>
+          <li>Transit: <a href="https://transitous.org" target="_blank" rel="noopener">Transitous</a>, a community-run <a href="https://github.com/motis-project/motis" target="_blank" rel="noopener">MOTIS</a> server built from open timetables (GTFS) published by transit operators.</li>
+          <li>Place details: OpenStreetMap tags read through the <a href="https://overpass-api.de" target="_blank" rel="noopener">Overpass API</a>; opening hours are read on your device.</li>
           <li>World view: <a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">Natural Earth</a> (public domain), drawn with <a href="https://github.com/d3/d3-geo" target="_blank" rel="noopener">d3-geo</a> (ISC).</li>
           <li>Terrain: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> on AWS Open Data, made by Mapzen from SRTM, GMTED2010, ETOPO1 and other sources (<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">attribution</a>).</li>
           <li>Offline areas: the same OpenFreeMap tiles as the map, © OpenStreetMap contributors (ODbL 1.0). Download catalog: Natural Earth (public domain).</li>
@@ -716,6 +871,12 @@ button,a,[role="switch"]{-webkit-tap-highlight-color:transparent}
 <script src="js/offline.js"></script>
 <script src="js/predict.js"></script>
 <script src="js/sync.js"></script>
+<script src="config.js"></script>
+<script src="js/sos-numbers.js"></script>
+<script src="js/hours.js"></script>
+<script src="js/details.js"></script>
+<script src="js/transit.js"></script>
+<script src="js/drive.js"></script>
 <script>
 (() => {
 'use strict';
@@ -737,6 +898,13 @@ const CONFIG = {
   // Live traffic is optional and needs the user's own key (Directions → Options). Nothing is requested without one.
   traffic: { route: 'https://api.tomtom.com/routing/1/calculateRoute', flow: 'https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?tileSize=256&key=', incidents: 'https://api.tomtom.com/traffic/map/4/tile/incidents/s3/{z}/{x}/{y}.png?tileSize=256&key=' },
   site: 'https://datum-maps.vercel.app/',
+  // Public transit (Directions › Transit): any MOTIS 2 server. Transitous is a community-run public instance;
+  // set base to a self-hosted MOTIS before heavy traffic, or enabled:false to hide the mode.
+  transit: { enabled: true, base: 'https://api.transitous.org', plan: '/api/v5/plan' },
+  // Place details (hours, phone, website, wheelchair, cuisine) for OpenStreetMap places: one Overpass read per place opened, kept for the session.
+  details: 'https://overpass-api.de/api/interpreter',
+  // Speed limits during driving navigation on Valhalla routes: one trace_attributes request when navigation starts.
+  trace: 'https://valhalla1.openstreetmap.de/trace_attributes',
   packs: [
     // packs:start (written by tools/build_packs.py --config)
     { id:'ottawa-gatineau', name:'Ottawa–Gatineau', bbox:[-75.74,45.38,-75.65,45.445], base:'packs/ottawa-gatineau/', files:['roads','areas','places'], inApp:true, mb:3.9, places:11487, release:'Overture 2026-09-23.1' },
@@ -749,6 +917,28 @@ const CONFIG = {
     // packs:end
   ],
 };
+// Server overrides from config.js (window.DATUM_CONFIG, see deploy/README.md): only these fields,
+// only https (http on localhost), so a typo falls back to the public default above.
+const SERVERS = ['tiles', 'glyphs', 'search', 'route', 'isochrone', 'matrix', 'terrain', 'satellite'];
+const OVERRIDES = (() => {
+  const o = self.DATUM_CONFIG, used = [];
+  if (!o || typeof o !== 'object') return used;
+  for (const k of SERVERS) {
+    const v = typeof o[k] === 'string' ? o[k].trim() : '';
+    let u; try { u = new URL(v); } catch { continue; }
+    if (u.protocol !== 'https:' && !(u.protocol === 'http:' && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(u.hostname))) continue;
+    CONFIG[k] = k === 'search' ? v.replace(/\/+$/, '') : v; used.push(k);
+  }
+  if (!used.length) return used;
+  if (typeof o.operator === 'string') CONFIG.operator = o.operator.trim().slice(0, 80);
+  // About › Where your requests go names the public servers; say which ones this copy replaces.
+  const h = [...document.querySelectorAll('h3')].find(x => x.textContent === 'Where your requests go'), ul = h && h.nextElementSibling;
+  if (ul) { const li = document.createElement('li'); li.id = 'servers-note';
+    li.textContent = `This copy of DATUM uses its own servers${CONFIG.operator ? `, run by ${CONFIG.operator},` : ''} instead of the public ones named here for: ${used.map(k => `${k} (${new URL(CONFIG[k]).host})`).join(', ')}.`;
+    ul.prepend(li); }
+  return used;
+})();
+CONFIG.overrides = OVERRIDES;
 const START = { center:[-40, 28], zoom: 1.55 };
 const TRY = ['Eiffel Tower', 'Shibuya Crossing', 'Parliament Hill', 'Table Mountain'];
 const MOBILE = matchMedia('(max-width: 720px)');
@@ -824,7 +1014,7 @@ const MAX_STOPS = 5;
 // The caller's own signal still cancels it (AbortError, as before); running out of time is a
 // TimeoutError and a failed connection a NetworkError, each with a message fit to show.
 const SERVICE = (u) => {
-  try { const h = new URL(u, location.href).hostname; return /photon/.test(h) ? 'The search service' : /valhalla/.test(h) ? 'The routing service' : /tomtom/.test(h) ? 'The live traffic service' : h; } catch { return 'The service'; }
+  try { const h = new URL(u, location.href).hostname; return /photon/.test(h) ? 'The search service' : /valhalla/.test(h) ? 'The routing service' : /transitous|motis/.test(h) ? 'The transit service' : /overpass/.test(h) ? 'The place details service' : /tomtom/.test(h) ? 'The live traffic service' : h; } catch { return 'The service'; }
 };
 async function net(url, opts = {}, ms = 15000) {
   const ctl = new AbortController(), outer = opts.signal; let timedOut = false;
@@ -859,10 +1049,10 @@ for (const w of ['home', 'work']) { const v = store.get(w, null); S[w] = v && Ar
 S.labelAt = Object.assign({ home: 0, work: 0 }, store.get('labelAt', {}));
 S.tomb = store.get('tomb', {});
 const keyOf = (c) => `${(+c.ll[0]).toFixed(5)},${(+c.ll[1]).toFixed(5)}`;
-function slim(c) { return { name: c.name, ll: [+(+c.ll[0]).toFixed(6), +(+c.ll[1]).toFixed(6)], cat: c.cat || '', g: c.g || 'place', addr: c.addr || c.near || '', kind: c.kind === 'pin' ? 'pin' : (c.kind || 'place') }; }
+function slim(c) { return { name: c.name, ll: [+(+c.ll[0]).toFixed(6), +(+c.ll[1]).toFixed(6)], cat: c.cat || '', g: c.g || 'place', addr: c.addr || c.near || '', kind: c.kind === 'pin' ? 'pin' : (c.kind || 'place'), ...(c.osm ? { osm: c.osm } : {}) }; }
 // ---- settings: kept in this browser only
 const SET_DEF = { theme:'auto', units:'metric', world:'globe', three:false, terrain:false, sat:false, wordFinish:true, popup:true,
-  mode:'walk', avoid:{ tolls:false, highways:false, ferries:false }, voice:true, wake:true, pip:true, keepRecent:true, keepTrips:true };
+  mode:'walk', avoid:{ tolls:false, highways:false, ferries:false }, voice:true, reports:true, wake:true, pip:true, keepRecent:true, keepTrips:true };
 const SET = Object.assign({}, SET_DEF, store.get('settings', {}));
 SET.avoid = Object.assign({}, SET_DEF.avoid, SET.avoid);
 const saveSet = () => store.set('settings', SET);
@@ -1009,7 +1199,7 @@ function poiColor(C) {
   m.push(C['p-serv']); return m;
 }
 function paintFor(C) {
-  return {
+  return msPaint(C, {
     'bg': { 'background-color': C.land },
     'landcover': { 'fill-color': ['match', ['get','class'], 'wood', C.wood, 'grass', C.park, 'wetland', C.wood, 'farmland', C.farm, 'sand', C.sand, 'ice', C.ice, 'rock', C.rock, C.park], 'fill-opacity': W([0, .6, 8, .85, 12, 1]) },
     'landuse': { 'fill-color': ['match', ['get','class'], ['residential','suburb','quarter','neighbourhood'], C.resid, ['cemetery'], C.park, ['hospital','school','university','college','kindergarten','library'], C.campus, ['stadium','pitch','playground','track'], C.pitch, ['commercial','retail'], C.plaza, C.plaza], 'fill-opacity': W([10, 0, 12, 1]) },
@@ -1062,7 +1252,7 @@ function paintFor(C) {
     'poi-label-near': { 'text-color': C.label, 'text-halo-color': C.halo, 'text-halo-width': 1.5 },
     'hits': { 'circle-color': ['match', ['get','g'], 'food', C['p-food'], 'shop', C['p-shop'], 'health', C['p-health'], 'civic', C['p-civic'], 'rec', C['p-rec'], 'transit', C['p-transit'], 'place', C.label, 'street', C.road, 'water', C.water, 'area', C.park, C['p-serv']], 'circle-radius': W([3, 5, 17, 8]), 'circle-stroke-color': C.label, 'circle-stroke-width': 2.2 },
     'hits-label': { 'text-color': C.label, 'text-halo-color': C.halo, 'text-halo-width': 1.8 },
-  };
+  });
 }
 function buildStyle(C) {
   const paint = paintFor(C);
@@ -1071,7 +1261,7 @@ function buildStyle(C) {
   const RO = ['Noto Sans Regular'], BO = ['Noto Sans Bold'], IT = ['Noto Sans Italic'];
   const roadOrder = ['match', ['get','class'], ['motorway','trunk'], 5, ['primary','secondary'], 4, 'tertiary', 3, 'minor', 2, 1];
   const isRoad = ['match', ['get','class'], ['motorway','trunk','primary','secondary','tertiary','minor','service','track'], true, false];
-  return {
+  return msStyle({
     version: 8,
     projection: { type: 'globe' },
     glyphs: 'datum://glyphs/{fontstack}/{range}',
@@ -1136,7 +1326,7 @@ function buildStyle(C) {
       G('measure-pt', 'circle', 'measure', { filter: ['==', ['geometry-type'], 'Point'] }),
       G('hits-label', 'symbol', 'hits', { layout: { 'text-field': ['get','n'], 'text-font': BO, 'text-size': 12, 'text-anchor':'top', 'text-offset':[0, .9], 'text-max-width': 10 } }),
     ],
-  };
+  });
 }
 function applyPalette() {
   if (!map || !map.isStyleLoaded()) return;
@@ -1145,8 +1335,105 @@ function applyPalette() {
     if (!map.getLayer(id)) continue;
     for (const [k, v] of Object.entries(props)) { try { map.setPaintProperty(id, k, v); } catch {} }
   }
+  msReset(paint); msLayout();
   drawTicks();
 }
+
+// ---- Map styles: five looks after game genres, plus Classic. Colours are CSS tokens on
+// <html data-mapstyle> (see the CSS); MAPSTYLES adds what tokens cannot say. Only Noto Sans
+// Regular, Bold and Italic exist on the glyph server, so type is styled by weight, case and spacing.
+const MS_ROADS = ['roads', 'roads-case', 'route', 'route-case', 'route-alt', 'route-alt-case', 'waterway'];
+const msEach = (ids, o) => Object.fromEntries(ids.map(id => [id, o]));
+const msUpper = (sp) => ({ 'text-transform': 'uppercase', 'text-letter-spacing': sp });
+const MAPSTYLES = {
+  classic: { name: 'Classic', sub: 'Paper and ink; follows light and dark', sw: ['#F3EEE4', '#D8DCBC', '#A9C3DA', '#BDB19D', '#FFFDF8', '#1C1A17', '#C8432B'] },
+  'open-world': { name: 'Open World', sub: 'Sunny city, bold roads', sw: ['#ECE7D8', '#7CC46A', '#36B5C4', '#262626', '#FFFFFF', '#1E1E1E', '#E6177F'],
+    paint: (C) => ({ 'road-label': { 'text-halo-width': 2.2 }, 'place-city': { 'text-halo-width': 2.6 }, 'place-minor': { 'text-halo-width': 2.2 } }),
+    layout: { 'road-label': { 'text-font': ['Noto Sans Bold'], 'text-size': W([12, 11, 16, 13.5, 18, 16]) }, 'place-city': { 'text-font': ['Noto Sans Bold'] }, 'poi-label': { 'text-font': ['Noto Sans Bold'] }, 'poi-label-near': { 'text-font': ['Noto Sans Bold'] } } },
+  'night-run': { name: 'Night Run', sub: 'Neon streets after dark', sw: ['#0B0A14', '#0F241C', '#2A1048', '#6A1260', '#FF2BD6', '#ECEAFF', '#F6FF3A'],
+    paint: (C) => { const glow = ['match', ['get', 'class'], ['motorway', 'trunk'], C.hwy, ['primary', 'secondary'], C.art, C.road];
+      return { roads: { 'line-blur': .5 },
+        'roads-case': { 'line-color': glow, 'line-blur': W([5, 1, 13, 3, 16, 8, 18, 14]), 'line-opacity': .45 },
+        'route-case': { 'line-color': C.route, 'line-blur': W([5, 3, 15, 8, 18, 14]), 'line-opacity': .6 },
+        waterway: { 'line-blur': 1.2 }, 'border-country': { 'line-blur': 1.5 }, 'buildings-line': { 'line-color': C['bldg-line'] } }; },
+    layout: { 'place-city': msUpper(.14), 'road-label': msUpper(.08) } },
+  '8-bit': { name: '8-Bit', sub: 'Flat retro console colours', sw: ['#8BD86A', '#4FAE3E', '#3C7DE0', '#F7E7A6', '#F7E7A6', '#1B1B2F', '#C4161C'],
+    paint: (C) => ({ ...msEach(['landcover', 'landuse', 'park', 'water', 'buildings', 'aeroway-area'], { 'fill-antialias': false }),
+      landcover: { 'fill-antialias': false, 'fill-opacity': 1 }, park: { 'fill-antialias': false, 'fill-opacity': 1 },
+      'roads-case': { 'line-opacity': 0 },
+      roads: { 'line-width': W([5, byClass({hwy:1.6, art:.9, ter:0, min:0, svc:0}), 10, byClass({hwy:3.2, art:2.2, ter:1.5, min:0, svc:0}), 13, byClass({hwy:5.5, art:4.5, ter:3.4, min:2.2, svc:0}), 16, byClass({hwy:15, art:13, ter:11, min:9, svc:4.5}), 18, byClass({hwy:32, art:29, ter:25, min:21, svc:12})]) },
+      'roads-path': { 'line-dasharray': [1, 1], 'line-width': W([13, 1, 16, 2.4, 18, 4]), 'line-opacity': 1 },
+      'buildings-line': { 'line-width': 2 }, 'buildings-3d': { 'fill-extrusion-vertical-gradient': false, 'fill-extrusion-opacity': 1 },
+      ...msEach(['road-label', 'place-city', 'place-minor', 'place-country', 'poi-label', 'poi-label-near', 'hits-label'], { 'text-halo-width': 2.4, 'text-halo-blur': 0 }) }),
+    layout: { ...msEach(MS_ROADS, { 'line-cap': 'square', 'line-join': 'miter' }),
+      'road-label': { 'text-font': ['Noto Sans Bold'], ...msUpper(.1) }, 'place-city': { 'text-font': ['Noto Sans Bold'], ...msUpper(.12) },
+      'poi-label': { 'text-font': ['Noto Sans Bold'] }, 'poi-label-near': { 'text-font': ['Noto Sans Bold'] } } },
+  'atlas-quest': { name: 'Atlas Quest', sub: 'Fantasy parchment and ink', sw: ['#E9D6A6', '#C6BF84', '#8EA8BD', '#7A5530', '#F2E3BD', '#2A1608', '#A3192B'],
+    paint: (C) => ({ 'roads-path': { 'line-dasharray': [1.2, 1.2], 'line-width': W([13, 1, 16, 2, 18, 3.2]), 'line-opacity': 1 },
+      'border-country': { 'line-dasharray': [3, 1.5, 1, 1.5], 'line-width': W([1, 1, 6, 2, 12, 3]) },
+      water: { 'fill-outline-color': C.waterline }, 'place-city': { 'text-halo-width': 2.2 }, 'place-country': { 'text-halo-width': 2.4 } }),
+    layout: { 'place-city': { 'text-font': ['Noto Sans Italic'], ...msUpper(.22) }, 'place-minor': { 'text-font': ['Noto Sans Italic'] },
+      'place-country': msUpper(.32), 'road-label': { 'text-font': ['Noto Sans Italic'] }, 'park-name': { 'text-font': ['Noto Sans Italic'] },
+      'poi-label': { 'text-font': ['Noto Sans Italic'] }, 'poi-label-near': { 'text-font': ['Noto Sans Italic'] } } },
+  'tactical-hud': { name: 'Tactical HUD', sub: 'Vector lines on a dark grid', sw: ['#0F181D', '#10261D', '#08222C', '#0F181D', '#5CFF9D', '#E6FFF2', '#FF3B6B'],
+    paint: (C) => ({ 'roads-case': { 'line-opacity': 0 },
+      roads: { 'line-width': W([5, byClass({hwy:.8, art:.4, ter:0, min:0, svc:0}), 10, byClass({hwy:1.4, art:1, ter:.6, min:0, svc:0}), 13, byClass({hwy:2, art:1.6, ter:1.2, min:.8, svc:0}), 16, byClass({hwy:4, art:3.2, ter:2.6, min:2, svc:1}), 18, byClass({hwy:8, art:6, ter:5, min:4, svc:2})]) },
+      buildings: { 'fill-opacity': W([13.2, 0, 14.4, .75]) }, water: { 'fill-outline-color': C.waterline },
+      'border-country': { 'line-dasharray': [6, 2] }, 'route-case': { 'line-blur': 2 } }),
+    layout: { 'road-label': { ...msUpper(.18), 'text-size': W([12, 9, 16, 11, 18, 12.5]) }, 'place-city': msUpper(.25), 'place-minor': msUpper(.22),
+      'poi-label': msUpper(.12), 'poi-label-near': msUpper(.12), 'water-name': msUpper(.2), 'park-name': msUpper(.14) } },
+};
+if (!MAPSTYLES[SET.mapStyle]) SET.mapStyle = 'classic';
+SET_DEF.mapStyle = 'classic';
+const msCur = () => MAPSTYLES[SET.mapStyle] || MAPSTYLES.classic;
+// Paint: the style's extras on top of the token paint.
+function msPaint(C, base) {
+  const fx = msCur().paint; if (!fx) return base;
+  for (const [id, props] of Object.entries(fx(C))) base[id] = Object.assign({}, base[id], props);
+  return base;
+}
+// Layout: the style's extras, and the original values kept from the built style to go back to.
+const MS_BASE = {};
+function msStyle(st) {
+  for (const s of Object.values(MAPSTYLES)) for (const [id, props] of Object.entries(s.layout || {})) {
+    const l = st.layers.find(x => x.id === id); if (!l) continue;
+    for (const k of Object.keys(props)) { MS_BASE[id] = MS_BASE[id] || {}; if (!(k in MS_BASE[id])) MS_BASE[id][k] = l.layout ? l.layout[k] : undefined; }
+  }
+  for (const [id, props] of Object.entries(msCur().layout || {})) { const l = st.layers.find(x => x.id === id); if (l) l.layout = Object.assign({}, l.layout, props); }
+  return st;
+}
+// On a live map: clear paint another style added, then set this style's layout.
+function msReset(paint) {
+  const C = palette();
+  for (const s of Object.values(MAPSTYLES)) if (s.paint) for (const [id, props] of Object.entries(s.paint(C)))
+    for (const k of Object.keys(props)) if (!(paint[id] && k in paint[id]) && map.getLayer(id)) try { map.setPaintProperty(id, k, undefined); } catch {}
+}
+function msLayout() {
+  const want = msCur().layout || {};
+  for (const [id, props] of Object.entries(MS_BASE)) {
+    if (!map.getLayer(id)) continue;
+    for (const [k, v] of Object.entries(props)) { const nv = want[id] && k in want[id] ? want[id][k] : v; try { map.setLayoutProperty(id, k, nv); } catch {} }
+  }
+}
+function applyMapStyle() {
+  const el = document.documentElement;
+  if (SET.mapStyle && SET.mapStyle !== 'classic') el.dataset.mapstyle = SET.mapStyle; else delete el.dataset.mapstyle;
+  // the attribute change repaints the map (see the observer at the end); draw the choosers' state
+  for (const b of document.querySelectorAll('[data-mstyle]')) b.setAttribute('aria-pressed', String(b.dataset.mstyle === SET.mapStyle));
+}
+const msHTML = () => Object.entries(MAPSTYLES).map(([id, s]) => { const [l, p, w, c, d, k, r] = s.sw;
+  return `<button class="ms-opt" data-mstyle="${id}" aria-pressed="${SET.mapStyle === id}"><span class="ms-sw" aria-hidden="true" style="--l:${l};--p:${p};--w:${w};--c:${c};--d:${d};--k:${k};--r:${r}"></span>${esc(s.name)}<small>${esc(s.sub)}</small></button>`; }).join('');
+function openMapStyle() { $('#ms-grid').innerHTML = msHTML(); $('#mstyle').hidden = false; const on = $('#ms-grid [aria-pressed="true"]'); (on || $('#ms-close')).focus(); }
+function setMapStyle(id) {
+  if (!MAPSTYLES[id] || id === SET.mapStyle) return;
+  SET.mapStyle = id; saveSet(); applyMapStyle();
+  if (!$('#settings').hidden) drawSet();
+}
+applyMapStyle();
+$('#tstyle').addEventListener('click', openMapStyle);
+$('#ms-close').addEventListener('click', () => { $('#mstyle').hidden = true; });
+$('#mstyle').addEventListener('click', (e) => { if (e.target.id === 'mstyle') $('#mstyle').hidden = true; });
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-mstyle]'); if (b) setMapStyle(b.dataset.mstyle); });
 
 // ================================================================== OFFLINE ENGINE (worker) + REGION PACKS
 // Routing and the search over downloaded areas run in js/worker.js. Region packs
@@ -1154,8 +1441,8 @@ function applyPalette() {
 // there; their place search stays on this thread. Several packs can be on the device.
 const OFF = DATUM.offline;
 const PACKS = CONFIG.packs;
-// The Android app carries only the Ottawa pack inside it; the others come from the website when downloaded.
-const IN_APK = location.host === 'appassets.androidplatform.net';
+// The Android and iPhone apps carry only the Ottawa pack inside them; the others come from the website when downloaded.
+const IN_APK = location.host === 'appassets.androidplatform.net' || location.protocol === 'datum-app:';
 const packURL = (pk, f) => (IN_APK && !pk.inApp ? CONFIG.site : '') + pk.base + f + '.json';
 const packById = (id) => PACKS.find(p => p.id === id);
 const packState = (id) => S.packs[id] || (S.packs[id] = { status:'none', loaded:{} });
@@ -1545,7 +1832,7 @@ function parseTrip(trip) {
     for (const m of leg.maneuvers) {
       const turn = TURN[m.type] || 'Continue';
       steps.push({ turn, text: m.instruction, say: m.verbal_pre_transition_instruction || m.instruction, name: (m.street_names || []).join(' / '), len: (m.length || 0) * 1000, sec: m.time || 0, at: coords[base + m.begin_shape_index], ci: base + m.begin_shape_index,
-        type: m.type >= 4 && m.type <= 6 ? 'arrive' : (m.type === 12 || m.type === 13) ? 'uturn' : m.type <= 3 ? 'depart' : 'turn', mod: modOf(turn) });
+        type: m.type >= 4 && m.type <= 6 ? 'arrive' : (m.type === 12 || m.type === 13) ? 'uturn' : m.type <= 3 ? 'depart' : 'turn', mod: modOf(turn), lanes: m.lanes || null });
       for (const n of (m.street_names || [])) names.set(n, (names.get(n) || 0) + (m.length || 0));
     }
   }
@@ -1558,6 +1845,7 @@ async function routeValhalla(from, to, mode, signal) {
   if (av.tolls) co.use_tolls = 0; if (av.highways) co.use_highways = 0; if (av.ferries) co.use_ferry = 0;
   const body = { locations: [{ lat: from.lat, lon: from.lon }, { lat: to.lat, lon: to.lon }], costing, alternates: 2, directions_options: { units: 'kilometers', language: 'en-US' } };
   if (Object.keys(co).length) body.costing_options = { [costing]: co };
+  if (mode === 'car') body.turn_lanes = true; // lane guidance on each maneuver, where OSM has turn lanes
   if (mode === 'car' && S.opts.depart) body.date_time = { type: 1, value: departISO() };
   const res = await net(`${CONFIG.route}?json=${encodeURIComponent(JSON.stringify(body))}`, { signal }, 25000);
   const j = await res.json().catch(() => ({}));
@@ -1594,6 +1882,7 @@ const coveredOnDevice = (pt) => OFF.covering(pt.lon, pt.lat, S.mode).length > 0 
 const routeEps = (all) => { const l = [S.from, ...S.stops, S.to]; return all ? l : l.filter(Boolean); };
 // One leg, through the same chain as before: live traffic → on-device → Valhalla. null when superseded.
 async function routePair(from, to, signal, stale, offsetSec = 0) {
+  if (S.mode === 'transit') return routeTransit(from, to, signal, stale);
   const online = navigator.onLine !== false, device = coveredOnDevice(from) && coveredOnDevice(to);
   let r = null;
   if (S.mode === 'car' && S.live.key && online) {
@@ -1713,7 +2002,7 @@ async function bestStopOrder() {
 function openTrip(t) {
   if (!t) return;
   clearIso(); S.card = null; setMarker('sel', null);
-  S.mode = MODES[t.mode] ? t.mode : S.mode; S.to = epOf(t.to); S.stops = (t.stops || []).map(epOf).slice(0, MAX_STOPS);
+  S.mode = MODES[t.mode] || (t.mode === 'transit' && CONFIG.transit.enabled) ? t.mode : S.mode; S.to = epOf(t.to); S.stops = (t.stops || []).map(epOf).slice(0, MAX_STOPS);
   S.tab = 'dirs'; S.activeField = null; S.suggest = [];
   if (t.from.label === 'My location' && navigator.geolocation) { S.from = null; render(); fromMyLocation(); return; }
   S.from = epOf(t.from); render(); planRoute();
@@ -1727,6 +2016,7 @@ function syncRoute() {
   map.getSource('routeLink').setData(r && r.link ? { type:'FeatureCollection', features: r.link.map(c => line(c)) } : EMPTY);
   setMarker('a', S.from, 'A', ''); setMarker('b', S.to, 'B', 'b');
   for (let i = 0; i < MAX_STOPS; i++) setMarker('s' + i, S.stops[i], String(i + 1), 'stop');
+  transitDraw(r);
 }
 function fitRoute() {
   const r = activeRoute(); if (!r || !r.coords.length || !map) return;
@@ -1744,7 +2034,6 @@ function render() {
   $('#tab-search').setAttribute('aria-selected', S.tab === 'search');
   $('#tab-dirs').setAttribute('aria-selected', S.tab === 'dirs');
   $('#tab-off').setAttribute('aria-selected', S.tab === 'off');
-  $('#tab-sos').setAttribute('aria-selected', S.tab === 'sos');
   $('#tab-saved').setAttribute('aria-selected', S.tab === 'saved');
   for (const b of document.querySelectorAll('#bnav button')) { if (b.dataset.go === S.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
   const body = $('#body'), act = document.activeElement, active = act && act.id, caret = act && act.selectionStart;
@@ -1762,7 +2051,7 @@ const markHTML = (it) => ['place','street','area','water'].includes(it.g) || it.
   ? `<span class="sq" style="background:var(${GROUP_TOK[it.g] || '--m-road'})"></span>` : `<span class="dot" style="background:var(${GROUP_TOK[it.g] || '--p-serv'})"></span>`;
 // Hand a place or a trip to another maps app. These open that app or its website and need a connection there.
 function handoffHTML(to, from) {
-  const ll = (p) => `${p.lat.toFixed(6)},${p.lon.toFixed(6)}`, gm = { walk:'walking', bike:'bicycling', car:'driving' }[S.mode], ap = { walk:'w', car:'d' }[S.mode];
+  const ll = (p) => `${p.lat.toFixed(6)},${p.lon.toFixed(6)}`, gm = { walk:'walking', bike:'bicycling', car:'driving', transit:'transit' }[S.mode], ap = { walk:'w', car:'d', transit:'r' }[S.mode];
   const g = from ? `https://www.google.com/maps/dir/?api=1&origin=${ll(from)}&destination=${ll(to)}&travelmode=${gm}` : `https://www.google.com/maps/search/?api=1&query=${ll(to)}`;
   const a = from ? `https://maps.apple.com/?saddr=${ll(from)}&daddr=${ll(to)}${ap ? '&dirflg=' + ap : ''}` : `https://maps.apple.com/?ll=${ll(to)}&q=${encodeURIComponent(to.label || 'Pin')}`;
   return `<div class="handoff"><span class="label">Open in</span><a href="${esc(g)}" target="_blank" rel="noopener">Google Maps</a><a href="${esc(a)}" target="_blank" rel="noopener">Apple Maps</a><a href="geo:${ll(to)}?q=${ll(to)}">Other app</a></div>`;
@@ -1829,6 +2118,7 @@ function cardHTML(c) {
   else if (c.near) rows += `<dt>Near</dt><dd>${esc(c.near)}</dd>`;
   if (c.phone) rows += `<dt>Phone</dt><dd><span class="mono">${esc(c.phone)}</span><button class="copy" data-copy="${esc(c.phone)}">Copy</button></dd>`;
   if (c.web && /^https?:\/\//i.test(c.web)) { let host = c.web; try { host = new URL(c.web).host.replace(/^www\./, ''); } catch {} rows += `<dt>Web</dt><dd><a href="${esc(c.web)}" target="_blank" rel="noopener nofollow">${esc(host)}</a></dd>`; }
+  rows += placeDetailsRows(c);
   rows += `<dt>Coords</dt><dd><span class="mono">${coord}</span><button class="copy" data-copy="${coord}">Copy</button></dd>`;
   const srcLine = c.src === 'pack' ? `Overture places (region pack) · confidence ${c.conf}%` : c.src === 'photon' ? 'OpenStreetMap via Photon' : c.src === 'tiles' ? 'OpenStreetMap map data' : c.src === 'area' || c.src === 'device' ? 'OpenStreetMap map data, from a downloaded area' : c.src === 'gaz' ? 'Natural Earth (offline list)' : '';
   if (srcLine) rows += `<dt>Source</dt><dd>${esc(srcLine)}${c.osm ? ` · <a href="${esc(c.osm)}" target="_blank" rel="noopener">view or edit on OSM</a>` : ''}</dd>`;
@@ -1904,7 +2194,7 @@ function dirsHTML() {
   const fld = (id, lab, ep, stopNo) => `<div class="field"><label for="${id}">${lab}</label>${taInput(id, ep ? ep.label : (S.activeField === id ? S.draft : ''), `autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="${stopNo ? 'Add a stop' : 'Search or tap the map'}"`)}${stopNo ? `<button class="xbtn" data-rmstop="${stopNo - 1}" aria-label="Remove stop ${stopNo}">✕</button>` : ep ? `<button class="xbtn" data-clear="${id}" aria-label="Clear ${lab}">✕</button>` : (id === 'from' && navigator.geolocation ? `<button class="xbtn" id="from-me" aria-label="Start from my location">MY LOCATION</button>` : '')}</div>`;
   const canOrder = S.stops.length >= 2 && S.stops.every(Boolean) && S.from && S.to;
   const addStop = (S.stops.length < MAX_STOPS || canOrder) ? `<div class="trip-act">${S.stops.length < MAX_STOPS ? `<button class="addstop" id="addstop">+ Add stop</button>` : ''}${canOrder ? `<button class="addstop" id="stop-order" ${S.ordering ? 'disabled' : ''}>${S.ordering ? 'Comparing orders…' : '⇄ Best order'}</button>` : ''}</div>` : '';
-  const modes = `<div class="modes" role="group" aria-label="Travel mode">${Object.entries(MODES).map(([k, m]) => `<button data-mode="${k}" aria-pressed="${S.mode === k}">${m.label}</button>`).join('')}</div>`;
+  const modes = `<div class="modes" role="group" aria-label="Travel mode">${Object.entries(MODES).map(([k, m]) => `<button data-mode="${k}" aria-pressed="${S.mode === k}">${m.label}</button>`).join('')}${transitBtn()}</div>`;
   const fields = fld('from', 'From', S.from) + S.stops.map((st, i) => fld('stop' + i, 'Stop', st, i + 1)).join('') + fld('to', 'To', S.to);
   return `<div class="dirs"><div class="dirs-grid"><div class="dirs-fields">${fields}</div><button class="swap" id="swap" aria-label="Reverse the route">⇅</button></div><div class="pop-slot" id="dpop">${dPopHTML()}</div>${addStop}${modes}</div><div class="below" id="dout">${dirsOutHTML()}</div>`;
 }
@@ -1914,6 +2204,7 @@ function dirsOutHTML() {
   if (S.navErr) out += `<div class="err">${esc(S.navErr)}</div>`;
   if (R0 && R0.loading) out += `<p class="busy">${R0.where === 'device' ? 'Finding a route on your device…' : 'Asking the routing service…'}</p>`;
   else if (R0 && R0.error) out += `<div class="err"><span>${esc(R0.error)}</span>${R0.retry ? '<button class="btn sm" id="route-retry">Try again</button>' : ''}</div>`;
+  else if (r && r.engine === 'transit') out += transitOutHTML(R0, r);
   else if (r) {
     const where = r.engine === 'device' ? 'on your device' : r.engine === 'live' ? 'live traffic' : 'by Valhalla';
     const all = [R0, ...(R0.alts || [])];
@@ -1921,7 +2212,7 @@ function dirsOutHTML() {
       + `<div class="btnrow"><button class="btn primary" id="nav-go">Start</button><button class="btn" id="nav-sim">Preview drive</button><button class="btn" id="opts-toggle" aria-expanded="${S.optsOpen}">Options</button><button class="btn" id="share-route">Share</button></div>`
       + (S.optsOpen ? optsHTML() : '')
       + (all.length > 1 ? `<div class="alts" role="group" aria-label="Routes">${all.map((x, k) => `<button class="alt" data-alt="${k}" aria-pressed="${S.alt === k}"><b>${fmtTime(x.seconds)}</b><span>${fmtDist(x.dist)}${x.via ? ` · via ${esc(x.via)}` : ''}</span></button>`).join('')}</div>` : '')
-      + trafficHTML(r) + handoffHTML(S.to, S.from)
+      + trafficHTML(r) + limitNoteHTML(r) + handoffHTML(S.to, S.from)
       + `<ol class="steps">${r.steps.map((s, k) => `<li data-step="${k}"><span class="n">${String(k + 1).padStart(2, '0')}</span><span class="what"><span class="turn">${esc(s.turn)}</span>${esc(s.text)}</span><span class="len">${s.len ? fmtDist(s.len) : ''}</span></li>`).join('')}</ol>`
       + `<p class="note">${r.engine === 'device' ? `Computed on your device from ${esc(R0.areaName || 'a downloaded area')}${R0.level === 'roads' ? ' (roads level: through roads only, so the last streets may be missing)' : ''} in ${R0.ms} ms. Turn costs and junction delays are estimated; turn restrictions are not in the data.` : r.engine === 'live' ? 'Route and live traffic from TomTom.' : 'Route from Valhalla on the FOSSGIS public server, using OpenStreetMap data.'}</p>`;
   } else out += `<p class="note">Choose a start and a destination: search above, or tap the map and use <b>Start from here</b> or <b>Directions here</b>.</p>` + (S.optsOpen ? optsHTML() : `<div class="btnrow"><button class="btn" id="opts-toggle" aria-expanded="false">Options</button></div>`) + (!S.from && !S.to && !S.stops.length ? tripsHTML() : '');
@@ -1941,17 +2232,8 @@ const SOS_KINDS = [
   { label:'Fuel', one:'fuel station', cls:['fuel'], tag:'amenity:fuel', skip:/charging/ },
   { label:'Water', one:'drinking water point', cls:['drinking_water'], tag:'amenity:drinking_water' },
 ];
-// Emergency numbers by country (ISO alpha-3). Only entries we are sure of; everywhere else the
-// panel shows 112, which mobile networks in most countries connect to the local service.
-const EU112 = 'AUT BEL BGR HRV CYP CZE DNK EST FIN FRA DEU GRC HUN IRL ITA LVA LTU LUX MLT NLD POL PRT ROU SVK SVN ESP SWE ISL LIE'.split(' ');
-const SOS_NUM = Object.assign(Object.fromEntries(EU112.map(c => [c, [['112', 'All emergencies']]])), {
-  USA: [['911', 'All emergencies']], CAN: [['911', 'All emergencies']], MEX: [['911', 'All emergencies']],
-  GBR: [['999', 'All emergencies'], ['112', 'Also works']], AUS: [['000', 'All emergencies'], ['112', 'From mobiles']], NZL: [['111', 'All emergencies']],
-  JPN: [['119', 'Ambulance and fire'], ['110', 'Police']], KOR: [['119', 'Ambulance and fire'], ['112', 'Police']], CHN: [['120', 'Ambulance'], ['110', 'Police'], ['119', 'Fire']],
-  IND: [['112', 'All emergencies']], BRA: [['192', 'Ambulance'], ['190', 'Police'], ['193', 'Fire']], CHE: [['112', 'All emergencies'], ['144', 'Ambulance']],
-  NOR: [['113', 'Ambulance'], ['112', 'Police'], ['110', 'Fire']], RUS: [['112', 'All emergencies']], TUR: [['112', 'All emergencies']], UKR: [['112', 'All emergencies']],
-  ISR: [['101', 'Ambulance'], ['100', 'Police'], ['102', 'Fire']], SGP: [['995', 'Ambulance and fire'], ['999', 'Police']], ZAF: [['112', 'From mobiles'], ['10177', 'Ambulance'], ['10111', 'Police']],
-});
+// Emergency numbers by country: js/sos-numbers.js (checked against government sources; see its header).
+const SOSN = DATUM.sos;
 const sosPoint = () => S.me || (() => { const c = centerLL(); return { lon: c[0], lat: c[1], centre: true }; })();
 function sosLocate() {
   if (!navigator.geolocation) { S.sos.err = 'This browser does not share a location. The map centre is used instead.'; return; }
@@ -2088,13 +2370,14 @@ function nearHTML() {
   }
   return h + `</div>`;
 }
+document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('#set-sos')) { $('#settings').hidden = true; openSOS(); setSnap('half'); } });
 function openSOS() { S.tab = 'sos'; S.card = null; setMarker('sel', null); render(); if (!S.me) sosLocate(); sosRefresh(); }
 function sosHTML() {
   const o = S.sos, pt = sosPoint(), kind = SOS_KINDS[o.kind];
   const covered = OFF.covering(pt.lon, pt.lat, 'walk').length > 0 || !!packAt(pt), roadsOnly = !covered && OFF.covering(pt.lon, pt.lat, 'car').length > 0;
-  const nums = (o.country && SOS_NUM[o.country.a3]) || [['112', 'Connects to local emergency services from mobile phones in most countries']];
-  const known = !!(o.country && SOS_NUM[o.country.a3]);
-  let h = `<div class="sos-call${o.unlocked ? ' open' : ''}"><div><div class="label">${known ? `Emergency number · ${esc(o.country.name)}` : 'Emergency number'}</div><div class="num">${esc(nums[0][0])}</div><div class="note">${esc(nums.map((n, i) => i ? `${n[0]} ${n[1].toLowerCase()}` : n[1]).join(' · '))}${known ? '' : '. Check the local number if you can.'}</div></div>${o.unlocked
+  const ent = o.country ? SOSN.lookup(o.country.a3) : null, known = !!ent;
+  const nums = ent ? ent.n : [['112', 'Connects to local emergency services from mobile phones in most countries']];
+  let h = `<div class="sos-call${o.unlocked ? ' open' : ''}"><div><div class="label">${known ? `Emergency number · ${esc(o.country.name)}` : 'Emergency number'}</div><div class="num">${esc(nums[0][0])}</div><div class="note">${esc(nums.map((n, i) => i ? `${n[0]} ${n[1].toLowerCase()}` : n[1]).join(' · '))}${known ? (ent.note ? `. ${esc(ent.note)}.` : '') : '. Check the local number if you can.'}</div></div>${o.unlocked
     ? `<a class="btn primary" id="sos-tel" href="tel:${esc(nums[0][0])}">Call ${esc(nums[0][0])}</a>`
     : `<button class="sos-lock" id="sos-hold" aria-label="Call ${esc(nums[0][0])} is locked. Shake the phone, or press and hold here for 1.5 seconds, to unlock it."><span class="fill"></span><span>🔒 Shake to unlock</span><small>or press and hold</small></button>`}</div>`
     + (o.unlocked ? `<p class="note" role="status">Call button unlocked${o.how ? ` (${esc(o.how)})` : ''}. It locks again when you leave SOS.</p>` : '');
@@ -2308,7 +2591,7 @@ $('#body').addEventListener('click', (e) => {
   if (t.id === 'label-cancel') { S.labelFor = null; render(); return; }
   if (t.id === 'share') { shareLink(S.card.name); return; }
   if (t.id === 'share-route') { shareLink(`Route to ${S.to ? S.to.label : 'destination'}`); return; }
-  if (t.id === 'go-iso') { reachFrom(S.card, S.mode); return; }
+  if (t.id === 'go-iso') { reachFrom(S.card, MODES[S.mode] ? S.mode : 'walk'); return; }
   if (d.isomode) { reachFrom(S.card, d.isomode); return; }
   if (t.id === 'iso-clear') { clearIso(); render(); return; }
   if (t.id === 'go-stop') { S.stops.push(endpointFrom(S.card)); S.card = null; setMarker('sel', null); S.tab = 'dirs'; render(); planRoute(); return; }
@@ -2366,6 +2649,7 @@ $('#body').addEventListener('click', (e) => {
     if (!v) setTrafficOverlay(false); render(); planRoute(false); return;
   }
   if (d.alt != null) { S.alt = +d.alt; syncRoute(); render(); return; }
+  if (d.detretry) { DET.delete(d.detretry); render(); return; }
   if (t.id === 'nav-go') { startNav(false); return; }
   if (t.id === 'nav-sim') { startNav(true); return; }
   if (t.id === 'from-me') { fromMyLocation(); return; }
@@ -2433,7 +2717,6 @@ function fitHits() {
 $('#tab-search').addEventListener('click', () => { S.tab = 'search'; render(); });
 $('#tab-dirs').addEventListener('click', () => { clearIso(); S.tab = 'dirs'; S.card = null; setMarker('sel', null); render(); });
 $('#tab-off').addEventListener('click', openOffline);
-$('#tab-sos').addEventListener('click', openSOS);
 function openSaved() { clearIso(); S.tab = 'saved'; S.card = null; setMarker('sel', null); render(); }
 $('#tab-saved').addEventListener('click', openSaved);
 const GO = { search: () => $('#tab-search').click(), dirs: () => $('#tab-dirs').click(), saved: openSaved, off: openOffline, sos: openSOS };
@@ -2505,8 +2788,9 @@ $('#fb-send').addEventListener('click', () => {
 $('#fb-copy').addEventListener('click', (e) => { const t = fbText(); copyText(`${t.title}\n\n${t.body}`, e.target); });
 // ---- the phone's back button (Android app): close what is on top first, leave the app last
 window.datumBack = () => {
-  for (const id of ['fb', 'settings', 'about']) { const el = document.getElementById(id); if (el && !el.hidden) { el.hidden = true; return true; } }
+  for (const id of ['mstyle', 'fb', 'settings', 'about']) { const el = document.getElementById(id); if (el && !el.hidden) { el.hidden = true; return true; } }
   const ctx = $('#ctx'); if (ctx && !ctx.hidden) { ctx.hidden = true; return true; }
+  if (!$('#rep-sheet').hidden) { repClose(); return true; }
   if ($('#tools').classList.contains('open')) { $('#tlayers').click(); return true; }
   if (NAV.on) { toast('Tap End to stop navigation'); return true; }
   if (S.tab === 'search' && S.card) { clearIso(); S.card = null; setMarker('sel', null); render(); return true; }
@@ -2628,10 +2912,12 @@ function setHTML() {
   const n = { recent: S.recent.length, saved: S.saved.length, trips: S.trips.length };
   const clr = (k, what) => `<button class="btn sm" data-clr="${k}" ${n[k] ? '' : 'disabled'}>${clearArm === k ? `Tap again to clear ${n[k]}` : 'Clear'}</button>`;
   const avoid = `<div class="chips">${['tolls', 'highways', 'ferries'].map(k => `<button class="chip" data-savoid="${k}" aria-pressed="${SET.avoid[k]}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>`;
-  return `<section><h3>Appearance</h3>`
+  return `<section><h3>Emergency (SOS)</h3><p class="note">Your coordinates in large type, the emergency number for the country you are in, and the nearest hospitals, police, fire stations and shelters with one-tap directions. Works offline inside a downloaded area.</p><div class="btnrow"><button class="btn primary" id="set-sos">Open SOS</button></div>`
+    + `</section><section><h3>Appearance</h3>`
     + ROW('Theme', SET.theme === 'auto' ? 'Follows your device: light by day, dark at night if your phone is set that way' : '', SEG('theme', [['auto', 'Device'], ['light', 'Light'], ['dark', 'Dark']], 'Theme'))
     + ROW('Units', '', SEG('units', [['metric', 'Kilometres'], ['imperial', 'Miles']], 'Units'))
     + `</section><section><h3>Map</h3>`
+    + `<div class="set-row col"><span>Map style<small>How the map is drawn; the app keeps its own theme</small></span><div class="ms-grid">${msHTML()}</div></div>`
     + ROW('World view', 'What you see zoomed all the way out', SEG('world', [['globe', '3D globe'], ['flat', 'Flat map']], 'World view'))
     + ROW('3D buildings', 'Buildings rise when you zoom into a street', TOG('three', '3D buildings'))
     + ROW('Terrain relief', 'Hills and mountains in 3D, with shading', TOG('terrain', 'Terrain relief'))
@@ -2643,6 +2929,7 @@ function setHTML() {
     + ROW('Travel by', 'Used for new directions', SEG('mode', Object.entries(MODES).map(([k, m]) => [k, m.label]), 'Default travel mode'))
     + `<div style="display:flex;flex-direction:column;gap:8px"><span>Avoid by default</span>${avoid}</div>`
     + ROW('Spoken directions', '', TOG('voice', 'Spoken directions'))
+    + ROW('Road reports', REP.unavail ? 'Not available on this server yet' : 'See and send police, crash, hazard, jam, construction and closure reports from drivers nearby. Off: no report requests at all', TOG('reports', 'Road reports'))
     + ROW('Keep the screen on during a trip', '', TOG('wake', 'Keep the screen on during a trip'))
     + ROW('Pop out when I leave the app', APP ? 'During a trip, the next turn stays on screen in a small window' : 'In the DATUM Android app, the next turn stays on screen in a small window during a trip', TOG('pip', 'Pop out when I leave the app'))
     + `</section><section><h3>Android Auto</h3>`
@@ -2668,6 +2955,7 @@ const closeSettings = () => { $('#settings').hidden = true; };
 function applySet(key) {
   saveSet();
   if (key === 'theme') applyTheme();
+  if (key === 'mapStyle') applyMapStyle();
   if (key === 'units') { DATUM.nav.units = SET.units; if (map) updateReadout(); render(); }
   if (key === 'world') { if (SET.world === 'flat' && map && !S.world && map.getZoom() < 2.2) showWorld(); if (SET.world === 'globe' && S.world) enterMap(worldCentre(), 1.8); }
   if (key === 'three' && S.three !== SET.three) set3D(SET.three, false);
@@ -2676,6 +2964,7 @@ function applySet(key) {
   if (key === 'mode' && !S.route && !NAV.on) { S.mode = SET.mode; render(); }
   if (key === 'avoid' && !S.route) S.opts.avoid = { ...SET.avoid };
   if (key === 'voice') { NAV.mute = !SET.voice; $('#nav-mute').textContent = NAV.mute ? 'Voice off' : 'Voice on'; $('#nav-mute').setAttribute('aria-pressed', NAV.mute); if (NAV.mute) try { speechSynthesis.cancel(); } catch {} }
+  if (key === 'reports') repApply();
   if (key === 'pip' && NAV.on) appSay({ trip: true, pip: SET.pip });
   if (key === 'wordFinish' || key === 'popup') { S.pred = null; S.qOpen = false; }
 }
@@ -2711,7 +3000,7 @@ $('#settings').addEventListener('click', (e) => {
   if (t.id === 'set-about') { closeSettings(); openAbout(); return; }
   if (t.id === 'set-reset') {
     const keep = { keepRecent: SET.keepRecent, keepTrips: SET.keepTrips };
-    Object.assign(SET, structuredClone(SET_DEF), keep); for (const k of ['theme', 'units', 'world', 'three', 'terrain', 'sat', 'voice', 'mode', 'avoid']) applySet(k);
+    Object.assign(SET, structuredClone(SET_DEF), keep); for (const k of ['theme', 'units', 'world', 'three', 'terrain', 'sat', 'voice', 'mode', 'avoid', 'mapStyle']) applySet(k);
     toast('Settings reset'); return drawSet();
   }
 });
@@ -2725,7 +3014,7 @@ $('#about-m').addEventListener('click', openAbout);
 $('#about-close').addEventListener('click', () => { $('#about').hidden = true; });
 $('#about').addEventListener('click', (e) => { if (e.target.id === 'about') $('#about').hidden = true; });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { $('#about').hidden = true; closeSettings(); closeCtx(); if (S.measure) stopMeasure(); }
+  if (e.key === 'Escape') { $('#about').hidden = true; $('#mstyle').hidden = true; closeSettings(); closeCtx(); if (S.measure) stopMeasure(); }
   const typing = e.target.closest && e.target.closest('input, textarea, select, [contenteditable]');
   if (e.key === '/' && !typing && !NAV.on && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); S.tab = 'search'; S.card = null; setMarker('sel', null); $('#panel').classList.remove('collapsed'); render(); const q = $('#q'); q && q.focus(); }
 });
@@ -2914,6 +3203,136 @@ fetch('data/world.json').then(r => { if (!r.ok) throw new Error(`world.json retu
   .then(j => { WORLD = decodeWorld(j); drawWorld(); })
   .catch(err => { console.warn('DATUM world view unavailable:', err.message); hideWorld(); });
 
+// ================================================================== TRANSIT, PLACE DETAILS, SPEED LIMITS AND LANES
+// Transit: itineraries from a MOTIS 2 server (CONFIG.transit, js/transit.js), asked only when Transit is the mode.
+// Place details: OpenStreetMap tags read from Overpass (CONFIG.details, js/details.js, js/hours.js) when a place card
+// opens for an OpenStreetMap object; kept in memory for this session. Speed limits: one Valhalla trace_attributes
+// request (CONFIG.trace, js/drive.js) when driving navigation starts on a Valhalla route; lanes come with the route.
+var DET = new Map(), LIM = { route: null, stretches: null, state: '' };
+const hmT = (t) => new Date(t).toLocaleTimeString('en-CA', { hour: '2-digit', minute: '2-digit', hour12: false });
+function transitBtn() { return CONFIG.transit && CONFIG.transit.enabled ? `<button data-mode="transit" aria-pressed="${S.mode === 'transit'}">Transit</button>` : ''; }
+async function routeTransit(from, to, signal, stale) {
+  if (!CONFIG.transit || !CONFIG.transit.enabled) return { error: 'Transit directions are turned off on this site.' };
+  if (S.stops.some(Boolean)) return { error: 'Transit directions go from one place to another. Remove the stops to plan by transit.' };
+  if (navigator.onLine === false) return { error: 'Transit directions need a connection: timetables are not kept on this device.', retry: true };
+  let j;
+  try {
+    const res = await net(DATUM.transit.planURL(CONFIG.transit, from, to, { time: S.opts.depart || Date.now() }), { signal }, 25000);
+    j = await res.json().catch(() => ({}));
+    if (!res.ok) return { error: `The transit service returned ${res.status}${j && j.error ? ': ' + j.error : ''}.`, retry: true };
+  } catch (e) { if (e.name === 'AbortError') throw e; return { error: netMsg(e, 'The transit service could not be reached. Check your connection and try again.'), retry: true }; }
+  if (stale()) return null;
+  const p = DATUM.transit.parsePlan(j), its = p.itineraries.length ? p.itineraries : p.direct;
+  if (!its.length) return { error: 'No public transit trip found for this time. Transit covers the networks that publish open timetables; try another time, or walk, bike or drive.' };
+  const all = its.slice(0, 5).map(it => DATUM.transit.toRoute(it, to.label)), r = all[0];
+  r.alts = all.slice(1); r.walkOnly = !p.itineraries.length;
+  return r;
+}
+const lineBadge = (l) => `<span class="tline" style="--lc:${esc(l.color || 'var(--ink)')};--lt:${esc(l.text || (l.color ? '#fff' : 'var(--card)'))}">${esc(l.name || l.kind)}</span>`;
+function legsStrip(it) {
+  return it.legs.map(l => l.ride ? `${l.name ? `<span class="tkind">${esc(l.kind)}</span>` : ''}${lineBadge(l)}` : `<span class="twalk">${esc(l.kind)} ${Math.max(1, Math.round(l.seconds / 60))}</span>`).join('<span class="tsep" aria-hidden="true">›</span>');
+}
+function transitOutHTML(R0, r) {
+  const all = [R0, ...(R0.alts || [])], it = r.it;
+  const v = S.opts.depart ? departISO() : '';
+  const leave = `<div class="field"><label class="w" for="depart">Leave</label><input id="depart" type="datetime-local" value="${v}" aria-label="Departure time">${S.opts.depart ? '<button class="xbtn" id="depart-now">NOW</button>' : '<span class="label" style="padding-right:8px">Now</span>'}</div>`;
+  const list = `<div class="itins" role="group" aria-label="Transit trips">${all.map((x, k) => { const t = x.it, first = t.legs.find(l => l.ride);
+    return `<button class="itin" data-alt="${k}" aria-pressed="${S.alt === k}"><span class="tt"><b>${hmT(t.start)}–${hmT(t.end)}</b><span>${fmtTime(t.seconds)}</span></span><span class="tl">${legsStrip(t)}</span>`
+      + `<span class="tm">${t.rides ? (t.transfers ? `${t.transfers} transfer${t.transfers > 1 ? 's' : ''}` : 'No transfers') : 'Walk only'} · ${fmtDist(t.walkM)} walking${first ? ` · ${first.late > 0 ? `<b class="late">${first.late} min late</b>` : first.live ? 'on time' : `from ${esc(first.from.name)}`}` : ''}</span></button>`; }).join('')}</div>`;
+  const legs = it.legs.map((l, k) => l.ride
+    ? `<li class="tride" style="--lc:${esc(l.color || 'var(--ink)')}" data-step="${k}"><span class="n">${hmT(l.start)}</span><span class="what">${lineBadge(l)} <b>${esc(l.kind)}</b>${l.headsign ? ` toward ${esc(l.headsign)}` : ''}<br>From ${esc(l.from.name)}${l.from.track ? ` · platform ${esc(l.from.track)}` : ''}<br>${l.stops + 1} stop${l.stops ? 's' : ''} · get off at ${esc(l.to.name)}, ${hmT(l.end)}${l.late > 0 ? ` <b class="late">+${l.late} min</b>` : ''}${l.cancelled ? ' <b class="late">Cancelled</b>' : ''}${l.agency ? `<span class="tag">${esc(l.agency)}</span>` : ''}</span><span class="len">${fmtTime(l.seconds)}</span></li>`
+    : `<li class="twalkleg" data-step="${k}"><span class="n">${hmT(l.start)}</span><span class="what"><span class="turn">${esc(l.kind)}</span>${fmtDist(l.dist)} to ${esc(l.to.name || (S.to ? S.to.label : 'your destination'))}</span><span class="len">${fmtTime(l.seconds)}</span></li>`).join('')
+    + `<li data-step="${it.legs.length}"><span class="n">${hmT(it.end)}</span><span class="what"><span class="turn">Arrive</span>${esc(S.to ? S.to.label : '')}</span><span class="len"></span></li>`;
+  return `<div class="summary"><div><div class="label">Leave ${hmT(it.start)} · transit${R0.walkOnly ? ' (walking is quickest)' : ''}</div><div class="t">${fmtTime(it.seconds)}</div></div><div class="d">Arrive ${hmT(it.end)}<br>${it.transfers} transfer${it.transfers === 1 ? '' : 's'}</div></div>`
+    + `<div class="btnrow"><button class="btn" id="share-route">Share</button></div>` + leave + list + handoffHTML(S.to, S.from)
+    + `<ol class="steps tsteps">${legs}</ol>`
+    + `<p class="note">Timetables from <a href="https://transitous.org" target="_blank" rel="noopener">Transitous</a> (community-run, built from the open timetables transit operators publish), via ${esc(new URL(CONFIG.transit.base).host)}. Times include live delays where the operator shares them. Check with the operator before you rely on a late or last trip.</p>`;
+}
+function transitDraw(r) {
+  if (!map || !map.getSource('route')) return;
+  const on = !!(r && r.engine === 'transit');
+  try {
+    if (!map.getSource('transit')) {
+      if (!on) return;
+      const C = palette(), wid = ['interpolate', ['exponential', 1.55], ['zoom'], 5, 2.2, 11, 3.4, 15, 6, 18, 12];
+      map.addSource('transit', { type: 'geojson', data: EMPTY });
+      const before = map.getLayer('water-name') ? 'water-name' : undefined;
+      map.addLayer({ id: 'transit-walk', type: 'line', source: 'transit', filter: ['!', ['get', 'ride']], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': C['route-case'], 'line-width': 3.2, 'line-dasharray': [0.1, 1.8] } }, before);
+      map.addLayer({ id: 'transit-case', type: 'line', source: 'transit', filter: ['get', 'ride'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': C['route-case'], 'line-width': ['interpolate', ['exponential', 1.55], ['zoom'], 5, 4, 11, 6, 15, 10, 18, 18] } }, before);
+      map.addLayer({ id: 'transit-ride', type: 'line', source: 'transit', filter: ['get', 'ride'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': wid } }, before);
+    }
+    if (on) { map.getSource('route').setData(EMPTY); map.getSource('routeAlt').setData(EMPTY); }
+    const C = on ? palette() : null;
+    map.getSource('transit').setData(on ? { type: 'FeatureCollection', features: r.it.legs.filter(l => l.coords.length > 1).map(l => ({ type: 'Feature', properties: { ride: l.ride, color: l.color || C.route }, geometry: { type: 'LineString', coordinates: l.coords } })) } : EMPTY);
+  } catch (e) { console.warn('DATUM transit layer:', e.message); }
+}
+
+// ---- place details (OpenStreetMap tags through Overpass)
+async function loadDetails(ref, k) {
+  DET.set(k, { loading: true });
+  try {
+    const res = await net(`${CONFIG.details}?data=${encodeURIComponent(DATUM.details.query(ref))}`, {}, 15000);
+    if (!res.ok) throw Object.assign(new Error(res.status === 429 ? 'The place details service is busy. Try again in a minute.' : `The place details service returned ${res.status}.`), { name: 'NetworkError' });
+    const d = DATUM.details.fromOverpass(await res.json(), ref);
+    DET.set(k, d || { none: true });
+  } catch (e) { DET.set(k, { error: netMsg(e, 'Hours and contact details could not be loaded.') }); }
+  if (S.card && S.tab === 'search' && DATUM.details.ref(S.card.osm) && DATUM.details.key(DATUM.details.ref(S.card.osm)) === k) render();
+}
+function placeDetailsRows(c) {
+  const ref = CONFIG.details && DATUM.details.ref(c.osm); if (!ref) return '';
+  const k = DATUM.details.key(ref), d = DET.get(k), edit = `https://www.openstreetmap.org/edit?${ref.type}=${ref.id}`;
+  if (!d) { loadDetails(ref, k); return `<dt>Hours</dt><dd class="det-wait" aria-live="polite">Looking up hours and contact details…</dd>`; }
+  if (d.loading) return `<dt>Hours</dt><dd class="det-wait" aria-live="polite">Looking up hours and contact details…</dd>`;
+  if (d.error) return `<dt>Hours</dt><dd>${esc(d.error)} <button class="copy" data-detretry="${esc(k)}">Try again</button></dd>`;
+  let h = '';
+  if (d.hours) {
+    const p = DATUM.hours.parse(d.hours), now = new Date(), st = DATUM.hours.status(p, now), lab = DATUM.hours.label(st, now);
+    const wk = DATUM.hours.week(p), today = (now.getDay() + 6) % 7;
+    h += `<dt>Hours</dt><dd>${lab ? `<span class="hrs ${st.state}">${esc(lab)}</span>` : `<span class="mono">${esc(d.hours)}</span><span class="tag">as written in OpenStreetMap</span>`}`
+      + (wk.length && !st.always ? `<details class="week"><summary>This week</summary><table>${wk.map(([dn, t], i) => `<tr${i === today ? ' class="today"' : ''}><th>${dn}</th><td>${esc(t)}</td></tr>`).join('')}</table></details>` : '')
+      + (p && p.holidays ? `<span class="tag">Public holidays may differ</span>` : '') + `</dd>`;
+  }
+  if (d.phone && !c.phone) h += `<dt>Phone</dt><dd><a class="mono" href="tel:${esc(d.phone.replace(/[^\d+]/g, ''))}">${esc(d.phone)}</a><button class="copy" data-copy="${esc(d.phone)}">Copy</button></dd>`;
+  if (d.web && !c.web) { let host = d.web; try { host = new URL(d.web).host.replace(/^www\./, ''); } catch {} h += `<dt>Web</dt><dd><a href="${esc(d.web)}" target="_blank" rel="noopener nofollow">${esc(host)}</a></dd>`; }
+  if (d.cuisine) h += `<dt>Cuisine</dt><dd>${esc(d.cuisine)}</dd>`;
+  if (d.wheelchair) h += `<dt>Access</dt><dd>Wheelchair: ${esc(d.wheelchair)}</dd>`;
+  h += `<dt>Edit</dt><dd><a href="${esc(edit)}" target="_blank" rel="noopener">${d.none || !(d.hours || d.phone || d.web) ? 'Add hours and details on OpenStreetMap' : 'Edit on OpenStreetMap'}</a></dd>`;
+  return h;
+}
+
+// ---- speed limits and lane hints (driving navigation on Valhalla routes)
+function limitNoteHTML(r) {
+  if (S.mode !== 'car' || !r) return '';
+  return `<p class="note">${r.engine === 'valhalla' ? 'In navigation, the speed limit of the road you are on shows beside your speed where OpenStreetMap has it, and lane arrows appear before junctions with mapped turn lanes.' : 'Speed limits and lane arrows need a route from Valhalla. This route was computed ' + (r.engine === 'live' ? 'by TomTom' : 'on your device, from map tiles that carry no speed limits or lanes') + ', so navigation shows neither.'}</p>`;
+}
+function loadLimits(r) {
+  if (LIM.ctl) LIM.ctl.abort();
+  LIM = { route: r, stretches: null, state: '' };
+  if (!r || S.mode !== 'car' || r.engine !== 'valhalla' || !CONFIG.trace || navigator.onLine === false) return;
+  const ctl = new AbortController(); LIM.ctl = ctl; LIM.state = 'loading';
+  net(CONFIG.trace, { method: 'POST', body: JSON.stringify(DATUM.drive.traceBody(r.coords)), signal: ctl.signal }, 20000)
+    .then(res => res.ok ? res.json() : Promise.reject(new Error(`trace_attributes returned ${res.status}`)))
+    .then(j => { if (LIM.route !== r) return; LIM.stretches = DATUM.drive.limitsFrom(j, r.coords); LIM.state = 'ok'; })
+    .catch(e => { if (LIM.route === r && e.name !== 'AbortError') LIM.state = 'error'; });
+}
+const LANE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V5M6.5 10.5L12 5l5.5 5.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg>';
+function navExtras(st, speed, ns) {
+  const r = activeRoute(), el = $('#nav-limit'), ln = $('#nav-lanes');
+  if (NAV.on && r && LIM.route !== r && !NAV.busy) loadLimits(r);
+  const along = NAV.tr ? NAV.tr.total - st.remainingM : 0, imp = IMP();
+  const kph = LIM.stretches && !NAV.arrived ? DATUM.drive.limitAt(LIM.stretches, along) : null, v = DATUM.drive.signValue(kph, imp);
+  if (v != null) {
+    const fast = !NAV.sim && DATUM.drive.over(speed, kph, imp);
+    el.hidden = false; el.classList.toggle('over', fast);
+    el.innerHTML = `<b>${v}</b><small>${imp ? 'MPH' : 'KM/H'}</small>`;
+    el.setAttribute('role', 'img'); el.setAttribute('aria-label', `Speed limit ${v} ${imp ? 'miles' : 'kilometres'} per hour${fast ? '. You are over it' : ''}`);
+  } else el.hidden = true;
+  const L = !NAV.arrived && ns && ns.lanes && st.toNext < 1500 ? DATUM.drive.lanes(ns.lanes) : [];
+  ln.hidden = !L.length;
+  ln.setAttribute('aria-label', L.length ? `Lanes: use the ${L.map((l, i) => l.use === 'active' ? i + 1 : null).filter(Boolean).join(', ') || L.map((l, i) => l.use ? i + 1 : null).filter(Boolean).join(', ')} from the left` : '');
+  ln.innerHTML = L.map(l => `<span class="lane ${l.use || 'no'}" title="${esc(l.dirs.join(', '))}">${LANE_SVG.replace('<svg ', `<svg style="transform:rotate(${DATUM.drive.ANGLE[l.show] || 0}deg)" `)}</span>`).join('');
+}
+
 // ================================================================== MY LOCATION + TURN-BY-TURN NAVIGATION
 const NAV = { on: false, sim: false, tr: null, watch: null, timer: null, offN: 0, lastRe: 0, said: new Set(), mute: !SET.voice, follow: true, wake: null, simM: 0, simRate: 5, busy: false, arrived: false };
 let puck = null, locWatch = null;
@@ -2952,6 +3371,7 @@ function startNav(sim) {
   hideWorld(); S.navErr = null; if (!sim) buzz([18, 60, 18]);
   Object.assign(NAV, { on: true, sim: !!sim, tr: new DATUM.nav.Tracker(r), offN: 0, said: new Set(), follow: true, simM: 0, arrived: false, busy: false, lastRe: Date.now(), t0: Date.now(), est: r.seconds, tripKey: null });
   if (!sim && S.from && S.to) { recordTrip(r); NAV.tripKey = tripKey(currentTrip(r)); }
+  loadLimits(r);
   $('#sheet').classList.add('is-nav'); $('#nav-top').hidden = false; $('#nav-bot').hidden = false; $('#nav-center').hidden = true;
   try { if (SET.wake && navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { NAV.wake = w; }).catch(() => {}); } catch {}
   appSay({ trip: true, pip: SET.pip });
@@ -2995,6 +3415,7 @@ function navFix(lon, lat, acc, speed, heading, initial) {
     if (st.toNext <= near && !NAV.said.has(st.next + 'n')) { NAV.said.add(st.next + 'n'); NAV.said.add(st.next + 'f'); speak(ns.type === 'arrive' ? DATUM.nav.say(ns, Math.max(10, st.toNext)) : (ns.say || DATUM.nav.say(ns))); }
     else if (st.toNext <= far && st.toNext > near * 1.6 && !NAV.said.has(st.next + 'f')) { NAV.said.add(st.next + 'f'); speak(DATUM.nav.say(ns.say ? { turn: ns.say.replace(/\.$/, ''), text: '', type: ns.type } : ns, st.toNext)); }
   }
+  repAhead(st);
   if (!NAV.arrived && st.remainingM < 22) { NAV.arrived = true; speak('You have arrived'); if (!NAV.sim) tripMark({ done: { at: Date.now(), sec: Math.round((Date.now() - NAV.t0) / 1000), est: Math.round(NAV.est) } }); if (NAV.timer) { clearInterval(NAV.timer); NAV.timer = null; } }
   navPaint(st, speed);
 }
@@ -3011,6 +3432,7 @@ function navPaint(st, speed) {
   $('#nav-eta').textContent = eta.toLocaleTimeString('en-CA', { hour: '2-digit', minute: '2-digit', hour12: false });
   $('#nav-rem').textContent = `${fmtTime(st.remainingS)} · ${fmtDist(st.remainingM)}`;
   const sp = $('#nav-speed'); if (speed != null && !isNaN(speed) && !NAV.sim) { sp.hidden = false; sp.innerHTML = IMP() ? `${Math.round(speed * 2.23694)}<small>MPH</small>` : `${Math.round(speed * 3.6)}<small>KM/H</small>`; } else sp.hidden = true;
+  navExtras(st, speed, ns);
 }
 function endNav() {
   if (!NAV.on) return;
@@ -3019,7 +3441,7 @@ function endNav() {
   try { if (NAV.wake) NAV.wake.release(); } catch {} NAV.wake = null;
   try { speechSynthesis.cancel(); } catch {}
   appSay({ trip: false }); datumPip(false);
-  $('#sheet').classList.remove('is-nav'); $('#nav-top').hidden = true; $('#nav-bot').hidden = true;
+  $('#sheet').classList.remove('is-nav'); $('#nav-top').hidden = true; $('#nav-bot').hidden = true; $('#nav-limit').hidden = true; $('#nav-lanes').hidden = true;
   if (locWatch == null) setPuck(null);
   if (!S.three) { map.dragRotate.disable(); map.touchZoomRotate.disableRotation(); }
   map.easeTo({ pitch: S.three ? 58 : 0, bearing: S.three ? map.getBearing() : 0, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 500 });
@@ -3100,7 +3522,7 @@ function readURL() {
       if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90) return null;
       return { lat, lon, label: dec(rest.join(',')) || `${lat.toFixed(5)}, ${lon.toFixed(5)}` }; });
     if (eps.length >= 2) { S.from = eps[0]; S.to = eps[eps.length - 1]; S.stops = eps.slice(1, -1).filter(Boolean).slice(0, MAX_STOPS); }
-    if (MODES[get('mode')]) S.mode = get('mode');
+    if (MODES[get('mode')] || (get('mode') === 'transit' && CONFIG.transit.enabled)) S.mode = get('mode');
     for (const k of get('avoid').split(',')) if (k in S.opts.avoid) S.opts.avoid[k] = true;
     S.altWant = Math.max(0, Math.min(2, +get('alt') || 0));
     if (!placed && (S.from || S.to)) { const e0 = S.from || S.to; hideWorld(); map.jumpTo({ center: [e0.lon, e0.lat], zoom: 12 }); }
@@ -3372,7 +3794,7 @@ map.once('load', () => { styleReady = true; updateReadout(); drawTicks(); syncAr
 } // if (map)
 for (const pk of PACKS) packCached(pk).then(c => { if (c) loadPack(pk.id); });
 DARK.addEventListener('change', () => { applyPalette(); drawWorld(); });
-new MutationObserver(() => { applyPalette(); drawWorld(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+new MutationObserver(() => { applyPalette(); drawWorld(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-mapstyle'] });
 MOBILE.addEventListener('change', () => { render(); drawTicks(); drawWorld(); });
 showWorld(); // the flat world map stays when there is no street map (no WebGL)
 if (map && SET.world === 'globe') hideWorld();
@@ -3382,7 +3804,163 @@ if (S.home || S.work || S.saved.length) syncAppPlaces();
 if (map) map.once('load', () => { if (SET.three && !S.three) set3D(true, false); if (SET.terrain && !S.terrain) setTerrain(true, false); if (SET.sat && !S.sat) setSatellite(true); });
 if (map) readURL();
 addEventListener('hashchange', () => { if (location.hash.slice(1) !== urlState()) location.reload(); });
-window.__datum = { S, NAV, SET, SYNC, syncNow, openSettings, goLabel, setLabel, nearSet, OFF, render, removePack, chooseHit, get LOCAL() { return LOCAL; }, bestStopOrder, urlState, reachFrom, setTerrain, startMeasure, openCtx, openSOS, sosRefresh, get map() { return map; }, doSearch, planRoute, loadPack, startNav, endNav, navFix, setTarget, startDownload, pickCatalog, openOffline, activeRoute, CONFIG, showWorld, hideWorld, get worldReady() { return !!WORLD; }, get worldProj() { return worldProj; } };
+// ================================================================== ROAD REPORTS (community, Waze-style; api/reports.mjs)
+// Drivers report police, crashes, hazards, jams, construction and closures; everyone nearby sees
+// them. Fetched only with Settings › Road reports on (default), only for zoom-10 tiles in view or
+// along the active route, every ~2 minutes while the page is visible. No free text, no account:
+// writes carry a random id this install made for itself (localStorage 'datum.install').
+const REP_T = {
+  police: ['Police', 'Police', '<path d="M12 2.8l7.5 3v5.6c0 4.6-3.2 8.2-7.5 9.8-4.3-1.6-7.5-5.2-7.5-9.8V5.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 7.6l1.3 2.7 2.9.3-2.2 2 .6 2.9-2.6-1.5-2.6 1.5.6-2.9-2.2-2 2.9-.3z" fill="currentColor"/>'],
+  crash: ['Crash', 'A crash', '<path d="M12 2.5l1.9 5.2 5.1-2.4-2.4 5.1 5.2 1.6-5.2 1.9 2.4 5.1-5.1-2.4L12 21.5l-1.9-4.9-5.1 2.4 2.4-5.1-5.2-1.9 5.2-1.6L5 5.3l5.1 2.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>'],
+  hazard: ['Hazard', 'A hazard', '<path d="M12 3.2l9 16.3H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9.5v4.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/>'],
+  jam: ['Traffic jam', 'A traffic jam', '<path d="M5.5 19v-5.5l1.8-4.5h9.4l1.8 4.5V19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5.5 19v1.8M18.5 19v1.8M8 3.5h8M9.5 6h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="8.6" cy="16" r="1.1" fill="currentColor"/><circle cx="15.4" cy="16" r="1.1" fill="currentColor"/>'],
+  construction: ['Construction', 'Construction', '<path d="M9.6 3.5h4.8l4 15.5H5.6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.2 9.5h7.6M6.9 14.3h10.2M3.5 19.5h17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'],
+  closure: ['Road closed', 'A road closure', '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7.3 12h9.4" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>'],
+};
+const repSVG = (t) => `<svg viewBox="0 0 24 24" aria-hidden="true">${REP_T[t][2]}</svg>`;
+const REP = { list: new Map(), tiles: new Map(), mk: new Map(), said: new Set(), voted: new Set(), unavail: false, busy: false, open: null, brg: null, moveT: null };
+const repURL = (p = '') => syncURL().replace(/sync$/, 'reports') + p;
+const repInstall = () => { let id = store.get('install', ''); if (!/^[0-9a-f]{32}$/.test(id)) { id = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); store.set('install', id); } return id; };
+const repTimeout = () => (AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined);
+function repTile(lon, lat) {
+  const n = 1024, s = Math.sin(Math.max(-85.05, Math.min(85.05, lat)) * Math.PI / 180), cl = (v) => Math.min(n - 1, Math.max(0, Math.floor(v)));
+  return `10/${cl((((lon + 540) % 360) - 180 + 180) / 360 * n)}/${cl((0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n)}`;
+}
+// the tiles to ask for: the view (when zoomed in enough), and the route ahead while navigating
+function repWanted() {
+  const keys = new Set(); if (!map || S.world) return keys;
+  if (NAV.on && NAV.tr) { const c = NAV.tr.coords; for (let i = NAV.tr.seg; i < c.length && keys.size < 36; i++) keys.add(repTile(c[i][0], c[i][1])); }
+  if (map.getZoom() >= 9) {
+    const b = map.getBounds(), [, x0, y0] = repTile(b.getWest(), b.getNorth()).split('/').map(Number), [, x1, y1] = repTile(b.getEast(), b.getSouth()).split('/').map(Number);
+    if ((x1 - x0 + 1) * (y1 - y0 + 1) <= 16) for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) keys.add(`10/${x}/${y}`);
+  }
+  return keys;
+}
+async function repFetch() {
+  if (!SET.reports || !map || navigator.onLine === false || REP.busy) return repDraw();
+  const now = Date.now(), need = [...repWanted()].filter(k => now - (REP.tiles.get(k) || 0) > 110e3).slice(0, 40);
+  if (!need.length) return repDraw();
+  REP.busy = true;
+  try {
+    const res = await fetch(repURL('?tiles=' + need.join(',')), { signal: repTimeout() });
+    if (res.status === 503) { REP.unavail = true; REP.list.clear(); }
+    else if (res.ok) {
+      const j = await res.json(), got = new Set(need); REP.unavail = false;
+      for (const [id, r] of REP.list) if (got.has(repTile(r.lon, r.lat))) REP.list.delete(id);
+      for (const r of j.reports || []) if (REP_T[r.type]) REP.list.set(r.id, r);
+      for (const k of need) REP.tiles.set(k, now);
+    }
+  } catch (e) { console.warn('DATUM reports:', e.message); }
+  REP.busy = false; repDraw();
+}
+function repDraw() {
+  const now = Date.now(), show = SET.reports && !!map;
+  for (const [id, r] of REP.list) if (r.exp <= now) REP.list.delete(id);
+  for (const [id, m] of REP.mk) if (!show || !REP.list.has(id)) { m.remove(); REP.mk.delete(id); }
+  if (show) for (const r of REP.list.values()) if (!REP.mk.has(r.id)) {
+    const el = document.createElement('button'); el.className = 'rep-mk'; el.dataset.type = r.type; el.dataset.id = r.id;
+    el.setAttribute('aria-label', `${REP_T[r.type][0]} reported`); el.innerHTML = repSVG(r.type);
+    // a tap on a report is not a tap, drag or long-press on the map (the map would otherwise eat the click)
+    for (const t of ['pointerdown', 'mousedown', 'touchstart', 'touchend', 'dblclick']) el.addEventListener(t, (e) => e.stopPropagation(), { passive: true });
+    el.addEventListener('click', (e) => { e.stopPropagation(); repCard(r.id); });
+    REP.mk.set(r.id, new maplibregl.Marker({ element: el }).setLngLat([r.lon, r.lat]).addTo(map));
+  }
+  $('#sheet').classList.toggle('no-rep', !SET.reports || REP.unavail || navigator.onLine === false || !map);
+  if (REP.open && REP.open !== 'pick' && !REP.list.has(REP.open)) repClose();
+}
+function repApply() { if (!SET.reports) { REP.list.clear(); REP.tiles.clear(); repClose(); } repFetch(); }
+const repClose = () => { REP.open = null; $('#rep-sheet').hidden = true; };
+const repAge = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} day${m < 2160 ? '' : 's'} ago`; };
+// where a report goes: your position when it is shown (always while navigating), else the map centre
+function repWhere() {
+  if (S.me && (NAV.on || locWatch != null)) return { ll: [S.me.lon, S.me.lat], me: true, heading: NAV.on ? REP.brg : null };
+  const c = centerLL(); return { ll: [((c[0] + 540) % 360) - 180, c[1]], me: false, heading: null };
+}
+function repPick() {
+  if (!map) return;
+  REP.open = 'pick'; const w = repWhere(), el = $('#rep-sheet');
+  el.innerHTML = `<div class="rep-head"><h3 id="rep-h">Report</h3><button class="xbtn" data-rep="close">CLOSE</button></div>`
+    + `<p class="note">${w.me ? 'At your position' : 'At the centre of the map'}. Drivers nearby see it for a while. No name or account is attached.</p>`
+    + `<div class="rep-grid">${Object.keys(REP_T).map(k => `<button class="rep-big" data-rep-new="${k}" data-type="${k}"><i>${repSVG(k)}</i>${REP_T[k][0]}</button>`).join('')}</div>`;
+  el.hidden = false; el.querySelector('[data-rep-new]').focus();
+}
+function repCard(id) {
+  const r = REP.list.get(id); if (!r) return;
+  REP.open = id; const el = $('#rep-sheet'), from = S.me ? [S.me.lon, S.me.lat] : centerLL(), done = REP.voted.has(id);
+  el.innerHTML = `<div class="rep-head" data-type="${r.type}"><i>${repSVG(r.type)}</i><h3 id="rep-h">${REP_T[r.type][0]}</h3><button class="xbtn" data-rep="close">CLOSE</button></div>`
+    + `<p>Reported ${repAge(r.at)} · ${fmtDist(geoDist(from, [r.lon, r.lat]))} ${S.me ? 'away' : 'from the map centre'}${r.up ? ` · confirmed by ${r.up}` : ''}</p>`
+    + (done ? `<p class="note">Thanks, your answer is in.</p>` : `<div class="btnrow"><button class="btn primary" data-rep-vote="up">Still there</button><button class="btn" data-rep-vote="gone">Not there</button></div>`);
+  el.hidden = false; (el.querySelector('[data-rep-vote]') || el.querySelector('[data-rep]')).focus();
+}
+async function repPost(path, body) {
+  const res = await fetch(repURL(path), { method: 'POST', headers: { 'content-type': 'application/json', 'x-datum-install': repInstall() }, body: JSON.stringify(body), signal: repTimeout() });
+  const j = await res.json().catch(() => ({}));
+  if (res.status === 503) { REP.unavail = true; repDraw(); throw new Error('Road reports are not available on this server yet'); }
+  if (!res.ok) throw new Error(j.error || 'The reports server did not accept that');
+  return j;
+}
+const repFail = (e) => toast(navigator.onLine === false ? 'You are offline: nothing was sent' : e instanceof TypeError || e.name === 'TimeoutError' ? 'Could not reach the reports server' : e.message);
+async function repSend(type) {
+  const w = repWhere(); repClose(); buzz(15);
+  try {
+    const j = await repPost('', { type, lon: +w.ll[0].toFixed(5), lat: +w.ll[1].toFixed(5), ...(w.heading != null && isFinite(w.heading) ? { heading: Math.round(w.heading) % 360 } : {}) });
+    if (j.report) { REP.list.set(j.report.id, j.report); REP.said.add(j.report.id); repDraw(); }
+    toast(j.merged ? `${REP_T[type][0]} was already reported here. Thanks for confirming` : `${REP_T[type][0]} reported. Thanks!`);
+  } catch (e) { repFail(e); }
+}
+async function repVote(id, vote) {
+  REP.voted.add(id); repClose();
+  try {
+    const j = await repPost(`/${encodeURIComponent(id)}/vote`, { vote });
+    if (j.removed) REP.list.delete(id); else if (j.report) REP.list.set(id, j.report);
+    repDraw(); toast(vote === 'up' ? 'Thanks for confirming' : j.removed ? 'Removed from the map. Thanks' : 'Thanks, noted');
+  } catch (e) { REP.voted.delete(id); repFail(e); }
+}
+// During navigation: say a report on the route within ~1 km ahead, once per report.
+function repAhead(st) {
+  REP.brg = st.bearing;
+  if (!SET.reports || NAV.arrived || !REP.list.size) return;
+  const tr = NAV.tr, c = tr.coords, now = Date.now();
+  for (const r of REP.list.values()) {
+    if (REP.said.has(r.id) || r.exp <= now || geoDist(st.pt, [r.lon, r.lat]) > 1100) continue;
+    // nearest point of the route ahead (up to 1.2 km) to the report
+    let best = null; const cl = Math.cos(r.lat * Math.PI / 180);
+    for (let i = st.seg; i < c.length - 1 && tr.cum[i] - st.along < 1200; i++) {
+      const ax = (c[i][0] - r.lon) * cl, ay = c[i][1] - r.lat, dx = (c[i + 1][0] - r.lon) * cl - ax, dy = c[i + 1][1] - r.lat - ay, l2 = dx * dx + dy * dy;
+      const t = l2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l2)) : 0, off = Math.hypot(ax + t * dx, ay + t * dy) * 111320;
+      if (!best || off < best.off) best = { off, along: tr.cum[i] + t * (tr.cum[i + 1] - tr.cum[i]), brg: DATUM.nav.bearing(c[i], c[i + 1]) };
+    }
+    if (!best || best.off > 40) continue;
+    const ahead = best.along - st.along; if (ahead < 25 || ahead > 1000) continue;
+    REP.said.add(r.id);
+    if (r.heading != null && Math.abs(((r.heading - best.brg + 540) % 360) - 180) > 75) continue; // the other side of the road
+    if ('speechSynthesis' in window && speechSynthesis.speaking) { REP.said.delete(r.id); return; } // after the turn prompt
+    speak(`${REP_T[r.type][1]} reported ahead in ${DATUM.nav.sayDist(ahead).replace(/^1 kilometres$/, '1 kilometre')}`);
+    toast(`${REP_T[r.type][0]} ahead · ${fmtDist(ahead)}`);
+    return;
+  }
+}
+$('#rep-fab').addEventListener('click', repPick);
+$('#trep').addEventListener('click', repPick);
+$('#rep-sheet').addEventListener('click', (e) => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.rep === 'close') repClose();
+  else if (t.dataset.repNew) repSend(t.dataset.repNew);
+  else if (t.dataset.repVote && REP.open) repVote(REP.open, t.dataset.repVote);
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#rep-sheet').hidden) repClose(); });
+new ResizeObserver(() => $('#sheet').style.setProperty('--navbot', $('#nav-bot').offsetHeight + 'px')).observe($('#nav-bot'));
+addEventListener('online', () => repFetch()); addEventListener('offline', () => repDraw());
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') repFetch(); });
+setInterval(() => { if (document.visibilityState === 'visible') repFetch(); else repDraw(); }, 120e3);
+if (map) {
+  map.on('moveend', () => { clearTimeout(REP.moveT); REP.moveT = setTimeout(repFetch, 700); });
+  const far = () => map.getContainer().classList.toggle('rep-far', map.getZoom() < 10 && !NAV.on);
+  map.on('zoom', far); far();
+  map.once('load', () => repFetch());
+}
+repFetch();
+window.__datum = { REP, repFetch, repPick, repCard, repTile, S, NAV, SET, SYNC, syncNow, openSettings, goLabel, setLabel, nearSet, OFF, render, removePack, chooseHit, get LOCAL() { return LOCAL; }, bestStopOrder, urlState, reachFrom, setTerrain, startMeasure, openCtx, openSOS, sosRefresh, get map() { return map; }, doSearch, planRoute, loadPack, startNav, endNav, navFix, setTarget, startDownload, pickCatalog, openOffline, activeRoute, CONFIG, showWorld, hideWorld, get worldReady() { return !!WORLD; }, get worldProj() { return worldProj; } };
 })();
 </script>
 </body>

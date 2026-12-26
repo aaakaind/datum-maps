@@ -17,7 +17,7 @@ const ROOT = path.join(__dirname, '..', '..'), ORIGIN = 'https://datum.test';
       const f = path.join(ROOT, u.pathname === '/' ? 'index.html' : u.pathname); return fs.existsSync(f) ? rt.fulfill({ path: f }) : rt.fulfill({ status: 404, body: '' }); });
     const page = await ctx.newPage(); page.errors = []; page.on('pageerror', e => page.errors.push(e.message));
     await page.goto(ORIGIN + '/'); await page.waitForFunction(() => window.__datum && __datum.S);
-    await page.tap('#bn-sos'); await page.waitForSelector('.near');
+    await page.evaluate(() => __datum.openSettings()); await page.tap('#set-sos'); await page.waitForSelector('.near');
     return page;
   };
   const near = (p) => p.evaluate(() => window.sent.filter(m => m.nearby).map(m => m.nearby));
@@ -59,7 +59,7 @@ const ROOT = path.join(__dirname, '..', '..'), ORIGIN = 'https://datum.test';
   assert.deepStrictEqual(await p.evaluate(() => [__datum.S.tab, __datum.S.to.label, __datum.S.to.lat]), ['dirs', 'Sam', 45.4220]);
 
   // the app's errors are shown; "after an hour" switches it off on the page too
-  await p.tap('#bn-sos');
+  await p.evaluate(() => __datum.openSettings()); await p.tap('#set-sos');
   await p.evaluate(() => datumNearby({ on: false, error: 'Turn on Bluetooth first', peers: [] }));
   assert.match(await p.textContent('.near'), /Turn on Bluetooth first/);
   assert.strictEqual(await p.evaluate(() => __datum.S.near.want), true, 'still wanted: turning Bluetooth on and trying again works');

@@ -1,0 +1,3 @@
+# Downloaded data and local settings: never commit.
+.env
+data/

@@ -7,6 +7,10 @@ and the whole phone interface are shared web code, and only the shell is per-pla
 
 This page lists what the iPhone shell has to provide so the same web app runs unchanged.
 
+**Status:** step 1 (below) is implemented in [`ios/`](../ios/README.md), pending its first CI
+build (`.github/workflows/ios.yml`, simulator, unsigned). It was written without a Mac, so
+nothing has been compiled or run on an iPhone yet.
+
 ## 1. The shell: WKWebView serving the bundled site
 
 | Android (`android/app/…`) | iPhone equivalent |
@@ -56,7 +60,7 @@ interface needs to differ.
 
 ## 3. Order of work
 
-1. Shell with the bundled site, location, dark mode and the bridge (a few hundred lines of Swift). The full phone interface works at this point.
+1. Shell with the bundled site, location, dark mode and the bridge (a few hundred lines of Swift). The full phone interface works at this point. **Implemented in `ios/`, pending the first CI build.** Location goes through Core Location (an injected `navigator.geolocation` replacement), since WKWebView has no public geolocation prompt delegate; see `ios/README.md`.
 2. Background guidance: location and audio background modes, a Live Activity for the next turn.
 3. Phones near me over Core Bluetooth.
 4. CarPlay, after Apple grants the entitlement.

@@ -1,0 +1,62 @@
+# Builds the iPhone app (ios/) for the simulator, unsigned, whenever the shell or the web app
+# it bundles changes. This is the only place the Swift is compiled: no signing, no upload.
+name: iOS
+on:
+  pull_request:
+    paths:
+      - "ios/**"
+      - "index.html"
+      - "manifest.webmanifest"
+      - "js/**"
+      - "data/**"
+      - "icons/**"
+      - "packs/ottawa-gatineau/**"
+      - "android/app/src/main/assets/vendor/**"
+      - ".github/workflows/ios.yml"
+  push:
+    branches: [main]
+    paths:
+      - "ios/**"
+      - "index.html"
+      - "manifest.webmanifest"
+      - "js/**"
+      - "data/**"
+      - "icons/**"
+      - "packs/ottawa-gatineau/**"
+      - "android/app/src/main/assets/vendor/**"
+      - ".github/workflows/ios.yml"
+permissions:
+  contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate the Xcode project
+        working-directory: ios
+        run: xcodegen generate
+      - name: Xcode version
+        run: xcodebuild -version
+      - name: Build for the simulator (unsigned)
+        working-directory: ios
+        run: >-
+          xcodebuild build -project DATUM.xcodeproj -scheme DATUM -configuration Debug
+          -sdk iphonesimulator -destination 'generic/platform=iOS Simulator'
+          -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+      - name: Check the bundle
+        working-directory: ios
+        run: |
+          APP=build/Build/Products/Debug-iphonesimulator/DATUM.app
+          for f in web/site/index.html web/site/js/worker.js web/site/data/world.json \
+                   web/site/packs/ottawa-gatineau/roads.json web/vendor/vendor.json web/vendor/fonts/fonts.css; do
+            test -f "$APP/$f" || { echo "missing $f"; exit 1; }
+          done
+          plutil -p "$APP/Info.plist" | grep -E 'CFBundleIdentifier|CFBundleDisplayName|NSLocation|UIBackgroundModes' -A3
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")" = ca.akaind.datum
+          du -sh "$APP"

@@ -24,7 +24,7 @@ const ROOT = path.join(__dirname, '..', '..'), ORIGIN = 'https://datum.test';
   }, jolts);
   // Opening SOS starts a nearby search that redraws the panel when it lands; wait for it, so a
   // press is not measured on a button that is about to be replaced.
-  const toSOS = async () => { await page.tap('#bn-sos'); await page.waitForSelector('#sos-hold');
+  const toSOS = async () => { await page.evaluate(() => __datum.openSettings()); await page.tap('#set-sos'); await page.waitForSelector('#sos-hold');
     await page.waitForFunction(() => !__datum.S.sos.loading); await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); };
 
   await toSOS();

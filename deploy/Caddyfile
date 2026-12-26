@@ -1,0 +1,163 @@
+# DATUM Maps · public entry point for the self-hosted map servers (see deploy/README.md).
+#
+# One HTTPS host (DOMAIN) with one path per service:
+#   /tiles/planet.json            TileJSON           -> go-pmtiles  (tiles:8080)
+#   /tiles/planet/{z}/{x}/{y}.mvt vector tiles       -> go-pmtiles
+#   /fonts/{fontstack}/{range}.pbf label fonts       -> files in ./data/fonts
+#   /search/api, /search/reverse  geocoding          -> Photon      (photon:2322)
+#   /valhalla/route, /isochrone, /sources_to_targets -> Valhalla    (valhalla:8002)
+# Anything else answers 404, so admin or update endpoints of the services are never exposed.
+#
+# Needs a Caddy build with github.com/mholt/caddy-ratelimit (deploy/caddy/Dockerfile).
+# Values in {$NAME:default} come from the environment (deploy/.env).
+{
+	email {$ACME_EMAIL}
+	servers {
+		# Behind a CDN or load balancer, set TRUSTED_PROXIES to its address ranges so
+		# {client_ip} (used for rate limits) is the visitor, not the CDN.
+		trusted_proxies static {$TRUSTED_PROXIES:private_ranges}
+	}
+	# No access log is configured on purpose: search queries and route points are
+	# personal data. Use the metrics endpoint below for monitoring.
+}
+
+(cors) {
+	# Only the app's own origins may read responses from a browser.
+	@cors_ok header_regexp Origin {$CORS_ORIGINS_REGEX:^https://(datum-maps\.vercel\.app|appassets\.androidplatform\.net)$}
+	header @cors_ok {
+		Access-Control-Allow-Origin "{http.request.header.Origin}"
+		Access-Control-Allow-Methods "GET, HEAD, OPTIONS"
+		Access-Control-Allow-Headers "Content-Type, Range, If-None-Match, If-Modified-Since"
+		Access-Control-Max-Age "86400"
+	}
+	header +Vary Origin
+	# CORS preflight. Each service block below answers it before proxying
+	# ("respond @preflight 204"): handle_path blocks run before a site-level respond.
+	@preflight method OPTIONS
+}
+
+{$DOMAIN:localhost} {
+	import cors
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+
+	# ---- vector tiles and TileJSON (go-pmtiles reads ./data/tiles/planet.pmtiles)
+	handle_path /tiles/* {
+		rate_limit {
+			zone tiles {
+				key {client_ip}
+				window 1m
+				events {$RL_TILES_PER_MIN:1500}
+			}
+		}
+		respond @preflight 204
+		@tilejson path *.json
+		reverse_proxy @tilejson tiles:8080 {
+			header_down -Access-Control-Allow-Origin
+			header_down Cache-Control "public, max-age=3600"
+		}
+		reverse_proxy tiles:8080 {
+			header_down -Access-Control-Allow-Origin
+			# A weekly rebuild changes tiles; a day in caches is fine for a basemap.
+			header_down Cache-Control "public, max-age=86400, stale-while-revalidate=604800"
+		}
+	}
+
+	# ---- label fonts (static files from OpenFreeMap's font package)
+	handle_path /fonts/* {
+		rate_limit {
+			zone fonts {
+				key {client_ip}
+				window 1m
+				events {$RL_FONTS_PER_MIN:600}
+			}
+		}
+		respond @preflight 204
+		root * /srv/fonts
+		header Cache-Control "public, max-age=604800, immutable"
+		file_server
+	}
+
+	# ---- geocoding (Photon): search-as-you-type and reverse lookups
+	handle_path /search/* {
+		rate_limit {
+			zone search {
+				key {client_ip}
+				window 1m
+				events {$RL_SEARCH_PER_MIN:120}
+			}
+		}
+		@photon {
+			method GET HEAD
+			path /api /api/ /reverse /reverse/ /status
+		}
+		handle @photon {
+			reverse_proxy photon:2322 {
+				header_down -Access-Control-Allow-Origin
+				# Queries are personal: browsers may reuse an answer, shared caches may not.
+				header_down Cache-Control "private, max-age=300"
+			}
+		}
+		respond @preflight 204
+		respond 404
+	}
+
+	# ---- routing (Valhalla): routes, reachable areas, travel-time matrix
+	handle_path /valhalla/* {
+		rate_limit {
+			zone route {
+				key {client_ip}
+				window 1m
+				events {$RL_ROUTE_PER_MIN:60}
+			}
+			zone matrix {
+				match {
+					path /sources_to_targets /isochrone
+				}
+				key {client_ip}
+				window 1m
+				events {$RL_MATRIX_PER_MIN:20}
+			}
+		}
+		@valhalla {
+			method GET HEAD
+			path /route /isochrone /sources_to_targets /status
+		}
+		handle @valhalla {
+			reverse_proxy valhalla:8002 {
+				header_down -Access-Control-Allow-Origin
+				header_down Cache-Control "no-store"
+				transport http {
+					response_header_timeout 30s
+				}
+			}
+		}
+		respond @preflight 204
+		respond 404
+	}
+
+	handle /healthz {
+		respond "ok" 200
+	}
+
+	handle {
+		respond 404
+	}
+
+	handle_errors 429 {
+		header Retry-After 60
+		respond "Too many requests. Please wait a minute." 429
+	}
+}
+
+# Prometheus metrics for Caddy itself (requests, status codes, latency, rate-limit hits).
+# Published on 127.0.0.1 only by docker-compose.yml; never put this on the public host.
+:9180 {
+	metrics /metrics
+}

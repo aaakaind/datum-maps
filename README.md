@@ -14,6 +14,10 @@ device to use with no connection. No account, no ads, no analytics.
 
 ![Turn-by-turn navigation preview](docs/screenshots/navigation.png)
 
+| Open World | Night Run | 8-Bit | Atlas Quest | Tactical HUD |
+|---|---|---|---|---|
+| ![Open World map style](docs/screenshots/mapstyle-open-world.png) | ![Night Run map style](docs/screenshots/mapstyle-night-run.png) | ![8-Bit map style](docs/screenshots/mapstyle-8-bit.png) | ![Atlas Quest map style](docs/screenshots/mapstyle-atlas-quest.png) | ![Tactical HUD map style](docs/screenshots/mapstyle-tactical-hud.png) |
+
 ## What works in v0.4
 
 | Feature | How it works | Where the request goes |
@@ -23,7 +27,7 @@ device to use with no connection. No account, no ads, no analytics.
 | On-device directions (walk, bike, drive) | A road graph is built **in the browser** from the downloaded tiles, then searched with an edge-based A* with turn and junction costs, alternatives and avoid options (`js/graph.js`, `js/router.js`) | Nothing sent |
 | On-device search | Places, streets, parks and water names collected from the same tiles (`js/search.js`) | Nothing sent |
 | Turn-by-turn navigation | Follows your position along the route, speaks each turn, re-routes when you leave the route; "Preview drive" plays a route back without GPS (`js/nav.js`) | Position stays in the page |
-| Emergency (SOS) tab | Your coordinates in large type, the country's emergency number (its call button is locked against pocket dials: shake the phone, or press and hold the button for 1.5 s, to unlock it; it locks again when you leave SOS), and the nearest hospitals, clinics, pharmacies, police, fire stations, shelters and fuel with one-tap directions. Inside a downloaded area it all works with no connection; elsewhere it asks Photon | Nothing sent inside a downloaded area. "Share position" uses the phone's own share sheet or SMS |
+| Emergency (SOS), opened from Settings | Your coordinates in large type, the country's emergency number (its call button is locked against pocket dials: shake the phone, or press and hold the button for 1.5 s, to unlock it; it locks again when you leave SOS), and the nearest hospitals, clinics, pharmacies, police, fire stations, shelters and fuel with one-tap directions. Inside a downloaded area it all works with no connection; elsewhere it asks Photon | Nothing sent inside a downloaded area. "Share position" uses the phone's own share sheet or SMS |
 | Open in Google Maps / Apple Maps | Links on every place card and route hand the place or trip to another maps app | Opens that app; it needs its own connection |
 | Typical traffic | A time-of-day and day-of-week congestion model by road type (`js/traffic.js`), applied to on-device driving times and to Valhalla driving routes. A model, not a feed | Nothing sent |
 | Best time to leave | For a driving route with typical traffic, a chart of the predicted trip time for departures every 15 minutes over three hours; tap a bar to plan for that time | Nothing sent |
@@ -31,9 +35,11 @@ device to use with no connection. No account, no ads, no analytics.
 | Search anywhere | Photon geocoder, biased to the map centre; falls back to downloaded areas and the city catalog when offline | Photon (komoot public server) |
 | Type-ahead in address fields | In Find, From, To and stop fields the rest of the word being typed shows greyed (Tab, → or a tap takes it, and after a space it offers the next word, such as the street type or the city), up to three whole words or street names sit above the suggestions as chips, and a few places pop up under the field (↑↓ and Enter on a keyboard). Words come from the suggestions on screen, saved and recent places, the region pack and places seen this session (`js/predict.js`). Enter only takes a suggestion that fits what was typed; otherwise it searches the text first | Nothing extra: the words come from searches DATUM already makes |
 | Settings | Gear button (or Settings in the footer): theme (follow the device, light or dark), kilometres or miles (screen and voice), world view (3D globe by default, or the flat Equal Earth map), 3D buildings and terrain on start, type-ahead switches, default travel mode and what to avoid, spoken directions, keeping the screen on, the pop-out window, Android Auto setup, and your data: remember or clear recent searches, saved places and trip history | Nothing: settings stay in the browser (`datum.settings`) |
-| Phones near me, no signal (Android app, SOS tab) | Phones within about 50–100 m share a name, an OK / Need help / SOS status and their position over a Bluetooth Low Energy beacon, with no network, pairing, account or Google services. Others show on the map and in a list with distance; tap one for directions. Off by default; turns itself off after an hour; a new random id each time | Nothing goes over the internet. The beacon is public by design: any DATUM phone in range can read it while it is on |
+| Map styles | Six looks for the map (the app around it keeps its own theme): **Classic** paper and ink (follows light and dark), and five original looks after game genres: **Open World** (sunny city, bold white roads), **Night Run** (neon streets with a glow), **8-Bit** (flat retro colours, square line ends), **Atlas Quest** (fantasy parchment, dashed paths) and **Tactical HUD** (vector lines on a dark grid). Routes keep a contrast of at least 3:1 against the land in every style. Pick one from the layers button (phones) or Settings › Map; the choice is kept | Nothing extra: the same OpenFreeMap tiles and Noto Sans glyphs |
+| Phones near me, no signal (Android app, in SOS) | Phones within about 50–100 m share a name, an OK / Need help / SOS status and their position over a Bluetooth Low Energy beacon, with no network, pairing, account or Google services. Others show on the map and in a list with distance; tap one for directions. Off by default; turns itself off after an hour; a new random id each time | Nothing goes over the internet. The beacon is public by design: any DATUM phone in range can read it while it is on |
 | Satellite photos | Cloud-free Sentinel-2 photos of the whole world under the roads and names (map button or Settings › Map; about 10 m per pixel). Kept on with the setting and in shared links (`layers=satellite`) | Satellite tiles are fetched from EOX (tiles.maps.eox.at) while the layer is on |
 | Sync across devices (Settings › Sync) | Home, Work, saved places and trips, merged between your phone, computer and car. A 26-character sync key is the account (no email or password); link a device by typing it or opening the share link. Removals and later changes win; nothing is lost when two devices change things at once | Only an AES-256-GCM sealed copy goes to `/api/sync` (a Vercel Function with a private Blob store). The server sees an id, a revision and ciphertext. Off by default |
+| Road reports (Waze-style) | Drivers report police, crashes, hazards, traffic jams, construction and road closures with one tap (the Report button on the map, and during navigation). Everyone nearby sees them as symbols on the map; tap one for its age, distance and **Still there** / **Not there**. During navigation a report on the route within about 1 km is spoken once ("Police reported ahead in 600 metres"). Each type has a lifetime (police 1 h, jam 45 min, hazard 2 h, crash 3 h, construction and closures 3 days); "still there" extends it, enough "not there" removes it. No free text. Settings › Directions › Road reports turns it off | `/api/reports` (a Vercel Function with the private Blob store sync uses): the map squares in view or along the route, about every 2 minutes while the app is open. Sending a report or vote adds its type, position, heading and a random per-install id. On by default; off sends nothing |
 | Pop-out during a trip (Android app) | Leave the app while navigating and the next turn stays on screen in a small picture-in-picture window; the app also follows the phone's dark mode live, without restarting a trip | Nothing |
 | Directions anywhere | Valhalla routing with turn-by-turn steps and alternatives, when the trip is not inside one downloaded area | Valhalla on the FOSSGIS public server |
 | World view in the Equal Earth projection | Zoomed out, the world is drawn with d3-geo in Equal Earth, the area-true projection the UN General Assembly backed on 4 September 2026 | DATUM's own site (`data/world.json`) |
@@ -44,9 +50,12 @@ device to use with no connection. No account, no ads, no analytics.
 | Map point menu (right-click, or long-press on touch) | What's here, directions from or to here, add as a stop, reachable from here, measure, share, copy coordinates | Photon to name the point, or the device inside a downloaded area |
 | Multi-stop routes (up to 5 stops) | Each leg goes through the same chain as any route (live traffic, on-device, Valhalla) and the legs are joined; navigation announces each stop and a reroute skips stops already reached | As for each leg |
 | Best stop order | With 2 or more stops, measures the travel time between every pair of points and tries every order of the stops between a fixed start and destination (`js/optimize.js`) | Nothing sent inside one downloaded area; otherwise one Valhalla `sources_to_targets` request; straight lines with no connection |
+| Public transit directions | A **Transit** mode next to Walk, Bike and Drive: up to five trips with leave and arrive times, line badges in each line's colour, platforms, transfers, walking, live delays where the operator shares them, and a later departure under **Leave**. Each leg is drawn on the map on its own (rides in the line colour, walks dotted). Planned from a MOTIS 2 server (`js/transit.js`); one origin and destination, no stops | Transitous (`api.transitous.org`), only when Transit is chosen; `CONFIG.transit` points it at a self-hosted MOTIS or turns the mode off |
+| Place details: hours, phone, website, access | On a place card for an OpenStreetMap place found by search: **Open now · Closes 18:00** (or when it opens next) in the device's time, this week's hours, phone, website, wheelchair access, cuisine and **Edit on OpenStreetMap**. Opening hours are read on the device (`js/hours.js`: days, ranges, lists, overnight and week-wrapping times, `24/7`, `off`; public holidays left out with a note; anything else is shown as written). Map dots that are not OpenStreetMap objects in the tiles get no lookup | Overpass API (`overpass-api.de`): one read of that object's tags per place, kept in memory for the session |
+| Speed limits and lane arrows in driving navigation | On a Valhalla driving route the posted limit of the road you are on shows as a round sign beside your speed, turning red when you are more than 5 km/h (3 mph) over; lane arrows show in the next-turn banner where OpenStreetMap maps turn lanes (`js/drive.js`). Follows the km / miles setting. Routes computed on the device (and TomTom routes) carry neither, and the Directions panel says so | Valhalla on the FOSSGIS server: lanes come with the route (`turn_lanes`); limits from one `trace_attributes` request when navigation starts |
 | Reachable from here | Valhalla isochrones: 5/10/15 min on foot, 10/20/30 min by bike or car, honouring the avoid options | Valhalla (`/isochrone`); needs a connection |
 | Measure distance | Great-circle distance along points you tap, with undo | Nothing sent |
-| Phone layout | Full-screen map with a bottom navigation bar (Explore, Go, Saved, Offline, SOS) and a bottom sheet you drag between three heights; extra map tools fold behind one layers button. In the Android app, Back closes what is on top before leaving | Nothing sent |
+| Phone layout | Full-screen map with a bottom navigation bar (Explore, Go, Saved, Offline) and a bottom sheet you drag between three heights; extra map tools fold behind one layers button. In the Android app, Back closes what is on top before leaving | Nothing sent |
 | Saved lists and notes | Saved places sort into lists (Favourites, Want to go, and your own), each with a note; the Saved tab searches names and notes. Lists sync with the rest when sync is on | Nothing sent |
 | Ideas and problems | Request a feature, report a problem or fix the map from the Saved tab: opens a prefilled issue on the public GitHub tracker, or copies the text | GitHub, only when you press Post |
 | Saved places and recent searches | `localStorage` in this browser; listed on the search home and offered as quick picks in directions | Nothing sent |
@@ -72,8 +81,12 @@ node tests/e2e/nearby.e2e.js    # browser test of Phones near me (app faked); ne
 node tests/e2e/regions.e2e.js   # browser test of several region packs; needs Playwright
 node tests/e2e/satellite.e2e.js # browser test of satellite photos; needs Playwright and the network
 node tests/e2e/sync.e2e.js      # browser test of sync between devices; needs Playwright
+node tests/e2e/reports.e2e.js   # browser test of road reports (server mocked); needs Playwright
 node tests/e2e/shell.e2e.js     # browser test of the phone layout, Saved lists and Back; needs Playwright
 node tests/e2e/places.e2e.js    # browser test of Home and Work; needs Playwright
+node tests/e2e/mapstyle.e2e.js  # browser test of the map styles; needs Playwright and the network
+node tests/e2e/transit.e2e.js   # browser test of transit trips, and of speed limits and lanes in navigation; the map part needs the network for MapLibre
+node tests/e2e/details.e2e.js   # browser test of hours, contact and access on place cards
 node tests/e2e/polish.e2e.js    # browser test of failures (map library, slow search, routing down), diagnostics, motion and accessibility
 ```
 
@@ -120,7 +133,7 @@ tiles (OpenFreeMap publishes the full planet) would lift that.
 
 ![SOS tab with the network off](docs/screenshots/sos.png)
 
-The point of the SOS tab is that it keeps working when the network does not, so
+SOS is opened from Settings › Emergency. The point of it is that it keeps working when the network does not, so
 **download the area you live or travel in before you need it** (SOS → "Download 25 km
 around", or the Offline tab). Then, with no signal at all, the device still has the map,
 your GPS position, the nearest emergency places and routes to them.
@@ -128,7 +141,7 @@ your GPS position, the nearest emergency places and routes to them.
 What it cannot do: it does not contact emergency services for you, and it does not send
 your position anywhere. "Call" opens the phone dialler; "Share position" and "Text it"
 hand a message to the phone's own apps, which need a mobile signal. Emergency numbers are
-built in for about 50 countries; elsewhere it shows 112, which mobile networks in most
+built in for 69 countries, each checked against a government or regulator page (`js/sos-numbers.js`, December 2026); elsewhere it shows 112, which mobile networks in most
 countries connect to the local service. Places come from OpenStreetMap and can be
 missing or out of date.
 
@@ -158,7 +171,7 @@ about what it shows:
 ## Services and swapping them
 
 Every external service is in the `CONFIG` block at the top of the script in
-`index.html` (`tiles`, `glyphs`, `search`, `route`, `isochrone`, `terrain`, `traffic`).
+`index.html` (`tiles`, `glyphs`, `search`, `route`, `isochrone`, `terrain`, `traffic`, `transit`, `details`, `trace`).
 
 - **OpenFreeMap** states it is free for any use, with no API keys and no limits on
   map views; attribution is required.
@@ -167,12 +180,34 @@ Every external service is in the `CONFIG` block at the top of the script in
 - **Valhalla** on the FOSSGIS server: a community-run public instance. Read the
   FOSSGIS terms at <https://www.fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen/>
   before sending real traffic.
+- **Transitous** (`transit`, <https://transitous.org>): a community-run MOTIS server built from open
+  GTFS feeds, run by volunteers with no availability guarantee. The apps it serves today are free and
+  open-source ones (as DATUM is, AGPL); it asks API users to credit Transitous and the feed publishers
+  and to keep traffic reasonable. **Check its current API policy at <https://transitous.org/api/> and
+  ask the project before relying on it for a commercial product**: the page could not be fetched from
+  the build machine, so this note is from the project's guidance as known when it was written. Set
+  `transit.base` to a self-hosted MOTIS (open source, MIT) or `transit.enabled: false` to hide the mode.
+- **Overpass API** on overpass-api.de (`details`): free for any purpose within its usage policy
+  (roughly under 10,000 queries and 1 GB a day per user; <https://dev.overpass-api.de/overpass-doc/en/preface/commons.html>).
+  DATUM asks for one object's tags when a place card opens and keeps the answer for the session.
+  The OpenStreetMap editing API (api.openstreetmap.org) is not used: its usage policy reserves it for
+  editing, not for reading data to display in another app.
+- **Valhalla trace_attributes** (`trace`): the same FOSSGIS server and terms as routing; one request per
+  driving navigation on a Valhalla route.
 - **Terrain Tiles** on AWS Open Data (`terrain`): free to use with attribution
   (<https://github.com/tilezen/joerd/blob/master/docs/attribution.md>); only loaded while terrain is on.
 
-All three are open source (OpenFreeMap, Photon, Valhalla) and can be self-hosted.
-**Before a public launch with real traffic, point `tiles`, `search` and `route` at our
+OpenFreeMap, Photon, Valhalla, MOTIS and Overpass are all open source and can be self-hosted.
+**Before a public launch with real traffic, point `tiles`, `search`, `route`, `transit` and `details` at our
 own instances**; the public servers are not meant to carry another product's load.
+
+To switch servers without editing `index.html`, fill in `config.js` at the site root
+(`tiles`, `glyphs`, `search`, `route`, `isochrone`, `matrix`, `terrain`, `satellite`,
+`operator`; https only). It loads before the main script and is empty by default, so the
+public servers above stay in use until it is filled in. The Android app bundles the same file
+and its native search, routing and Android Auto map read it too. A ready-to-run Docker kit for
+our own tiles, fonts, Photon and Valhalla is in [`deploy/`](deploy/README.md); the options and
+costs are in [docs/SERVERS.md](docs/SERVERS.md).
 
 ## Download catalog
 
@@ -340,3 +375,39 @@ connected to the project (Storage › Create › Blob › Private, or
 `vercel blob create-store datum-sync --access private --yes`). Without one, `/api/sync`
 answers 503 and the app says sync is not set up. Each sync key is one small JSON record:
 `{v, w: sha256(write secret), rev, data, at}`.
+
+## Road reports server
+
+`api/reports.mjs` is a Vercel Function; the rules are in `lib/reports-server.mjs` (unit tests in
+`tests/reports.test.js`). It uses the same **private** Blob store as sync, so once sync works,
+reports work. Without a store it answers 503 and the app hides the Report button and says
+"Not available on this server yet" in Settings.
+
+```
+GET  /api/reports?tiles=10/x/y,10/x/y        active reports in up to 40 zoom-10 tiles
+POST /api/reports {type, lon, lat, heading?} type: police | crash | hazard | jam | construction | closure
+POST /api/reports/<id>/vote {vote: "up" | "gone"}   (vercel.json rewrites it to ?id=<id>&action=vote)
+GET  /api/reports?sweep=1                    daily clean-up, run by Vercel Cron (vercel.json)
+```
+
+- **Storage**: one JSON document per zoom-10 tile, `reports/t/<x>/<y>.json`, written with etags
+  (a write that lost a race reads again and retries), so a client only reads the tiles it needs.
+- **Lifetimes**: police 1 h, jam 45 min, hazard 2 h, crash 3 h, construction and closure 3 days.
+  "Still there" sets the end to a full lifetime from now, never more than 4 h (police), 3 h (jam),
+  8 h (hazard, crash) or 14 days (roadworks) after the first report. A second report of the same
+  type within 150 m (and the same direction) counts as "still there". A report is removed once
+  2 or more "not there" outnumber "still there"; the reporter's own "not there" removes it at once.
+- **No free text.** A note field would need moderation (abuse, phone numbers, names, plates) and
+  translation; type, position and direction carry what a driver needs. A `note` sent is ignored.
+- **Abuse limits without tracking people**: writes carry `x-datum-install`, 32 random hex the app
+  makes once (localStorage `datum.install`). The server stores only `HMAC(salt, utc-day + id)`
+  (a new, unlinkable value each day) to allow 10 reports an hour and 30 a day and 60 votes an hour
+  per install, and `HMAC(salt, report-id + id)` on each report so an install votes once on it.
+  Per tile: 40 new reports and 240 votes an hour, 150 active reports. Positions outside
+  ±180° / ±85.05° and unknown types are rejected; bodies are capped at 512 bytes. IP addresses
+  are never read or stored.
+- **Retention**: an ended report is dropped from every response at once and from storage at the
+  next write to its tile; the daily sweep deletes ended reports, tiles with none left and rate
+  records older than 2 days. Nothing else is kept.
+- **Settings**: `REPORTS_SALT` (optional; without it the salt is derived from the Blob token),
+  `CRON_SECRET` (optional; when set, Vercel Cron sends it and nobody else can start the sweep).
