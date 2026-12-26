@@ -1335,8 +1335,8 @@ document.addEventListener('click', (e) => { const b = e.target.closest && e.targ
 // there; their place search stays on this thread. Several packs can be on the device.
 const OFF = DATUM.offline;
 const PACKS = CONFIG.packs;
-// The Android app carries only the Ottawa pack inside it; the others come from the website when downloaded.
-const IN_APK = location.host === 'appassets.androidplatform.net';
+// The Android and iPhone apps carry only the Ottawa pack inside them; the others come from the website when downloaded.
+const IN_APK = location.host === 'appassets.androidplatform.net' || location.protocol === 'datum-app:';
 const packURL = (pk, f) => (IN_APK && !pk.inApp ? CONFIG.site : '') + pk.base + f + '.json';
 const packById = (id) => PACKS.find(p => p.id === id);
 const packState = (id) => S.packs[id] || (S.packs[id] = { status:'none', loaded:{} });
