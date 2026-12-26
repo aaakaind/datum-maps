@@ -49,6 +49,9 @@ device to use with no connection. No account, no ads, no analytics.
 | Map point menu (right-click, or long-press on touch) | What's here, directions from or to here, add as a stop, reachable from here, measure, share, copy coordinates | Photon to name the point, or the device inside a downloaded area |
 | Multi-stop routes (up to 5 stops) | Each leg goes through the same chain as any route (live traffic, on-device, Valhalla) and the legs are joined; navigation announces each stop and a reroute skips stops already reached | As for each leg |
 | Best stop order | With 2 or more stops, measures the travel time between every pair of points and tries every order of the stops between a fixed start and destination (`js/optimize.js`) | Nothing sent inside one downloaded area; otherwise one Valhalla `sources_to_targets` request; straight lines with no connection |
+| Public transit directions | A **Transit** mode next to Walk, Bike and Drive: up to five trips with leave and arrive times, line badges in each line's colour, platforms, transfers, walking, live delays where the operator shares them, and a later departure under **Leave**. Each leg is drawn on the map on its own (rides in the line colour, walks dotted). Planned from a MOTIS 2 server (`js/transit.js`); one origin and destination, no stops | Transitous (`api.transitous.org`), only when Transit is chosen; `CONFIG.transit` points it at a self-hosted MOTIS or turns the mode off |
+| Place details: hours, phone, website, access | On a place card for an OpenStreetMap place found by search: **Open now · Closes 18:00** (or when it opens next) in the device's time, this week's hours, phone, website, wheelchair access, cuisine and **Edit on OpenStreetMap**. Opening hours are read on the device (`js/hours.js`: days, ranges, lists, overnight and week-wrapping times, `24/7`, `off`; public holidays left out with a note; anything else is shown as written). Map dots that are not OpenStreetMap objects in the tiles get no lookup | Overpass API (`overpass-api.de`): one read of that object's tags per place, kept in memory for the session |
+| Speed limits and lane arrows in driving navigation | On a Valhalla driving route the posted limit of the road you are on shows as a round sign beside your speed, turning red when you are more than 5 km/h (3 mph) over; lane arrows show in the next-turn banner where OpenStreetMap maps turn lanes (`js/drive.js`). Follows the km / miles setting. Routes computed on the device (and TomTom routes) carry neither, and the Directions panel says so | Valhalla on the FOSSGIS server: lanes come with the route (`turn_lanes`); limits from one `trace_attributes` request when navigation starts |
 | Reachable from here | Valhalla isochrones: 5/10/15 min on foot, 10/20/30 min by bike or car, honouring the avoid options | Valhalla (`/isochrone`); needs a connection |
 | Measure distance | Great-circle distance along points you tap, with undo | Nothing sent |
 | Phone layout | Full-screen map with a bottom navigation bar (Explore, Go, Saved, Offline, SOS) and a bottom sheet you drag between three heights; extra map tools fold behind one layers button. In the Android app, Back closes what is on top before leaving | Nothing sent |
@@ -80,6 +83,8 @@ node tests/e2e/sync.e2e.js      # browser test of sync between devices; needs Pl
 node tests/e2e/shell.e2e.js     # browser test of the phone layout, Saved lists and Back; needs Playwright
 node tests/e2e/places.e2e.js    # browser test of Home and Work; needs Playwright
 node tests/e2e/mapstyle.e2e.js  # browser test of the map styles; needs Playwright and the network
+node tests/e2e/transit.e2e.js   # browser test of transit trips, and of speed limits and lanes in navigation; the map part needs the network for MapLibre
+node tests/e2e/details.e2e.js   # browser test of hours, contact and access on place cards
 node tests/e2e/polish.e2e.js    # browser test of failures (map library, slow search, routing down), diagnostics, motion and accessibility
 ```
 
@@ -164,7 +169,7 @@ about what it shows:
 ## Services and swapping them
 
 Every external service is in the `CONFIG` block at the top of the script in
-`index.html` (`tiles`, `glyphs`, `search`, `route`, `isochrone`, `terrain`, `traffic`).
+`index.html` (`tiles`, `glyphs`, `search`, `route`, `isochrone`, `terrain`, `traffic`, `transit`, `details`, `trace`).
 
 - **OpenFreeMap** states it is free for any use, with no API keys and no limits on
   map views; attribution is required.
@@ -173,11 +178,25 @@ Every external service is in the `CONFIG` block at the top of the script in
 - **Valhalla** on the FOSSGIS server: a community-run public instance. Read the
   FOSSGIS terms at <https://www.fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen/>
   before sending real traffic.
+- **Transitous** (`transit`, <https://transitous.org>): a community-run MOTIS server built from open
+  GTFS feeds, run by volunteers with no availability guarantee. The apps it serves today are free and
+  open-source ones (as DATUM is, AGPL); it asks API users to credit Transitous and the feed publishers
+  and to keep traffic reasonable. **Check its current API policy at <https://transitous.org/api/> and
+  ask the project before relying on it for a commercial product**: the page could not be fetched from
+  the build machine, so this note is from the project's guidance as known when it was written. Set
+  `transit.base` to a self-hosted MOTIS (open source, MIT) or `transit.enabled: false` to hide the mode.
+- **Overpass API** on overpass-api.de (`details`): free for any purpose within its usage policy
+  (roughly under 10,000 queries and 1 GB a day per user; <https://dev.overpass-api.de/overpass-doc/en/preface/commons.html>).
+  DATUM asks for one object's tags when a place card opens and keeps the answer for the session.
+  The OpenStreetMap editing API (api.openstreetmap.org) is not used: its usage policy reserves it for
+  editing, not for reading data to display in another app.
+- **Valhalla trace_attributes** (`trace`): the same FOSSGIS server and terms as routing; one request per
+  driving navigation on a Valhalla route.
 - **Terrain Tiles** on AWS Open Data (`terrain`): free to use with attribution
   (<https://github.com/tilezen/joerd/blob/master/docs/attribution.md>); only loaded while terrain is on.
 
-All three are open source (OpenFreeMap, Photon, Valhalla) and can be self-hosted.
-**Before a public launch with real traffic, point `tiles`, `search` and `route` at our
+OpenFreeMap, Photon, Valhalla, MOTIS and Overpass are all open source and can be self-hosted.
+**Before a public launch with real traffic, point `tiles`, `search`, `route`, `transit` and `details` at our
 own instances**; the public servers are not meant to carry another product's load.
 
 ## Download catalog

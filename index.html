@@ -506,6 +506,44 @@ button,a,[role="switch"]{-webkit-tap-highlight-color:transparent}
   .offline-flag{bottom:calc(var(--sheet-h,186px) + var(--bnav-h) + 36px)}
   .toast{top:calc(10px + env(safe-area-inset-top,0px))}
 }
+/* Transit itineraries, place details, speed limit sign and lane arrows */
+.modes{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
+.itins{display:flex;flex-direction:column;gap:6px}
+.itin{display:grid;gap:4px;border:1.5px solid var(--ink);border-radius:14px;background:transparent;padding:8px 12px;cursor:pointer;text-align:left;font-size:13px;color:inherit}
+.itin[aria-pressed="true"]{background:var(--ground);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.itin .tt{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.itin .tt b{font:700 15px/1.2 var(--display);font-variant-numeric:tabular-nums}
+.itin .tt span,.itin .tm{font:500 11px/1.4 var(--mono);color:var(--ink-2);font-variant-numeric:tabular-nums}
+.itin .tl{display:flex;flex-wrap:wrap;align-items:center;gap:3px 4px}
+.tline{display:inline-block;min-width:22px;text-align:center;padding:1px 6px;border-radius:6px;background:var(--lc);color:var(--lt);font:700 12px/1.35 var(--body);border:1px solid var(--ink)}
+.tkind,.twalk{font:500 10.5px/1.3 var(--mono);letter-spacing:.06em;color:var(--ink-2)}
+.tsep{color:var(--ink-2);font-size:12px}
+.late{color:var(--red);font-weight:600}
+.tsteps .n{min-width:36px}
+.tsteps li{grid-template-columns:40px 1fr auto}
+.tsteps li.tride{border-left:5px solid var(--lc);padding-left:6px}
+.tsteps li.twalkleg{border-left:5px dotted var(--rule);padding-left:6px}
+.tsteps .tag,.kv .tag{display:block;font:500 10px/1.5 var(--mono);letter-spacing:.08em;color:var(--ink-2)}
+.hrs{font-weight:600}
+.hrs.open{color:var(--olive)}
+.hrs.closed{color:var(--red)}
+.det-wait{color:var(--ink-2)}
+.kv details.week summary{cursor:pointer;font:500 11px/1.8 var(--mono);color:var(--blue)}
+.kv details.week table{border-collapse:collapse;font:500 12px/1.6 var(--mono);font-variant-numeric:tabular-nums}
+.kv details.week th{text-align:left;padding-right:12px;font-weight:500;color:var(--ink-2)}
+.kv details.week tr.today{font-weight:700}
+.kv details.week tr.today th{color:var(--ink)}
+.nav-spd{display:flex;align-items:center;gap:10px}
+.nav-limit{width:52px;height:52px;border-radius:50%;background:#fff;color:#1C1A17;border:6px solid #C8432B;display:grid;place-items:center;align-content:center;text-align:center;font-variant-numeric:tabular-nums}
+.nav-limit b{font:700 19px/1 var(--display)}
+.nav-limit small{font:600 6.5px/1.2 var(--mono);letter-spacing:.08em}
+.nav-limit.over{background:#C8432B;color:#fff;border-color:#1C1A17;animation:limitpulse 1s ease-in-out infinite alternate}
+@keyframes limitpulse{to{transform:scale(1.08)}}
+.nav-lanes{display:flex;gap:4px;margin-top:8px}
+.nav-lanes .lane{width:30px;height:34px;display:grid;place-items:center;border:1.5px solid currentColor;border-radius:6px;opacity:.38}
+.nav-lanes .lane svg{width:20px;height:20px}
+.nav-lanes .lane.valid{opacity:.75}
+.nav-lanes .lane.active{opacity:1;background:var(--card);color:var(--ink)}
 #tlayers{display:none}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
@@ -604,11 +642,11 @@ html[data-mapstyle="night-run"] #map::after{background:radial-gradient(ellipse a
   <div class="offline-flag" id="offline-flag" hidden>Offline · stored maps only</div>
   <div class="nav-top" id="nav-top" hidden aria-live="polite">
     <div class="nav-arrow" id="nav-arrow"></div>
-    <div><div class="nav-dist" id="nav-dist">—</div><div class="nav-road" id="nav-road"></div><div class="nav-then" id="nav-then"></div></div>
+    <div><div class="nav-dist" id="nav-dist">—</div><div class="nav-road" id="nav-road"></div><div class="nav-then" id="nav-then"></div><div class="nav-lanes" id="nav-lanes" hidden></div></div>
   </div>
   <div class="nav-bot" id="nav-bot" hidden>
     <div><div class="nav-eta" id="nav-eta">—</div><div class="label" id="nav-rem"></div></div>
-    <div class="nav-speed" id="nav-speed" hidden></div>
+    <div class="nav-spd"><div class="nav-limit" id="nav-limit" hidden></div><div class="nav-speed" id="nav-speed" hidden></div></div>
     <div class="btnrow"><button class="btn" id="nav-mute" aria-pressed="false">Voice on</button><button class="btn" id="nav-center" hidden>Re-centre</button><button class="btn primary" id="nav-end">End</button></div>
   </div>
 
@@ -706,6 +744,9 @@ html[data-mapstyle="night-run"] #map::after{background:radial-gradient(ellipse a
           <li>Map tiles load from OpenFreeMap. Like any tile server, it sees your IP address and the area you are viewing.</li>
           <li>Searches go to Photon, komoot's public geocoder, when you type 3 or more characters. Tapping the map sends that point to Photon to look up the nearest address.</li>
           <li>Routes go to Valhalla on the FOSSGIS public server when you ask for directions, and so do the start points of <b>Reachable from here</b> areas.</li>
+          <li>Transit directions, when you choose <b>Transit</b>, send the start, the destination and the departure time to Transitous (api.transitous.org), a community-run public transit router.</li>
+          <li>Opening a place card for an OpenStreetMap place (from search) asks the Overpass API (overpass-api.de) for that one object's tags, for its hours, phone, website, wheelchair access and cuisine. Each place is asked once per session.</li>
+          <li>Starting driving navigation on a route from Valhalla sends the route's shape once more to the same FOSSGIS Valhalla server (trace_attributes) to read the speed limits along it.</li>
           <li>Terrain relief, when you switch it on, loads elevation tiles from the Terrain Tiles dataset on AWS Open Data.</li>
           <li>Home, Work, saved places, recent searches and your trip history are kept in this browser's local storage. In the Android app, Home, Work and saved places are also handed to the app on the same phone so Android Auto can offer them.</li>
           <li>Sync is off unless you turn it on (Settings › Sync). When it is on, Home, Work, saved places and trips are encrypted on your device with AES-256 using a key only your devices hold, and only that sealed copy goes to DATUM's sync server on Vercel. The server cannot read it, and there is no account, email or password. Recent searches and settings are never synced. Clear trips from the Directions tab.</li>
@@ -748,7 +789,9 @@ html[data-mapstyle="night-run"] #map::after{background:radial-gradient(ellipse a
           <li>Satellite view: <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by EOX IT Services GmbH, contains modified Copernicus Sentinel data 2016 &amp; 2017, CC BY 4.0. About 10 m per pixel: good for land, fields and coastlines, not for single houses.</li>
           <li>Map: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a>. Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> under ODbL 1.0.</li>
           <li>Search: <a href="https://github.com/komoot/photon" target="_blank" rel="noopener">Photon</a> by komoot, using OpenStreetMap data.</li>
-          <li>Routing: <a href="https://github.com/valhalla/valhalla" target="_blank" rel="noopener">Valhalla</a>, served by <a href="https://www.fossgis.de" target="_blank" rel="noopener">FOSSGIS e.V.</a>, using OpenStreetMap data.</li>
+          <li>Routing: <a href="https://github.com/valhalla/valhalla" target="_blank" rel="noopener">Valhalla</a>, served by <a href="https://www.fossgis.de" target="_blank" rel="noopener">FOSSGIS e.V.</a>, using OpenStreetMap data, including speed limits and turn lanes.</li>
+          <li>Transit: <a href="https://transitous.org" target="_blank" rel="noopener">Transitous</a>, a community-run <a href="https://github.com/motis-project/motis" target="_blank" rel="noopener">MOTIS</a> server built from open timetables (GTFS) published by transit operators.</li>
+          <li>Place details: OpenStreetMap tags read through the <a href="https://overpass-api.de" target="_blank" rel="noopener">Overpass API</a>; opening hours are read on your device.</li>
           <li>World view: <a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">Natural Earth</a> (public domain), drawn with <a href="https://github.com/d3/d3-geo" target="_blank" rel="noopener">d3-geo</a> (ISC).</li>
           <li>Terrain: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> on AWS Open Data, made by Mapzen from SRTM, GMTED2010, ETOPO1 and other sources (<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">attribution</a>).</li>
           <li>Offline areas: the same OpenFreeMap tiles as the map, © OpenStreetMap contributors (ODbL 1.0). Download catalog: Natural Earth (public domain).</li>
@@ -800,6 +843,10 @@ html[data-mapstyle="night-run"] #map::after{background:radial-gradient(ellipse a
 <script src="js/predict.js"></script>
 <script src="js/sync.js"></script>
 <script src="js/sos-numbers.js"></script>
+<script src="js/hours.js"></script>
+<script src="js/details.js"></script>
+<script src="js/transit.js"></script>
+<script src="js/drive.js"></script>
 <script>
 (() => {
 'use strict';
@@ -821,6 +868,13 @@ const CONFIG = {
   // Live traffic is optional and needs the user's own key (Directions → Options). Nothing is requested without one.
   traffic: { route: 'https://api.tomtom.com/routing/1/calculateRoute', flow: 'https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?tileSize=256&key=', incidents: 'https://api.tomtom.com/traffic/map/4/tile/incidents/s3/{z}/{x}/{y}.png?tileSize=256&key=' },
   site: 'https://datum-maps.vercel.app/',
+  // Public transit (Directions › Transit): any MOTIS 2 server. Transitous is a community-run public instance;
+  // set base to a self-hosted MOTIS before heavy traffic, or enabled:false to hide the mode.
+  transit: { enabled: true, base: 'https://api.transitous.org', plan: '/api/v5/plan' },
+  // Place details (hours, phone, website, wheelchair, cuisine) for OpenStreetMap places: one Overpass read per place opened, kept for the session.
+  details: 'https://overpass-api.de/api/interpreter',
+  // Speed limits during driving navigation on Valhalla routes: one trace_attributes request when navigation starts.
+  trace: 'https://valhalla1.openstreetmap.de/trace_attributes',
   packs: [
     // packs:start (written by tools/build_packs.py --config)
     { id:'ottawa-gatineau', name:'Ottawa–Gatineau', bbox:[-75.74,45.38,-75.65,45.445], base:'packs/ottawa-gatineau/', files:['roads','areas','places'], inApp:true, mb:3.9, places:11487, release:'Overture 2026-09-23.1' },
@@ -908,7 +962,7 @@ const MAX_STOPS = 5;
 // The caller's own signal still cancels it (AbortError, as before); running out of time is a
 // TimeoutError and a failed connection a NetworkError, each with a message fit to show.
 const SERVICE = (u) => {
-  try { const h = new URL(u, location.href).hostname; return /photon/.test(h) ? 'The search service' : /valhalla/.test(h) ? 'The routing service' : /tomtom/.test(h) ? 'The live traffic service' : h; } catch { return 'The service'; }
+  try { const h = new URL(u, location.href).hostname; return /photon/.test(h) ? 'The search service' : /valhalla/.test(h) ? 'The routing service' : /transitous|motis/.test(h) ? 'The transit service' : /overpass/.test(h) ? 'The place details service' : /tomtom/.test(h) ? 'The live traffic service' : h; } catch { return 'The service'; }
 };
 async function net(url, opts = {}, ms = 15000) {
   const ctl = new AbortController(), outer = opts.signal; let timedOut = false;
@@ -943,7 +997,7 @@ for (const w of ['home', 'work']) { const v = store.get(w, null); S[w] = v && Ar
 S.labelAt = Object.assign({ home: 0, work: 0 }, store.get('labelAt', {}));
 S.tomb = store.get('tomb', {});
 const keyOf = (c) => `${(+c.ll[0]).toFixed(5)},${(+c.ll[1]).toFixed(5)}`;
-function slim(c) { return { name: c.name, ll: [+(+c.ll[0]).toFixed(6), +(+c.ll[1]).toFixed(6)], cat: c.cat || '', g: c.g || 'place', addr: c.addr || c.near || '', kind: c.kind === 'pin' ? 'pin' : (c.kind || 'place') }; }
+function slim(c) { return { name: c.name, ll: [+(+c.ll[0]).toFixed(6), +(+c.ll[1]).toFixed(6)], cat: c.cat || '', g: c.g || 'place', addr: c.addr || c.near || '', kind: c.kind === 'pin' ? 'pin' : (c.kind || 'place'), ...(c.osm ? { osm: c.osm } : {}) }; }
 // ---- settings: kept in this browser only
 const SET_DEF = { theme:'auto', units:'metric', world:'globe', three:false, terrain:false, sat:false, wordFinish:true, popup:true,
   mode:'walk', avoid:{ tolls:false, highways:false, ferries:false }, voice:true, wake:true, pip:true, keepRecent:true, keepTrips:true };
@@ -1726,7 +1780,7 @@ function parseTrip(trip) {
     for (const m of leg.maneuvers) {
       const turn = TURN[m.type] || 'Continue';
       steps.push({ turn, text: m.instruction, say: m.verbal_pre_transition_instruction || m.instruction, name: (m.street_names || []).join(' / '), len: (m.length || 0) * 1000, sec: m.time || 0, at: coords[base + m.begin_shape_index], ci: base + m.begin_shape_index,
-        type: m.type >= 4 && m.type <= 6 ? 'arrive' : (m.type === 12 || m.type === 13) ? 'uturn' : m.type <= 3 ? 'depart' : 'turn', mod: modOf(turn) });
+        type: m.type >= 4 && m.type <= 6 ? 'arrive' : (m.type === 12 || m.type === 13) ? 'uturn' : m.type <= 3 ? 'depart' : 'turn', mod: modOf(turn), lanes: m.lanes || null });
       for (const n of (m.street_names || [])) names.set(n, (names.get(n) || 0) + (m.length || 0));
     }
   }
@@ -1739,6 +1793,7 @@ async function routeValhalla(from, to, mode, signal) {
   if (av.tolls) co.use_tolls = 0; if (av.highways) co.use_highways = 0; if (av.ferries) co.use_ferry = 0;
   const body = { locations: [{ lat: from.lat, lon: from.lon }, { lat: to.lat, lon: to.lon }], costing, alternates: 2, directions_options: { units: 'kilometers', language: 'en-US' } };
   if (Object.keys(co).length) body.costing_options = { [costing]: co };
+  if (mode === 'car') body.turn_lanes = true; // lane guidance on each maneuver, where OSM has turn lanes
   if (mode === 'car' && S.opts.depart) body.date_time = { type: 1, value: departISO() };
   const res = await net(`${CONFIG.route}?json=${encodeURIComponent(JSON.stringify(body))}`, { signal }, 25000);
   const j = await res.json().catch(() => ({}));
@@ -1775,6 +1830,7 @@ const coveredOnDevice = (pt) => OFF.covering(pt.lon, pt.lat, S.mode).length > 0 
 const routeEps = (all) => { const l = [S.from, ...S.stops, S.to]; return all ? l : l.filter(Boolean); };
 // One leg, through the same chain as before: live traffic → on-device → Valhalla. null when superseded.
 async function routePair(from, to, signal, stale, offsetSec = 0) {
+  if (S.mode === 'transit') return routeTransit(from, to, signal, stale);
   const online = navigator.onLine !== false, device = coveredOnDevice(from) && coveredOnDevice(to);
   let r = null;
   if (S.mode === 'car' && S.live.key && online) {
@@ -1894,7 +1950,7 @@ async function bestStopOrder() {
 function openTrip(t) {
   if (!t) return;
   clearIso(); S.card = null; setMarker('sel', null);
-  S.mode = MODES[t.mode] ? t.mode : S.mode; S.to = epOf(t.to); S.stops = (t.stops || []).map(epOf).slice(0, MAX_STOPS);
+  S.mode = MODES[t.mode] || (t.mode === 'transit' && CONFIG.transit.enabled) ? t.mode : S.mode; S.to = epOf(t.to); S.stops = (t.stops || []).map(epOf).slice(0, MAX_STOPS);
   S.tab = 'dirs'; S.activeField = null; S.suggest = [];
   if (t.from.label === 'My location' && navigator.geolocation) { S.from = null; render(); fromMyLocation(); return; }
   S.from = epOf(t.from); render(); planRoute();
@@ -1908,6 +1964,7 @@ function syncRoute() {
   map.getSource('routeLink').setData(r && r.link ? { type:'FeatureCollection', features: r.link.map(c => line(c)) } : EMPTY);
   setMarker('a', S.from, 'A', ''); setMarker('b', S.to, 'B', 'b');
   for (let i = 0; i < MAX_STOPS; i++) setMarker('s' + i, S.stops[i], String(i + 1), 'stop');
+  transitDraw(r);
 }
 function fitRoute() {
   const r = activeRoute(); if (!r || !r.coords.length || !map) return;
@@ -1943,7 +2000,7 @@ const markHTML = (it) => ['place','street','area','water'].includes(it.g) || it.
   ? `<span class="sq" style="background:var(${GROUP_TOK[it.g] || '--m-road'})"></span>` : `<span class="dot" style="background:var(${GROUP_TOK[it.g] || '--p-serv'})"></span>`;
 // Hand a place or a trip to another maps app. These open that app or its website and need a connection there.
 function handoffHTML(to, from) {
-  const ll = (p) => `${p.lat.toFixed(6)},${p.lon.toFixed(6)}`, gm = { walk:'walking', bike:'bicycling', car:'driving' }[S.mode], ap = { walk:'w', car:'d' }[S.mode];
+  const ll = (p) => `${p.lat.toFixed(6)},${p.lon.toFixed(6)}`, gm = { walk:'walking', bike:'bicycling', car:'driving', transit:'transit' }[S.mode], ap = { walk:'w', car:'d', transit:'r' }[S.mode];
   const g = from ? `https://www.google.com/maps/dir/?api=1&origin=${ll(from)}&destination=${ll(to)}&travelmode=${gm}` : `https://www.google.com/maps/search/?api=1&query=${ll(to)}`;
   const a = from ? `https://maps.apple.com/?saddr=${ll(from)}&daddr=${ll(to)}${ap ? '&dirflg=' + ap : ''}` : `https://maps.apple.com/?ll=${ll(to)}&q=${encodeURIComponent(to.label || 'Pin')}`;
   return `<div class="handoff"><span class="label">Open in</span><a href="${esc(g)}" target="_blank" rel="noopener">Google Maps</a><a href="${esc(a)}" target="_blank" rel="noopener">Apple Maps</a><a href="geo:${ll(to)}?q=${ll(to)}">Other app</a></div>`;
@@ -2010,6 +2067,7 @@ function cardHTML(c) {
   else if (c.near) rows += `<dt>Near</dt><dd>${esc(c.near)}</dd>`;
   if (c.phone) rows += `<dt>Phone</dt><dd><span class="mono">${esc(c.phone)}</span><button class="copy" data-copy="${esc(c.phone)}">Copy</button></dd>`;
   if (c.web && /^https?:\/\//i.test(c.web)) { let host = c.web; try { host = new URL(c.web).host.replace(/^www\./, ''); } catch {} rows += `<dt>Web</dt><dd><a href="${esc(c.web)}" target="_blank" rel="noopener nofollow">${esc(host)}</a></dd>`; }
+  rows += placeDetailsRows(c);
   rows += `<dt>Coords</dt><dd><span class="mono">${coord}</span><button class="copy" data-copy="${coord}">Copy</button></dd>`;
   const srcLine = c.src === 'pack' ? `Overture places (region pack) · confidence ${c.conf}%` : c.src === 'photon' ? 'OpenStreetMap via Photon' : c.src === 'tiles' ? 'OpenStreetMap map data' : c.src === 'area' || c.src === 'device' ? 'OpenStreetMap map data, from a downloaded area' : c.src === 'gaz' ? 'Natural Earth (offline list)' : '';
   if (srcLine) rows += `<dt>Source</dt><dd>${esc(srcLine)}${c.osm ? ` · <a href="${esc(c.osm)}" target="_blank" rel="noopener">view or edit on OSM</a>` : ''}</dd>`;
@@ -2085,7 +2143,7 @@ function dirsHTML() {
   const fld = (id, lab, ep, stopNo) => `<div class="field"><label for="${id}">${lab}</label>${taInput(id, ep ? ep.label : (S.activeField === id ? S.draft : ''), `autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="${stopNo ? 'Add a stop' : 'Search or tap the map'}"`)}${stopNo ? `<button class="xbtn" data-rmstop="${stopNo - 1}" aria-label="Remove stop ${stopNo}">✕</button>` : ep ? `<button class="xbtn" data-clear="${id}" aria-label="Clear ${lab}">✕</button>` : (id === 'from' && navigator.geolocation ? `<button class="xbtn" id="from-me" aria-label="Start from my location">MY LOCATION</button>` : '')}</div>`;
   const canOrder = S.stops.length >= 2 && S.stops.every(Boolean) && S.from && S.to;
   const addStop = (S.stops.length < MAX_STOPS || canOrder) ? `<div class="trip-act">${S.stops.length < MAX_STOPS ? `<button class="addstop" id="addstop">+ Add stop</button>` : ''}${canOrder ? `<button class="addstop" id="stop-order" ${S.ordering ? 'disabled' : ''}>${S.ordering ? 'Comparing orders…' : '⇄ Best order'}</button>` : ''}</div>` : '';
-  const modes = `<div class="modes" role="group" aria-label="Travel mode">${Object.entries(MODES).map(([k, m]) => `<button data-mode="${k}" aria-pressed="${S.mode === k}">${m.label}</button>`).join('')}</div>`;
+  const modes = `<div class="modes" role="group" aria-label="Travel mode">${Object.entries(MODES).map(([k, m]) => `<button data-mode="${k}" aria-pressed="${S.mode === k}">${m.label}</button>`).join('')}${transitBtn()}</div>`;
   const fields = fld('from', 'From', S.from) + S.stops.map((st, i) => fld('stop' + i, 'Stop', st, i + 1)).join('') + fld('to', 'To', S.to);
   return `<div class="dirs"><div class="dirs-grid"><div class="dirs-fields">${fields}</div><button class="swap" id="swap" aria-label="Reverse the route">⇅</button></div><div class="pop-slot" id="dpop">${dPopHTML()}</div>${addStop}${modes}</div><div class="below" id="dout">${dirsOutHTML()}</div>`;
 }
@@ -2095,6 +2153,7 @@ function dirsOutHTML() {
   if (S.navErr) out += `<div class="err">${esc(S.navErr)}</div>`;
   if (R0 && R0.loading) out += `<p class="busy">${R0.where === 'device' ? 'Finding a route on your device…' : 'Asking the routing service…'}</p>`;
   else if (R0 && R0.error) out += `<div class="err"><span>${esc(R0.error)}</span>${R0.retry ? '<button class="btn sm" id="route-retry">Try again</button>' : ''}</div>`;
+  else if (r && r.engine === 'transit') out += transitOutHTML(R0, r);
   else if (r) {
     const where = r.engine === 'device' ? 'on your device' : r.engine === 'live' ? 'live traffic' : 'by Valhalla';
     const all = [R0, ...(R0.alts || [])];
@@ -2102,7 +2161,7 @@ function dirsOutHTML() {
       + `<div class="btnrow"><button class="btn primary" id="nav-go">Start</button><button class="btn" id="nav-sim">Preview drive</button><button class="btn" id="opts-toggle" aria-expanded="${S.optsOpen}">Options</button><button class="btn" id="share-route">Share</button></div>`
       + (S.optsOpen ? optsHTML() : '')
       + (all.length > 1 ? `<div class="alts" role="group" aria-label="Routes">${all.map((x, k) => `<button class="alt" data-alt="${k}" aria-pressed="${S.alt === k}"><b>${fmtTime(x.seconds)}</b><span>${fmtDist(x.dist)}${x.via ? ` · via ${esc(x.via)}` : ''}</span></button>`).join('')}</div>` : '')
-      + trafficHTML(r) + handoffHTML(S.to, S.from)
+      + trafficHTML(r) + limitNoteHTML(r) + handoffHTML(S.to, S.from)
       + `<ol class="steps">${r.steps.map((s, k) => `<li data-step="${k}"><span class="n">${String(k + 1).padStart(2, '0')}</span><span class="what"><span class="turn">${esc(s.turn)}</span>${esc(s.text)}</span><span class="len">${s.len ? fmtDist(s.len) : ''}</span></li>`).join('')}</ol>`
       + `<p class="note">${r.engine === 'device' ? `Computed on your device from ${esc(R0.areaName || 'a downloaded area')}${R0.level === 'roads' ? ' (roads level: through roads only, so the last streets may be missing)' : ''} in ${R0.ms} ms. Turn costs and junction delays are estimated; turn restrictions are not in the data.` : r.engine === 'live' ? 'Route and live traffic from TomTom.' : 'Route from Valhalla on the FOSSGIS public server, using OpenStreetMap data.'}</p>`;
   } else out += `<p class="note">Choose a start and a destination: search above, or tap the map and use <b>Start from here</b> or <b>Directions here</b>.</p>` + (S.optsOpen ? optsHTML() : `<div class="btnrow"><button class="btn" id="opts-toggle" aria-expanded="false">Options</button></div>`) + (!S.from && !S.to && !S.stops.length ? tripsHTML() : '');
@@ -2480,7 +2539,7 @@ $('#body').addEventListener('click', (e) => {
   if (t.id === 'label-cancel') { S.labelFor = null; render(); return; }
   if (t.id === 'share') { shareLink(S.card.name); return; }
   if (t.id === 'share-route') { shareLink(`Route to ${S.to ? S.to.label : 'destination'}`); return; }
-  if (t.id === 'go-iso') { reachFrom(S.card, S.mode); return; }
+  if (t.id === 'go-iso') { reachFrom(S.card, MODES[S.mode] ? S.mode : 'walk'); return; }
   if (d.isomode) { reachFrom(S.card, d.isomode); return; }
   if (t.id === 'iso-clear') { clearIso(); render(); return; }
   if (t.id === 'go-stop') { S.stops.push(endpointFrom(S.card)); S.card = null; setMarker('sel', null); S.tab = 'dirs'; render(); planRoute(); return; }
@@ -2538,6 +2597,7 @@ $('#body').addEventListener('click', (e) => {
     if (!v) setTrafficOverlay(false); render(); planRoute(false); return;
   }
   if (d.alt != null) { S.alt = +d.alt; syncRoute(); render(); return; }
+  if (d.detretry) { DET.delete(d.detretry); render(); return; }
   if (t.id === 'nav-go') { startNav(false); return; }
   if (t.id === 'nav-sim') { startNav(true); return; }
   if (t.id === 'from-me') { fromMyLocation(); return; }
@@ -3088,6 +3148,136 @@ fetch('data/world.json').then(r => { if (!r.ok) throw new Error(`world.json retu
   .then(j => { WORLD = decodeWorld(j); drawWorld(); })
   .catch(err => { console.warn('DATUM world view unavailable:', err.message); hideWorld(); });
 
+// ================================================================== TRANSIT, PLACE DETAILS, SPEED LIMITS AND LANES
+// Transit: itineraries from a MOTIS 2 server (CONFIG.transit, js/transit.js), asked only when Transit is the mode.
+// Place details: OpenStreetMap tags read from Overpass (CONFIG.details, js/details.js, js/hours.js) when a place card
+// opens for an OpenStreetMap object; kept in memory for this session. Speed limits: one Valhalla trace_attributes
+// request (CONFIG.trace, js/drive.js) when driving navigation starts on a Valhalla route; lanes come with the route.
+var DET = new Map(), LIM = { route: null, stretches: null, state: '' };
+const hmT = (t) => new Date(t).toLocaleTimeString('en-CA', { hour: '2-digit', minute: '2-digit', hour12: false });
+function transitBtn() { return CONFIG.transit && CONFIG.transit.enabled ? `<button data-mode="transit" aria-pressed="${S.mode === 'transit'}">Transit</button>` : ''; }
+async function routeTransit(from, to, signal, stale) {
+  if (!CONFIG.transit || !CONFIG.transit.enabled) return { error: 'Transit directions are turned off on this site.' };
+  if (S.stops.some(Boolean)) return { error: 'Transit directions go from one place to another. Remove the stops to plan by transit.' };
+  if (navigator.onLine === false) return { error: 'Transit directions need a connection: timetables are not kept on this device.', retry: true };
+  let j;
+  try {
+    const res = await net(DATUM.transit.planURL(CONFIG.transit, from, to, { time: S.opts.depart || Date.now() }), { signal }, 25000);
+    j = await res.json().catch(() => ({}));
+    if (!res.ok) return { error: `The transit service returned ${res.status}${j && j.error ? ': ' + j.error : ''}.`, retry: true };
+  } catch (e) { if (e.name === 'AbortError') throw e; return { error: netMsg(e, 'The transit service could not be reached. Check your connection and try again.'), retry: true }; }
+  if (stale()) return null;
+  const p = DATUM.transit.parsePlan(j), its = p.itineraries.length ? p.itineraries : p.direct;
+  if (!its.length) return { error: 'No public transit trip found for this time. Transit covers the networks that publish open timetables; try another time, or walk, bike or drive.' };
+  const all = its.slice(0, 5).map(it => DATUM.transit.toRoute(it, to.label)), r = all[0];
+  r.alts = all.slice(1); r.walkOnly = !p.itineraries.length;
+  return r;
+}
+const lineBadge = (l) => `<span class="tline" style="--lc:${esc(l.color || 'var(--ink)')};--lt:${esc(l.text || (l.color ? '#fff' : 'var(--card)'))}">${esc(l.name || l.kind)}</span>`;
+function legsStrip(it) {
+  return it.legs.map(l => l.ride ? `${l.name ? `<span class="tkind">${esc(l.kind)}</span>` : ''}${lineBadge(l)}` : `<span class="twalk">${esc(l.kind)} ${Math.max(1, Math.round(l.seconds / 60))}</span>`).join('<span class="tsep" aria-hidden="true">›</span>');
+}
+function transitOutHTML(R0, r) {
+  const all = [R0, ...(R0.alts || [])], it = r.it;
+  const v = S.opts.depart ? departISO() : '';
+  const leave = `<div class="field"><label class="w" for="depart">Leave</label><input id="depart" type="datetime-local" value="${v}" aria-label="Departure time">${S.opts.depart ? '<button class="xbtn" id="depart-now">NOW</button>' : '<span class="label" style="padding-right:8px">Now</span>'}</div>`;
+  const list = `<div class="itins" role="group" aria-label="Transit trips">${all.map((x, k) => { const t = x.it, first = t.legs.find(l => l.ride);
+    return `<button class="itin" data-alt="${k}" aria-pressed="${S.alt === k}"><span class="tt"><b>${hmT(t.start)}–${hmT(t.end)}</b><span>${fmtTime(t.seconds)}</span></span><span class="tl">${legsStrip(t)}</span>`
+      + `<span class="tm">${t.rides ? (t.transfers ? `${t.transfers} transfer${t.transfers > 1 ? 's' : ''}` : 'No transfers') : 'Walk only'} · ${fmtDist(t.walkM)} walking${first ? ` · ${first.late > 0 ? `<b class="late">${first.late} min late</b>` : first.live ? 'on time' : `from ${esc(first.from.name)}`}` : ''}</span></button>`; }).join('')}</div>`;
+  const legs = it.legs.map((l, k) => l.ride
+    ? `<li class="tride" style="--lc:${esc(l.color || 'var(--ink)')}" data-step="${k}"><span class="n">${hmT(l.start)}</span><span class="what">${lineBadge(l)} <b>${esc(l.kind)}</b>${l.headsign ? ` toward ${esc(l.headsign)}` : ''}<br>From ${esc(l.from.name)}${l.from.track ? ` · platform ${esc(l.from.track)}` : ''}<br>${l.stops + 1} stop${l.stops ? 's' : ''} · get off at ${esc(l.to.name)}, ${hmT(l.end)}${l.late > 0 ? ` <b class="late">+${l.late} min</b>` : ''}${l.cancelled ? ' <b class="late">Cancelled</b>' : ''}${l.agency ? `<span class="tag">${esc(l.agency)}</span>` : ''}</span><span class="len">${fmtTime(l.seconds)}</span></li>`
+    : `<li class="twalkleg" data-step="${k}"><span class="n">${hmT(l.start)}</span><span class="what"><span class="turn">${esc(l.kind)}</span>${fmtDist(l.dist)} to ${esc(l.to.name || (S.to ? S.to.label : 'your destination'))}</span><span class="len">${fmtTime(l.seconds)}</span></li>`).join('')
+    + `<li data-step="${it.legs.length}"><span class="n">${hmT(it.end)}</span><span class="what"><span class="turn">Arrive</span>${esc(S.to ? S.to.label : '')}</span><span class="len"></span></li>`;
+  return `<div class="summary"><div><div class="label">Leave ${hmT(it.start)} · transit${R0.walkOnly ? ' (walking is quickest)' : ''}</div><div class="t">${fmtTime(it.seconds)}</div></div><div class="d">Arrive ${hmT(it.end)}<br>${it.transfers} transfer${it.transfers === 1 ? '' : 's'}</div></div>`
+    + `<div class="btnrow"><button class="btn" id="share-route">Share</button></div>` + leave + list + handoffHTML(S.to, S.from)
+    + `<ol class="steps tsteps">${legs}</ol>`
+    + `<p class="note">Timetables from <a href="https://transitous.org" target="_blank" rel="noopener">Transitous</a> (community-run, built from the open timetables transit operators publish), via ${esc(new URL(CONFIG.transit.base).host)}. Times include live delays where the operator shares them. Check with the operator before you rely on a late or last trip.</p>`;
+}
+function transitDraw(r) {
+  if (!map || !map.getSource('route')) return;
+  const on = !!(r && r.engine === 'transit');
+  try {
+    if (!map.getSource('transit')) {
+      if (!on) return;
+      const C = palette(), wid = ['interpolate', ['exponential', 1.55], ['zoom'], 5, 2.2, 11, 3.4, 15, 6, 18, 12];
+      map.addSource('transit', { type: 'geojson', data: EMPTY });
+      const before = map.getLayer('water-name') ? 'water-name' : undefined;
+      map.addLayer({ id: 'transit-walk', type: 'line', source: 'transit', filter: ['!', ['get', 'ride']], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': C['route-case'], 'line-width': 3.2, 'line-dasharray': [0.1, 1.8] } }, before);
+      map.addLayer({ id: 'transit-case', type: 'line', source: 'transit', filter: ['get', 'ride'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': C['route-case'], 'line-width': ['interpolate', ['exponential', 1.55], ['zoom'], 5, 4, 11, 6, 15, 10, 18, 18] } }, before);
+      map.addLayer({ id: 'transit-ride', type: 'line', source: 'transit', filter: ['get', 'ride'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': wid } }, before);
+    }
+    if (on) { map.getSource('route').setData(EMPTY); map.getSource('routeAlt').setData(EMPTY); }
+    const C = on ? palette() : null;
+    map.getSource('transit').setData(on ? { type: 'FeatureCollection', features: r.it.legs.filter(l => l.coords.length > 1).map(l => ({ type: 'Feature', properties: { ride: l.ride, color: l.color || C.route }, geometry: { type: 'LineString', coordinates: l.coords } })) } : EMPTY);
+  } catch (e) { console.warn('DATUM transit layer:', e.message); }
+}
+
+// ---- place details (OpenStreetMap tags through Overpass)
+async function loadDetails(ref, k) {
+  DET.set(k, { loading: true });
+  try {
+    const res = await net(`${CONFIG.details}?data=${encodeURIComponent(DATUM.details.query(ref))}`, {}, 15000);
+    if (!res.ok) throw Object.assign(new Error(res.status === 429 ? 'The place details service is busy. Try again in a minute.' : `The place details service returned ${res.status}.`), { name: 'NetworkError' });
+    const d = DATUM.details.fromOverpass(await res.json(), ref);
+    DET.set(k, d || { none: true });
+  } catch (e) { DET.set(k, { error: netMsg(e, 'Hours and contact details could not be loaded.') }); }
+  if (S.card && S.tab === 'search' && DATUM.details.ref(S.card.osm) && DATUM.details.key(DATUM.details.ref(S.card.osm)) === k) render();
+}
+function placeDetailsRows(c) {
+  const ref = CONFIG.details && DATUM.details.ref(c.osm); if (!ref) return '';
+  const k = DATUM.details.key(ref), d = DET.get(k), edit = `https://www.openstreetmap.org/edit?${ref.type}=${ref.id}`;
+  if (!d) { loadDetails(ref, k); return `<dt>Hours</dt><dd class="det-wait" aria-live="polite">Looking up hours and contact details…</dd>`; }
+  if (d.loading) return `<dt>Hours</dt><dd class="det-wait" aria-live="polite">Looking up hours and contact details…</dd>`;
+  if (d.error) return `<dt>Hours</dt><dd>${esc(d.error)} <button class="copy" data-detretry="${esc(k)}">Try again</button></dd>`;
+  let h = '';
+  if (d.hours) {
+    const p = DATUM.hours.parse(d.hours), now = new Date(), st = DATUM.hours.status(p, now), lab = DATUM.hours.label(st, now);
+    const wk = DATUM.hours.week(p), today = (now.getDay() + 6) % 7;
+    h += `<dt>Hours</dt><dd>${lab ? `<span class="hrs ${st.state}">${esc(lab)}</span>` : `<span class="mono">${esc(d.hours)}</span><span class="tag">as written in OpenStreetMap</span>`}`
+      + (wk.length && !st.always ? `<details class="week"><summary>This week</summary><table>${wk.map(([dn, t], i) => `<tr${i === today ? ' class="today"' : ''}><th>${dn}</th><td>${esc(t)}</td></tr>`).join('')}</table></details>` : '')
+      + (p && p.holidays ? `<span class="tag">Public holidays may differ</span>` : '') + `</dd>`;
+  }
+  if (d.phone && !c.phone) h += `<dt>Phone</dt><dd><a class="mono" href="tel:${esc(d.phone.replace(/[^\d+]/g, ''))}">${esc(d.phone)}</a><button class="copy" data-copy="${esc(d.phone)}">Copy</button></dd>`;
+  if (d.web && !c.web) { let host = d.web; try { host = new URL(d.web).host.replace(/^www\./, ''); } catch {} h += `<dt>Web</dt><dd><a href="${esc(d.web)}" target="_blank" rel="noopener nofollow">${esc(host)}</a></dd>`; }
+  if (d.cuisine) h += `<dt>Cuisine</dt><dd>${esc(d.cuisine)}</dd>`;
+  if (d.wheelchair) h += `<dt>Access</dt><dd>Wheelchair: ${esc(d.wheelchair)}</dd>`;
+  h += `<dt>Edit</dt><dd><a href="${esc(edit)}" target="_blank" rel="noopener">${d.none || !(d.hours || d.phone || d.web) ? 'Add hours and details on OpenStreetMap' : 'Edit on OpenStreetMap'}</a></dd>`;
+  return h;
+}
+
+// ---- speed limits and lane hints (driving navigation on Valhalla routes)
+function limitNoteHTML(r) {
+  if (S.mode !== 'car' || !r) return '';
+  return `<p class="note">${r.engine === 'valhalla' ? 'In navigation, the speed limit of the road you are on shows beside your speed where OpenStreetMap has it, and lane arrows appear before junctions with mapped turn lanes.' : 'Speed limits and lane arrows need a route from Valhalla. This route was computed ' + (r.engine === 'live' ? 'by TomTom' : 'on your device, from map tiles that carry no speed limits or lanes') + ', so navigation shows neither.'}</p>`;
+}
+function loadLimits(r) {
+  if (LIM.ctl) LIM.ctl.abort();
+  LIM = { route: r, stretches: null, state: '' };
+  if (!r || S.mode !== 'car' || r.engine !== 'valhalla' || !CONFIG.trace || navigator.onLine === false) return;
+  const ctl = new AbortController(); LIM.ctl = ctl; LIM.state = 'loading';
+  net(CONFIG.trace, { method: 'POST', body: JSON.stringify(DATUM.drive.traceBody(r.coords)), signal: ctl.signal }, 20000)
+    .then(res => res.ok ? res.json() : Promise.reject(new Error(`trace_attributes returned ${res.status}`)))
+    .then(j => { if (LIM.route !== r) return; LIM.stretches = DATUM.drive.limitsFrom(j, r.coords); LIM.state = 'ok'; })
+    .catch(e => { if (LIM.route === r && e.name !== 'AbortError') LIM.state = 'error'; });
+}
+const LANE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V5M6.5 10.5L12 5l5.5 5.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg>';
+function navExtras(st, speed, ns) {
+  const r = activeRoute(), el = $('#nav-limit'), ln = $('#nav-lanes');
+  if (NAV.on && r && LIM.route !== r && !NAV.busy) loadLimits(r);
+  const along = NAV.tr ? NAV.tr.total - st.remainingM : 0, imp = IMP();
+  const kph = LIM.stretches && !NAV.arrived ? DATUM.drive.limitAt(LIM.stretches, along) : null, v = DATUM.drive.signValue(kph, imp);
+  if (v != null) {
+    const fast = !NAV.sim && DATUM.drive.over(speed, kph, imp);
+    el.hidden = false; el.classList.toggle('over', fast);
+    el.innerHTML = `<b>${v}</b><small>${imp ? 'MPH' : 'KM/H'}</small>`;
+    el.setAttribute('role', 'img'); el.setAttribute('aria-label', `Speed limit ${v} ${imp ? 'miles' : 'kilometres'} per hour${fast ? '. You are over it' : ''}`);
+  } else el.hidden = true;
+  const L = !NAV.arrived && ns && ns.lanes && st.toNext < 1500 ? DATUM.drive.lanes(ns.lanes) : [];
+  ln.hidden = !L.length;
+  ln.setAttribute('aria-label', L.length ? `Lanes: use the ${L.map((l, i) => l.use === 'active' ? i + 1 : null).filter(Boolean).join(', ') || L.map((l, i) => l.use ? i + 1 : null).filter(Boolean).join(', ')} from the left` : '');
+  ln.innerHTML = L.map(l => `<span class="lane ${l.use || 'no'}" title="${esc(l.dirs.join(', '))}">${LANE_SVG.replace('<svg ', `<svg style="transform:rotate(${DATUM.drive.ANGLE[l.show] || 0}deg)" `)}</span>`).join('');
+}
+
 // ================================================================== MY LOCATION + TURN-BY-TURN NAVIGATION
 const NAV = { on: false, sim: false, tr: null, watch: null, timer: null, offN: 0, lastRe: 0, said: new Set(), mute: !SET.voice, follow: true, wake: null, simM: 0, simRate: 5, busy: false, arrived: false };
 let puck = null, locWatch = null;
@@ -3126,6 +3316,7 @@ function startNav(sim) {
   hideWorld(); S.navErr = null; if (!sim) buzz([18, 60, 18]);
   Object.assign(NAV, { on: true, sim: !!sim, tr: new DATUM.nav.Tracker(r), offN: 0, said: new Set(), follow: true, simM: 0, arrived: false, busy: false, lastRe: Date.now(), t0: Date.now(), est: r.seconds, tripKey: null });
   if (!sim && S.from && S.to) { recordTrip(r); NAV.tripKey = tripKey(currentTrip(r)); }
+  loadLimits(r);
   $('#sheet').classList.add('is-nav'); $('#nav-top').hidden = false; $('#nav-bot').hidden = false; $('#nav-center').hidden = true;
   try { if (SET.wake && navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { NAV.wake = w; }).catch(() => {}); } catch {}
   appSay({ trip: true, pip: SET.pip });
@@ -3185,6 +3376,7 @@ function navPaint(st, speed) {
   $('#nav-eta').textContent = eta.toLocaleTimeString('en-CA', { hour: '2-digit', minute: '2-digit', hour12: false });
   $('#nav-rem').textContent = `${fmtTime(st.remainingS)} · ${fmtDist(st.remainingM)}`;
   const sp = $('#nav-speed'); if (speed != null && !isNaN(speed) && !NAV.sim) { sp.hidden = false; sp.innerHTML = IMP() ? `${Math.round(speed * 2.23694)}<small>MPH</small>` : `${Math.round(speed * 3.6)}<small>KM/H</small>`; } else sp.hidden = true;
+  navExtras(st, speed, ns);
 }
 function endNav() {
   if (!NAV.on) return;
@@ -3193,7 +3385,7 @@ function endNav() {
   try { if (NAV.wake) NAV.wake.release(); } catch {} NAV.wake = null;
   try { speechSynthesis.cancel(); } catch {}
   appSay({ trip: false }); datumPip(false);
-  $('#sheet').classList.remove('is-nav'); $('#nav-top').hidden = true; $('#nav-bot').hidden = true;
+  $('#sheet').classList.remove('is-nav'); $('#nav-top').hidden = true; $('#nav-bot').hidden = true; $('#nav-limit').hidden = true; $('#nav-lanes').hidden = true;
   if (locWatch == null) setPuck(null);
   if (!S.three) { map.dragRotate.disable(); map.touchZoomRotate.disableRotation(); }
   map.easeTo({ pitch: S.three ? 58 : 0, bearing: S.three ? map.getBearing() : 0, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 500 });
@@ -3274,7 +3466,7 @@ function readURL() {
       if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90) return null;
       return { lat, lon, label: dec(rest.join(',')) || `${lat.toFixed(5)}, ${lon.toFixed(5)}` }; });
     if (eps.length >= 2) { S.from = eps[0]; S.to = eps[eps.length - 1]; S.stops = eps.slice(1, -1).filter(Boolean).slice(0, MAX_STOPS); }
-    if (MODES[get('mode')]) S.mode = get('mode');
+    if (MODES[get('mode')] || (get('mode') === 'transit' && CONFIG.transit.enabled)) S.mode = get('mode');
     for (const k of get('avoid').split(',')) if (k in S.opts.avoid) S.opts.avoid[k] = true;
     S.altWant = Math.max(0, Math.min(2, +get('alt') || 0));
     if (!placed && (S.from || S.to)) { const e0 = S.from || S.to; hideWorld(); map.jumpTo({ center: [e0.lon, e0.lat], zoom: 12 }); }
