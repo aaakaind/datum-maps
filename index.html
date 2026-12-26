@@ -545,6 +545,37 @@ button,a,[role="switch"]{-webkit-tap-highlight-color:transparent}
 .nav-lanes .lane.valid{opacity:.75}
 .nav-lanes .lane.active{opacity:1;background:var(--card);color:var(--ink)}
 #tlayers{display:none}
+/* ---- road reports (community, Waze-style): report button, quick picker, map symbols */
+.rep-fab{display:none;position:absolute;right:14px;bottom:calc(var(--navbot,110px) + 26px);z-index:6;width:58px;height:58px;border-radius:50%;border:2px solid var(--ink);background:var(--ochre);color:#1C1A17;cursor:pointer;place-items:center;box-shadow:var(--lift)}
+.rep-fab svg{width:28px;height:28px}
+.sheet.is-nav .rep-fab{display:grid}
+.sheet.no-rep .rep-fab,.sheet.no-rep #trep,.pip .rep-fab,.pip .rep-sheet,.sheet:not(.is-nav) #panel[data-snap="full"]~.rep-fab{display:none!important}
+.rep-mk{width:34px;height:34px;padding:0;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;cursor:pointer;color:var(--card);background:var(--rep);box-shadow:0 2px 0 var(--ink)}
+.rep-mk svg{width:20px;height:20px}
+.rep-far .rep-mk{display:none}
+.rep-mk,.rep-big i,.rep-head i{--rep:var(--red)}
+[data-type="police"]>i,.rep-mk[data-type="police"]{--rep:var(--blue)}
+[data-type="jam"]>i,.rep-mk[data-type="jam"]{--rep:var(--walnut)}
+[data-type="hazard"]>i,[data-type="construction"]>i,.rep-mk[data-type="hazard"],.rep-mk[data-type="construction"]{--rep:var(--ochre);color:#1C1A17}
+.rep-sheet{position:absolute;left:12px;right:12px;bottom:14px;z-index:8;max-width:480px;margin:0 auto;background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:var(--r-card);padding:12px 14px 14px;box-shadow:var(--lift);display:flex;flex-direction:column;gap:10px;animation:d-rise .2s var(--ease) both}
+.rep-sheet[hidden]{display:none}
+.rep-sheet p{margin:0;font-size:13.5px;line-height:1.45}
+.rep-head{display:flex;align-items:center;gap:10px}
+.rep-head h3{margin:0;flex:1;font:700 19px/1.2 var(--display)}
+.rep-head i,.rep-big i{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--rep);color:var(--card);border:2px solid var(--ink)}
+.rep-head svg,.rep-big svg{width:26px;height:26px}
+.rep-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rep-big{min-height:96px;border:2px solid var(--ink);border-radius:16px;background:var(--ground);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:600 13px/1.15 var(--body);cursor:pointer;padding:8px 4px}
+.rep-big:hover{background:color-mix(in srgb,var(--ochre) 18%,var(--ground))}
+.rep-big:active{transform:translateY(1px)}
+@media (max-width:720px){
+  .rep-fab{display:grid;right:10px;bottom:calc(var(--sheet-h,186px) + var(--bnav-h) + 14px)}
+  .sheet.is-nav .rep-fab{bottom:calc(var(--navbot,110px) + 22px)}
+  #trep{display:none!important}
+  .rep-sheet{bottom:calc(var(--bnav-h) + 8px)}
+  .sheet.is-nav .rep-sheet{bottom:8px}
+}
+.sheet.is-nav .toast{top:auto;bottom:calc(var(--navbot,110px) + 26px)}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
   .btn:hover{transform:none}
@@ -679,6 +710,8 @@ html[data-mapstyle="night-run"] #map::after{background:radial-gradient(ellipse a
     <button data-go="off" id="bn-off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11m-4.5-4.5L12 14.5l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v3.5h16V17" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Offline</button>
     <button data-go="sos" id="bn-sos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9.5 17h-19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9.5v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.2" fill="currentColor"/></svg>SOS</button>
   </nav>
+  <button class="rep-fab" id="rep-fab" aria-label="Report on the road: police, crash, hazard…"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16v11.5h-9.5L5.5 20v-4H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 7.5v4.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="14" r="1.2" fill="currentColor"/></svg></button>
+  <div class="rep-sheet" id="rep-sheet" role="dialog" aria-labelledby="rep-h" hidden></div>
 
   <div class="tools" id="tools">
     <button class="tool" id="tlayers" aria-expanded="false" aria-label="Map layers and tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M3 12.5l9 5 9-5M3 16.5l9 5 9-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
@@ -690,6 +723,7 @@ html[data-mapstyle="night-run"] #map::after{background:radial-gradient(ellipse a
     <button class="tool opt" id="tterrain" aria-pressed="false" aria-label="Toggle terrain relief"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19.5l6.5-11 4 6.5 2.5-3.5 7 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
     <button class="tool opt" id="tsat" aria-pressed="false" aria-label="Toggle satellite photos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 5l5 5M21 19l-5-5M8.5 3.5L3.5 8.5M20.5 15.5L15.5 20.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button class="tool opt" id="tstyle" aria-haspopup="dialog" aria-label="Map style"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.4-1.2-1.6-1.2-2.8 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.5" cy="11" r="1.4" fill="currentColor"/><circle cx="10" cy="7" r="1.4" fill="currentColor"/><circle cx="15" cy="7.2" r="1.4" fill="currentColor"/></svg></button>
+    <button class="tool" id="trep" aria-label="Report on the road: police, crash, hazard…"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16v11.5h-9.5L5.5 20v-4H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 7.5v4.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="14" r="1.2" fill="currentColor"/></svg></button>
     <button class="tool" id="tmeasure" aria-pressed="false" aria-label="Measure distance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16.5L16.5 3l4.5 4.5L7.5 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7.4 12.1l2 2M10.1 9.4l2 2M12.8 6.7l2 2" stroke="currentColor" stroke-width="1.8"/></svg></button>
     <button class="tool opt" id="tset" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button class="tool" id="tinfo" aria-label="About DATUM">i</button>
@@ -750,6 +784,7 @@ html[data-mapstyle="night-run"] #map::after{background:radial-gradient(ellipse a
           <li>Terrain relief, when you switch it on, loads elevation tiles from the Terrain Tiles dataset on AWS Open Data.</li>
           <li>Home, Work, saved places, recent searches and your trip history are kept in this browser's local storage. In the Android app, Home, Work and saved places are also handed to the app on the same phone so Android Auto can offer them.</li>
           <li>Sync is off unless you turn it on (Settings › Sync). When it is on, Home, Work, saved places and trips are encrypted on your device with AES-256 using a key only your devices hold, and only that sealed copy goes to DATUM's sync server on Vercel. The server cannot read it, and there is no account, email or password. Recent searches and settings are never synced. Clear trips from the Directions tab.</li>
+          <li>Road reports (Settings › Directions › Road reports, on by default; off sends nothing). While on, the app asks DATUM's reports server on Vercel for reports in the map squares you are viewing or driving through (each about 40 km across), every two minutes while the app is open. When you send a report or answer Still there / Not there, the type, the position (your position, or the map centre if your location is off) and your direction of travel are sent, with a random id this install made for itself. There is no free text and no account; the server never stores IP addresses or that id, only a salted hash of it that changes every day, used to limit how many reports one device can send. Reports disappear when they expire (45 minutes for a jam up to 3 days for roadworks, or when drivers say they are gone) and are deleted from the server within a day after that.</li>
           <li>Phones near me (SOS tab, Android app) is off unless you turn it on. While on, your chosen name, status and position are broadcast over Bluetooth to DATUM phones within range, with a random id that changes each time; it turns off after an hour. Nothing is sent over the internet.</li>
           <li>The address bar holds the view, place or route you are looking at, so a link you copy or share opens the same thing. That link is only sent where you send it.</li>
           <li>Inside a downloaded area, search and routing run on your device and nothing is sent. Downloading an area fetches its map tiles from OpenFreeMap, and label fonts from the same server.</li>
@@ -1000,7 +1035,7 @@ const keyOf = (c) => `${(+c.ll[0]).toFixed(5)},${(+c.ll[1]).toFixed(5)}`;
 function slim(c) { return { name: c.name, ll: [+(+c.ll[0]).toFixed(6), +(+c.ll[1]).toFixed(6)], cat: c.cat || '', g: c.g || 'place', addr: c.addr || c.near || '', kind: c.kind === 'pin' ? 'pin' : (c.kind || 'place'), ...(c.osm ? { osm: c.osm } : {}) }; }
 // ---- settings: kept in this browser only
 const SET_DEF = { theme:'auto', units:'metric', world:'globe', three:false, terrain:false, sat:false, wordFinish:true, popup:true,
-  mode:'walk', avoid:{ tolls:false, highways:false, ferries:false }, voice:true, wake:true, pip:true, keepRecent:true, keepTrips:true };
+  mode:'walk', avoid:{ tolls:false, highways:false, ferries:false }, voice:true, reports:true, wake:true, pip:true, keepRecent:true, keepTrips:true };
 const SET = Object.assign({}, SET_DEF, store.get('settings', {}));
 SET.avoid = Object.assign({}, SET_DEF.avoid, SET.avoid);
 const saveSet = () => store.set('settings', SET);
@@ -2739,6 +2774,7 @@ $('#fb-copy').addEventListener('click', (e) => { const t = fbText(); copyText(`$
 window.datumBack = () => {
   for (const id of ['mstyle', 'fb', 'settings', 'about']) { const el = document.getElementById(id); if (el && !el.hidden) { el.hidden = true; return true; } }
   const ctx = $('#ctx'); if (ctx && !ctx.hidden) { ctx.hidden = true; return true; }
+  if (!$('#rep-sheet').hidden) { repClose(); return true; }
   if ($('#tools').classList.contains('open')) { $('#tlayers').click(); return true; }
   if (NAV.on) { toast('Tap End to stop navigation'); return true; }
   if (S.tab === 'search' && S.card) { clearIso(); S.card = null; setMarker('sel', null); render(); return true; }
@@ -2876,6 +2912,7 @@ function setHTML() {
     + ROW('Travel by', 'Used for new directions', SEG('mode', Object.entries(MODES).map(([k, m]) => [k, m.label]), 'Default travel mode'))
     + `<div style="display:flex;flex-direction:column;gap:8px"><span>Avoid by default</span>${avoid}</div>`
     + ROW('Spoken directions', '', TOG('voice', 'Spoken directions'))
+    + ROW('Road reports', REP.unavail ? 'Not available on this server yet' : 'See and send police, crash, hazard, jam, construction and closure reports from drivers nearby. Off: no report requests at all', TOG('reports', 'Road reports'))
     + ROW('Keep the screen on during a trip', '', TOG('wake', 'Keep the screen on during a trip'))
     + ROW('Pop out when I leave the app', APP ? 'During a trip, the next turn stays on screen in a small window' : 'In the DATUM Android app, the next turn stays on screen in a small window during a trip', TOG('pip', 'Pop out when I leave the app'))
     + `</section><section><h3>Android Auto</h3>`
@@ -2910,6 +2947,7 @@ function applySet(key) {
   if (key === 'mode' && !S.route && !NAV.on) { S.mode = SET.mode; render(); }
   if (key === 'avoid' && !S.route) S.opts.avoid = { ...SET.avoid };
   if (key === 'voice') { NAV.mute = !SET.voice; $('#nav-mute').textContent = NAV.mute ? 'Voice off' : 'Voice on'; $('#nav-mute').setAttribute('aria-pressed', NAV.mute); if (NAV.mute) try { speechSynthesis.cancel(); } catch {} }
+  if (key === 'reports') repApply();
   if (key === 'pip' && NAV.on) appSay({ trip: true, pip: SET.pip });
   if (key === 'wordFinish' || key === 'popup') { S.pred = null; S.qOpen = false; }
 }
@@ -3360,6 +3398,7 @@ function navFix(lon, lat, acc, speed, heading, initial) {
     if (st.toNext <= near && !NAV.said.has(st.next + 'n')) { NAV.said.add(st.next + 'n'); NAV.said.add(st.next + 'f'); speak(ns.type === 'arrive' ? DATUM.nav.say(ns, Math.max(10, st.toNext)) : (ns.say || DATUM.nav.say(ns))); }
     else if (st.toNext <= far && st.toNext > near * 1.6 && !NAV.said.has(st.next + 'f')) { NAV.said.add(st.next + 'f'); speak(DATUM.nav.say(ns.say ? { turn: ns.say.replace(/\.$/, ''), text: '', type: ns.type } : ns, st.toNext)); }
   }
+  repAhead(st);
   if (!NAV.arrived && st.remainingM < 22) { NAV.arrived = true; speak('You have arrived'); if (!NAV.sim) tripMark({ done: { at: Date.now(), sec: Math.round((Date.now() - NAV.t0) / 1000), est: Math.round(NAV.est) } }); if (NAV.timer) { clearInterval(NAV.timer); NAV.timer = null; } }
   navPaint(st, speed);
 }
@@ -3748,7 +3787,163 @@ if (S.home || S.work || S.saved.length) syncAppPlaces();
 if (map) map.once('load', () => { if (SET.three && !S.three) set3D(true, false); if (SET.terrain && !S.terrain) setTerrain(true, false); if (SET.sat && !S.sat) setSatellite(true); });
 if (map) readURL();
 addEventListener('hashchange', () => { if (location.hash.slice(1) !== urlState()) location.reload(); });
-window.__datum = { S, NAV, SET, SYNC, syncNow, openSettings, goLabel, setLabel, nearSet, OFF, render, removePack, chooseHit, get LOCAL() { return LOCAL; }, bestStopOrder, urlState, reachFrom, setTerrain, startMeasure, openCtx, openSOS, sosRefresh, get map() { return map; }, doSearch, planRoute, loadPack, startNav, endNav, navFix, setTarget, startDownload, pickCatalog, openOffline, activeRoute, CONFIG, showWorld, hideWorld, get worldReady() { return !!WORLD; }, get worldProj() { return worldProj; } };
+// ================================================================== ROAD REPORTS (community, Waze-style; api/reports.mjs)
+// Drivers report police, crashes, hazards, jams, construction and closures; everyone nearby sees
+// them. Fetched only with Settings › Road reports on (default), only for zoom-10 tiles in view or
+// along the active route, every ~2 minutes while the page is visible. No free text, no account:
+// writes carry a random id this install made for itself (localStorage 'datum.install').
+const REP_T = {
+  police: ['Police', 'Police', '<path d="M12 2.8l7.5 3v5.6c0 4.6-3.2 8.2-7.5 9.8-4.3-1.6-7.5-5.2-7.5-9.8V5.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 7.6l1.3 2.7 2.9.3-2.2 2 .6 2.9-2.6-1.5-2.6 1.5.6-2.9-2.2-2 2.9-.3z" fill="currentColor"/>'],
+  crash: ['Crash', 'A crash', '<path d="M12 2.5l1.9 5.2 5.1-2.4-2.4 5.1 5.2 1.6-5.2 1.9 2.4 5.1-5.1-2.4L12 21.5l-1.9-4.9-5.1 2.4 2.4-5.1-5.2-1.9 5.2-1.6L5 5.3l5.1 2.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>'],
+  hazard: ['Hazard', 'A hazard', '<path d="M12 3.2l9 16.3H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9.5v4.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/>'],
+  jam: ['Traffic jam', 'A traffic jam', '<path d="M5.5 19v-5.5l1.8-4.5h9.4l1.8 4.5V19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5.5 19v1.8M18.5 19v1.8M8 3.5h8M9.5 6h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="8.6" cy="16" r="1.1" fill="currentColor"/><circle cx="15.4" cy="16" r="1.1" fill="currentColor"/>'],
+  construction: ['Construction', 'Construction', '<path d="M9.6 3.5h4.8l4 15.5H5.6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.2 9.5h7.6M6.9 14.3h10.2M3.5 19.5h17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'],
+  closure: ['Road closed', 'A road closure', '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7.3 12h9.4" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>'],
+};
+const repSVG = (t) => `<svg viewBox="0 0 24 24" aria-hidden="true">${REP_T[t][2]}</svg>`;
+const REP = { list: new Map(), tiles: new Map(), mk: new Map(), said: new Set(), voted: new Set(), unavail: false, busy: false, open: null, brg: null, moveT: null };
+const repURL = (p = '') => syncURL().replace(/sync$/, 'reports') + p;
+const repInstall = () => { let id = store.get('install', ''); if (!/^[0-9a-f]{32}$/.test(id)) { id = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); store.set('install', id); } return id; };
+const repTimeout = () => (AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined);
+function repTile(lon, lat) {
+  const n = 1024, s = Math.sin(Math.max(-85.05, Math.min(85.05, lat)) * Math.PI / 180), cl = (v) => Math.min(n - 1, Math.max(0, Math.floor(v)));
+  return `10/${cl((((lon + 540) % 360) - 180 + 180) / 360 * n)}/${cl((0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n)}`;
+}
+// the tiles to ask for: the view (when zoomed in enough), and the route ahead while navigating
+function repWanted() {
+  const keys = new Set(); if (!map || S.world) return keys;
+  if (NAV.on && NAV.tr) { const c = NAV.tr.coords; for (let i = NAV.tr.seg; i < c.length && keys.size < 36; i++) keys.add(repTile(c[i][0], c[i][1])); }
+  if (map.getZoom() >= 9) {
+    const b = map.getBounds(), [, x0, y0] = repTile(b.getWest(), b.getNorth()).split('/').map(Number), [, x1, y1] = repTile(b.getEast(), b.getSouth()).split('/').map(Number);
+    if ((x1 - x0 + 1) * (y1 - y0 + 1) <= 16) for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) keys.add(`10/${x}/${y}`);
+  }
+  return keys;
+}
+async function repFetch() {
+  if (!SET.reports || !map || navigator.onLine === false || REP.busy) return repDraw();
+  const now = Date.now(), need = [...repWanted()].filter(k => now - (REP.tiles.get(k) || 0) > 110e3).slice(0, 40);
+  if (!need.length) return repDraw();
+  REP.busy = true;
+  try {
+    const res = await fetch(repURL('?tiles=' + need.join(',')), { signal: repTimeout() });
+    if (res.status === 503) { REP.unavail = true; REP.list.clear(); }
+    else if (res.ok) {
+      const j = await res.json(), got = new Set(need); REP.unavail = false;
+      for (const [id, r] of REP.list) if (got.has(repTile(r.lon, r.lat))) REP.list.delete(id);
+      for (const r of j.reports || []) if (REP_T[r.type]) REP.list.set(r.id, r);
+      for (const k of need) REP.tiles.set(k, now);
+    }
+  } catch (e) { console.warn('DATUM reports:', e.message); }
+  REP.busy = false; repDraw();
+}
+function repDraw() {
+  const now = Date.now(), show = SET.reports && !!map;
+  for (const [id, r] of REP.list) if (r.exp <= now) REP.list.delete(id);
+  for (const [id, m] of REP.mk) if (!show || !REP.list.has(id)) { m.remove(); REP.mk.delete(id); }
+  if (show) for (const r of REP.list.values()) if (!REP.mk.has(r.id)) {
+    const el = document.createElement('button'); el.className = 'rep-mk'; el.dataset.type = r.type; el.dataset.id = r.id;
+    el.setAttribute('aria-label', `${REP_T[r.type][0]} reported`); el.innerHTML = repSVG(r.type);
+    // a tap on a report is not a tap, drag or long-press on the map (the map would otherwise eat the click)
+    for (const t of ['pointerdown', 'mousedown', 'touchstart', 'touchend', 'dblclick']) el.addEventListener(t, (e) => e.stopPropagation(), { passive: true });
+    el.addEventListener('click', (e) => { e.stopPropagation(); repCard(r.id); });
+    REP.mk.set(r.id, new maplibregl.Marker({ element: el }).setLngLat([r.lon, r.lat]).addTo(map));
+  }
+  $('#sheet').classList.toggle('no-rep', !SET.reports || REP.unavail || navigator.onLine === false || !map);
+  if (REP.open && REP.open !== 'pick' && !REP.list.has(REP.open)) repClose();
+}
+function repApply() { if (!SET.reports) { REP.list.clear(); REP.tiles.clear(); repClose(); } repFetch(); }
+const repClose = () => { REP.open = null; $('#rep-sheet').hidden = true; };
+const repAge = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} day${m < 2160 ? '' : 's'} ago`; };
+// where a report goes: your position when it is shown (always while navigating), else the map centre
+function repWhere() {
+  if (S.me && (NAV.on || locWatch != null)) return { ll: [S.me.lon, S.me.lat], me: true, heading: NAV.on ? REP.brg : null };
+  const c = centerLL(); return { ll: [((c[0] + 540) % 360) - 180, c[1]], me: false, heading: null };
+}
+function repPick() {
+  if (!map) return;
+  REP.open = 'pick'; const w = repWhere(), el = $('#rep-sheet');
+  el.innerHTML = `<div class="rep-head"><h3 id="rep-h">Report</h3><button class="xbtn" data-rep="close">CLOSE</button></div>`
+    + `<p class="note">${w.me ? 'At your position' : 'At the centre of the map'}. Drivers nearby see it for a while. No name or account is attached.</p>`
+    + `<div class="rep-grid">${Object.keys(REP_T).map(k => `<button class="rep-big" data-rep-new="${k}" data-type="${k}"><i>${repSVG(k)}</i>${REP_T[k][0]}</button>`).join('')}</div>`;
+  el.hidden = false; el.querySelector('[data-rep-new]').focus();
+}
+function repCard(id) {
+  const r = REP.list.get(id); if (!r) return;
+  REP.open = id; const el = $('#rep-sheet'), from = S.me ? [S.me.lon, S.me.lat] : centerLL(), done = REP.voted.has(id);
+  el.innerHTML = `<div class="rep-head" data-type="${r.type}"><i>${repSVG(r.type)}</i><h3 id="rep-h">${REP_T[r.type][0]}</h3><button class="xbtn" data-rep="close">CLOSE</button></div>`
+    + `<p>Reported ${repAge(r.at)} · ${fmtDist(geoDist(from, [r.lon, r.lat]))} ${S.me ? 'away' : 'from the map centre'}${r.up ? ` · confirmed by ${r.up}` : ''}</p>`
+    + (done ? `<p class="note">Thanks, your answer is in.</p>` : `<div class="btnrow"><button class="btn primary" data-rep-vote="up">Still there</button><button class="btn" data-rep-vote="gone">Not there</button></div>`);
+  el.hidden = false; (el.querySelector('[data-rep-vote]') || el.querySelector('[data-rep]')).focus();
+}
+async function repPost(path, body) {
+  const res = await fetch(repURL(path), { method: 'POST', headers: { 'content-type': 'application/json', 'x-datum-install': repInstall() }, body: JSON.stringify(body), signal: repTimeout() });
+  const j = await res.json().catch(() => ({}));
+  if (res.status === 503) { REP.unavail = true; repDraw(); throw new Error('Road reports are not available on this server yet'); }
+  if (!res.ok) throw new Error(j.error || 'The reports server did not accept that');
+  return j;
+}
+const repFail = (e) => toast(navigator.onLine === false ? 'You are offline: nothing was sent' : e instanceof TypeError || e.name === 'TimeoutError' ? 'Could not reach the reports server' : e.message);
+async function repSend(type) {
+  const w = repWhere(); repClose(); buzz(15);
+  try {
+    const j = await repPost('', { type, lon: +w.ll[0].toFixed(5), lat: +w.ll[1].toFixed(5), ...(w.heading != null && isFinite(w.heading) ? { heading: Math.round(w.heading) % 360 } : {}) });
+    if (j.report) { REP.list.set(j.report.id, j.report); REP.said.add(j.report.id); repDraw(); }
+    toast(j.merged ? `${REP_T[type][0]} was already reported here. Thanks for confirming` : `${REP_T[type][0]} reported. Thanks!`);
+  } catch (e) { repFail(e); }
+}
+async function repVote(id, vote) {
+  REP.voted.add(id); repClose();
+  try {
+    const j = await repPost(`/${encodeURIComponent(id)}/vote`, { vote });
+    if (j.removed) REP.list.delete(id); else if (j.report) REP.list.set(id, j.report);
+    repDraw(); toast(vote === 'up' ? 'Thanks for confirming' : j.removed ? 'Removed from the map. Thanks' : 'Thanks, noted');
+  } catch (e) { REP.voted.delete(id); repFail(e); }
+}
+// During navigation: say a report on the route within ~1 km ahead, once per report.
+function repAhead(st) {
+  REP.brg = st.bearing;
+  if (!SET.reports || NAV.arrived || !REP.list.size) return;
+  const tr = NAV.tr, c = tr.coords, now = Date.now();
+  for (const r of REP.list.values()) {
+    if (REP.said.has(r.id) || r.exp <= now || geoDist(st.pt, [r.lon, r.lat]) > 1100) continue;
+    // nearest point of the route ahead (up to 1.2 km) to the report
+    let best = null; const cl = Math.cos(r.lat * Math.PI / 180);
+    for (let i = st.seg; i < c.length - 1 && tr.cum[i] - st.along < 1200; i++) {
+      const ax = (c[i][0] - r.lon) * cl, ay = c[i][1] - r.lat, dx = (c[i + 1][0] - r.lon) * cl - ax, dy = c[i + 1][1] - r.lat - ay, l2 = dx * dx + dy * dy;
+      const t = l2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l2)) : 0, off = Math.hypot(ax + t * dx, ay + t * dy) * 111320;
+      if (!best || off < best.off) best = { off, along: tr.cum[i] + t * (tr.cum[i + 1] - tr.cum[i]), brg: DATUM.nav.bearing(c[i], c[i + 1]) };
+    }
+    if (!best || best.off > 40) continue;
+    const ahead = best.along - st.along; if (ahead < 25 || ahead > 1000) continue;
+    REP.said.add(r.id);
+    if (r.heading != null && Math.abs(((r.heading - best.brg + 540) % 360) - 180) > 75) continue; // the other side of the road
+    if ('speechSynthesis' in window && speechSynthesis.speaking) { REP.said.delete(r.id); return; } // after the turn prompt
+    speak(`${REP_T[r.type][1]} reported ahead in ${DATUM.nav.sayDist(ahead).replace(/^1 kilometres$/, '1 kilometre')}`);
+    toast(`${REP_T[r.type][0]} ahead · ${fmtDist(ahead)}`);
+    return;
+  }
+}
+$('#rep-fab').addEventListener('click', repPick);
+$('#trep').addEventListener('click', repPick);
+$('#rep-sheet').addEventListener('click', (e) => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.rep === 'close') repClose();
+  else if (t.dataset.repNew) repSend(t.dataset.repNew);
+  else if (t.dataset.repVote && REP.open) repVote(REP.open, t.dataset.repVote);
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#rep-sheet').hidden) repClose(); });
+new ResizeObserver(() => $('#sheet').style.setProperty('--navbot', $('#nav-bot').offsetHeight + 'px')).observe($('#nav-bot'));
+addEventListener('online', () => repFetch()); addEventListener('offline', () => repDraw());
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') repFetch(); });
+setInterval(() => { if (document.visibilityState === 'visible') repFetch(); else repDraw(); }, 120e3);
+if (map) {
+  map.on('moveend', () => { clearTimeout(REP.moveT); REP.moveT = setTimeout(repFetch, 700); });
+  const far = () => map.getContainer().classList.toggle('rep-far', map.getZoom() < 10 && !NAV.on);
+  map.on('zoom', far); far();
+  map.once('load', () => repFetch());
+}
+repFetch();
+window.__datum = { REP, repFetch, repPick, repCard, repTile, S, NAV, SET, SYNC, syncNow, openSettings, goLabel, setLabel, nearSet, OFF, render, removePack, chooseHit, get LOCAL() { return LOCAL; }, bestStopOrder, urlState, reachFrom, setTerrain, startMeasure, openCtx, openSOS, sosRefresh, get map() { return map; }, doSearch, planRoute, loadPack, startNav, endNav, navFix, setTarget, startDownload, pickCatalog, openOffline, activeRoute, CONFIG, showWorld, hideWorld, get worldReady() { return !!WORLD; }, get worldProj() { return worldProj; } };
 })();
 </script>
 </body>

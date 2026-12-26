@@ -39,6 +39,7 @@ device to use with no connection. No account, no ads, no analytics.
 | Phones near me, no signal (Android app, SOS tab) | Phones within about 50–100 m share a name, an OK / Need help / SOS status and their position over a Bluetooth Low Energy beacon, with no network, pairing, account or Google services. Others show on the map and in a list with distance; tap one for directions. Off by default; turns itself off after an hour; a new random id each time | Nothing goes over the internet. The beacon is public by design: any DATUM phone in range can read it while it is on |
 | Satellite photos | Cloud-free Sentinel-2 photos of the whole world under the roads and names (map button or Settings › Map; about 10 m per pixel). Kept on with the setting and in shared links (`layers=satellite`) | Satellite tiles are fetched from EOX (tiles.maps.eox.at) while the layer is on |
 | Sync across devices (Settings › Sync) | Home, Work, saved places and trips, merged between your phone, computer and car. A 26-character sync key is the account (no email or password); link a device by typing it or opening the share link. Removals and later changes win; nothing is lost when two devices change things at once | Only an AES-256-GCM sealed copy goes to `/api/sync` (a Vercel Function with a private Blob store). The server sees an id, a revision and ciphertext. Off by default |
+| Road reports (Waze-style) | Drivers report police, crashes, hazards, traffic jams, construction and road closures with one tap (the Report button on the map, and during navigation). Everyone nearby sees them as symbols on the map; tap one for its age, distance and **Still there** / **Not there**. During navigation a report on the route within about 1 km is spoken once ("Police reported ahead in 600 metres"). Each type has a lifetime (police 1 h, jam 45 min, hazard 2 h, crash 3 h, construction and closures 3 days); "still there" extends it, enough "not there" removes it. No free text. Settings › Directions › Road reports turns it off | `/api/reports` (a Vercel Function with the private Blob store sync uses): the map squares in view or along the route, about every 2 minutes while the app is open. Sending a report or vote adds its type, position, heading and a random per-install id. On by default; off sends nothing |
 | Pop-out during a trip (Android app) | Leave the app while navigating and the next turn stays on screen in a small picture-in-picture window; the app also follows the phone's dark mode live, without restarting a trip | Nothing |
 | Directions anywhere | Valhalla routing with turn-by-turn steps and alternatives, when the trip is not inside one downloaded area | Valhalla on the FOSSGIS public server |
 | World view in the Equal Earth projection | Zoomed out, the world is drawn with d3-geo in Equal Earth, the area-true projection the UN General Assembly backed on 4 September 2026 | DATUM's own site (`data/world.json`) |
@@ -80,6 +81,7 @@ node tests/e2e/nearby.e2e.js    # browser test of Phones near me (app faked); ne
 node tests/e2e/regions.e2e.js   # browser test of several region packs; needs Playwright
 node tests/e2e/satellite.e2e.js # browser test of satellite photos; needs Playwright and the network
 node tests/e2e/sync.e2e.js      # browser test of sync between devices; needs Playwright
+node tests/e2e/reports.e2e.js   # browser test of road reports (server mocked); needs Playwright
 node tests/e2e/shell.e2e.js     # browser test of the phone layout, Saved lists and Back; needs Playwright
 node tests/e2e/places.e2e.js    # browser test of Home and Work; needs Playwright
 node tests/e2e/mapstyle.e2e.js  # browser test of the map styles; needs Playwright and the network
@@ -365,3 +367,39 @@ connected to the project (Storage › Create › Blob › Private, or
 `vercel blob create-store datum-sync --access private --yes`). Without one, `/api/sync`
 answers 503 and the app says sync is not set up. Each sync key is one small JSON record:
 `{v, w: sha256(write secret), rev, data, at}`.
+
+## Road reports server
+
+`api/reports.mjs` is a Vercel Function; the rules are in `lib/reports-server.mjs` (unit tests in
+`tests/reports.test.js`). It uses the same **private** Blob store as sync, so once sync works,
+reports work. Without a store it answers 503 and the app hides the Report button and says
+"Not available on this server yet" in Settings.
+
+```
+GET  /api/reports?tiles=10/x/y,10/x/y        active reports in up to 40 zoom-10 tiles
+POST /api/reports {type, lon, lat, heading?} type: police | crash | hazard | jam | construction | closure
+POST /api/reports/<id>/vote {vote: "up" | "gone"}   (vercel.json rewrites it to ?id=<id>&action=vote)
+GET  /api/reports?sweep=1                    daily clean-up, run by Vercel Cron (vercel.json)
+```
+
+- **Storage**: one JSON document per zoom-10 tile, `reports/t/<x>/<y>.json`, written with etags
+  (a write that lost a race reads again and retries), so a client only reads the tiles it needs.
+- **Lifetimes**: police 1 h, jam 45 min, hazard 2 h, crash 3 h, construction and closure 3 days.
+  "Still there" sets the end to a full lifetime from now, never more than 4 h (police), 3 h (jam),
+  8 h (hazard, crash) or 14 days (roadworks) after the first report. A second report of the same
+  type within 150 m (and the same direction) counts as "still there". A report is removed once
+  2 or more "not there" outnumber "still there"; the reporter's own "not there" removes it at once.
+- **No free text.** A note field would need moderation (abuse, phone numbers, names, plates) and
+  translation; type, position and direction carry what a driver needs. A `note` sent is ignored.
+- **Abuse limits without tracking people**: writes carry `x-datum-install`, 32 random hex the app
+  makes once (localStorage `datum.install`). The server stores only `HMAC(salt, utc-day + id)`
+  (a new, unlinkable value each day) to allow 10 reports an hour and 30 a day and 60 votes an hour
+  per install, and `HMAC(salt, report-id + id)` on each report so an install votes once on it.
+  Per tile: 40 new reports and 240 votes an hour, 150 active reports. Positions outside
+  ±180° / ±85.05° and unknown types are rejected; bodies are capped at 512 bytes. IP addresses
+  are never read or stored.
+- **Retention**: an ended report is dropped from every response at once and from storage at the
+  next write to its tile; the daily sweep deletes ended reports, tiles with none left and rate
+  records older than 2 days. Nothing else is kept.
+- **Settings**: `REPORTS_SALT` (optional; without it the salt is derived from the Blob token),
+  `CRON_SECRET` (optional; when set, Vercel Cron sends it and nobody else can start the sweep).
