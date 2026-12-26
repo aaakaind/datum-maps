@@ -877,6 +877,7 @@ html[data-mapstyle="night-run"] #map::after{background:radial-gradient(ellipse a
 <script src="js/offline.js"></script>
 <script src="js/predict.js"></script>
 <script src="js/sync.js"></script>
+<script src="config.js"></script>
 <script src="js/sos-numbers.js"></script>
 <script src="js/hours.js"></script>
 <script src="js/details.js"></script>
@@ -922,6 +923,28 @@ const CONFIG = {
     // packs:end
   ],
 };
+// Server overrides from config.js (window.DATUM_CONFIG, see deploy/README.md): only these fields,
+// only https (http on localhost), so a typo falls back to the public default above.
+const SERVERS = ['tiles', 'glyphs', 'search', 'route', 'isochrone', 'matrix', 'terrain', 'satellite'];
+const OVERRIDES = (() => {
+  const o = self.DATUM_CONFIG, used = [];
+  if (!o || typeof o !== 'object') return used;
+  for (const k of SERVERS) {
+    const v = typeof o[k] === 'string' ? o[k].trim() : '';
+    let u; try { u = new URL(v); } catch { continue; }
+    if (u.protocol !== 'https:' && !(u.protocol === 'http:' && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(u.hostname))) continue;
+    CONFIG[k] = k === 'search' ? v.replace(/\/+$/, '') : v; used.push(k);
+  }
+  if (!used.length) return used;
+  if (typeof o.operator === 'string') CONFIG.operator = o.operator.trim().slice(0, 80);
+  // About › Where your requests go names the public servers; say which ones this copy replaces.
+  const h = [...document.querySelectorAll('h3')].find(x => x.textContent === 'Where your requests go'), ul = h && h.nextElementSibling;
+  if (ul) { const li = document.createElement('li'); li.id = 'servers-note';
+    li.textContent = `This copy of DATUM uses its own servers${CONFIG.operator ? `, run by ${CONFIG.operator},` : ''} instead of the public ones named here for: ${used.map(k => `${k} (${new URL(CONFIG[k]).host})`).join(', ')}.`;
+    ul.prepend(li); }
+  return used;
+})();
+CONFIG.overrides = OVERRIDES;
 const START = { center:[-40, 28], zoom: 1.55 };
 const TRY = ['Eiffel Tower', 'Shibuya Crossing', 'Parliament Hill', 'Table Mountain'];
 const MOBILE = matchMedia('(max-width: 720px)');

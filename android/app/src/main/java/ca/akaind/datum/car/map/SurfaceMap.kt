@@ -18,6 +18,7 @@ import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import ca.akaind.datum.Config
+import ca.akaind.datum.ServerOverrides
 import ca.akaind.datum.geo.Geo
 import ca.akaind.datum.geo.LatLon
 import ca.akaind.datum.routing.Route
@@ -248,7 +249,10 @@ class SurfaceMap(private val context: Context) : CarMap {
     private fun loadStyle() {
         val m = map ?: return
         style = null
-        m.setStyle(Style.Builder().fromUri(if (dark) Config.CAR_STYLE_DARK else Config.CAR_STYLE_LIGHT)) { s ->
+        // Self-hosted tile and font servers from config.js, if any; otherwise the bundled style as is.
+        val builder = ServerOverrides.carStyleJson(context, dark)?.let { Style.Builder().fromJson(it) }
+            ?: Style.Builder().fromUri(if (dark) Config.CAR_STYLE_DARK else Config.CAR_STYLE_LIGHT)
+        m.setStyle(builder) { s ->
             style = s
             attribution?.setTextColor(if (dark) Color.parseColor("#B8B0A2") else Color.parseColor("#4A453D"))
             attribution?.setBackgroundColor(if (dark) Color.parseColor("#B31A1813") else Color.parseColor("#B3F3EEE4"))

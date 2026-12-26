@@ -201,6 +201,14 @@ OpenFreeMap, Photon, Valhalla, MOTIS and Overpass are all open source and can be
 **Before a public launch with real traffic, point `tiles`, `search`, `route`, `transit` and `details` at our
 own instances**; the public servers are not meant to carry another product's load.
 
+To switch servers without editing `index.html`, fill in `config.js` at the site root
+(`tiles`, `glyphs`, `search`, `route`, `isochrone`, `matrix`, `terrain`, `satellite`,
+`operator`; https only). It loads before the main script and is empty by default, so the
+public servers above stay in use until it is filled in. The Android app bundles the same file
+and its native search, routing and Android Auto map read it too. A ready-to-run Docker kit for
+our own tiles, fonts, Photon and Valhalla is in [`deploy/`](deploy/README.md); the options and
+costs are in [docs/SERVERS.md](docs/SERVERS.md).
+
 ## Download catalog
 
 `data/regions.json` (677 KB, 280 KB gzipped, loaded when the Offline tab opens) is built

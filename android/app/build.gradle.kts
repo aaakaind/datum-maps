@@ -99,7 +99,7 @@ android {
 }
 
 /**
- * Copies the web app (index.html, js/, data/, packs/) from the repository root into the
+ * Copies the web app (index.html, config.js, js/, data/, packs/) from the repository root into the
  * APK's assets at build time, so the app always ships the same site as the repo.
  */
 abstract class SyncWebAssets @Inject constructor(private val fs: FileSystemOperations) : DefaultTask() {
@@ -124,7 +124,7 @@ abstract class SyncWebAssets @Inject constructor(private val fs: FileSystemOpera
 
     companion object {
         // Only the Ottawa pack ships inside the app; the page downloads other region packs from the website.
-        val SITE = listOf("index.html", "js/**", "data/**", "packs/ottawa-gatineau/**")
+        val SITE = listOf("index.html", "config.js", "js/**", "data/**", "packs/ottawa-gatineau/**")
     }
 }
 
