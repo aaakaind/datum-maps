@@ -716,6 +716,7 @@ button,a,[role="switch"]{-webkit-tap-highlight-color:transparent}
 <script src="js/offline.js"></script>
 <script src="js/predict.js"></script>
 <script src="js/sync.js"></script>
+<script src="js/sos-numbers.js"></script>
 <script>
 (() => {
 'use strict';
@@ -1941,17 +1942,8 @@ const SOS_KINDS = [
   { label:'Fuel', one:'fuel station', cls:['fuel'], tag:'amenity:fuel', skip:/charging/ },
   { label:'Water', one:'drinking water point', cls:['drinking_water'], tag:'amenity:drinking_water' },
 ];
-// Emergency numbers by country (ISO alpha-3). Only entries we are sure of; everywhere else the
-// panel shows 112, which mobile networks in most countries connect to the local service.
-const EU112 = 'AUT BEL BGR HRV CYP CZE DNK EST FIN FRA DEU GRC HUN IRL ITA LVA LTU LUX MLT NLD POL PRT ROU SVK SVN ESP SWE ISL LIE'.split(' ');
-const SOS_NUM = Object.assign(Object.fromEntries(EU112.map(c => [c, [['112', 'All emergencies']]])), {
-  USA: [['911', 'All emergencies']], CAN: [['911', 'All emergencies']], MEX: [['911', 'All emergencies']],
-  GBR: [['999', 'All emergencies'], ['112', 'Also works']], AUS: [['000', 'All emergencies'], ['112', 'From mobiles']], NZL: [['111', 'All emergencies']],
-  JPN: [['119', 'Ambulance and fire'], ['110', 'Police']], KOR: [['119', 'Ambulance and fire'], ['112', 'Police']], CHN: [['120', 'Ambulance'], ['110', 'Police'], ['119', 'Fire']],
-  IND: [['112', 'All emergencies']], BRA: [['192', 'Ambulance'], ['190', 'Police'], ['193', 'Fire']], CHE: [['112', 'All emergencies'], ['144', 'Ambulance']],
-  NOR: [['113', 'Ambulance'], ['112', 'Police'], ['110', 'Fire']], RUS: [['112', 'All emergencies']], TUR: [['112', 'All emergencies']], UKR: [['112', 'All emergencies']],
-  ISR: [['101', 'Ambulance'], ['100', 'Police'], ['102', 'Fire']], SGP: [['995', 'Ambulance and fire'], ['999', 'Police']], ZAF: [['112', 'From mobiles'], ['10177', 'Ambulance'], ['10111', 'Police']],
-});
+// Emergency numbers by country: js/sos-numbers.js (checked against government sources; see its header).
+const SOSN = DATUM.sos;
 const sosPoint = () => S.me || (() => { const c = centerLL(); return { lon: c[0], lat: c[1], centre: true }; })();
 function sosLocate() {
   if (!navigator.geolocation) { S.sos.err = 'This browser does not share a location. The map centre is used instead.'; return; }
@@ -2092,9 +2084,9 @@ function openSOS() { S.tab = 'sos'; S.card = null; setMarker('sel', null); rende
 function sosHTML() {
   const o = S.sos, pt = sosPoint(), kind = SOS_KINDS[o.kind];
   const covered = OFF.covering(pt.lon, pt.lat, 'walk').length > 0 || !!packAt(pt), roadsOnly = !covered && OFF.covering(pt.lon, pt.lat, 'car').length > 0;
-  const nums = (o.country && SOS_NUM[o.country.a3]) || [['112', 'Connects to local emergency services from mobile phones in most countries']];
-  const known = !!(o.country && SOS_NUM[o.country.a3]);
-  let h = `<div class="sos-call${o.unlocked ? ' open' : ''}"><div><div class="label">${known ? `Emergency number · ${esc(o.country.name)}` : 'Emergency number'}</div><div class="num">${esc(nums[0][0])}</div><div class="note">${esc(nums.map((n, i) => i ? `${n[0]} ${n[1].toLowerCase()}` : n[1]).join(' · '))}${known ? '' : '. Check the local number if you can.'}</div></div>${o.unlocked
+  const ent = o.country ? SOSN.lookup(o.country.a3) : null, known = !!ent;
+  const nums = ent ? ent.n : [['112', 'Connects to local emergency services from mobile phones in most countries']];
+  let h = `<div class="sos-call${o.unlocked ? ' open' : ''}"><div><div class="label">${known ? `Emergency number · ${esc(o.country.name)}` : 'Emergency number'}</div><div class="num">${esc(nums[0][0])}</div><div class="note">${esc(nums.map((n, i) => i ? `${n[0]} ${n[1].toLowerCase()}` : n[1]).join(' · '))}${known ? (ent.note ? `. ${esc(ent.note)}.` : '') : '. Check the local number if you can.'}</div></div>${o.unlocked
     ? `<a class="btn primary" id="sos-tel" href="tel:${esc(nums[0][0])}">Call ${esc(nums[0][0])}</a>`
     : `<button class="sos-lock" id="sos-hold" aria-label="Call ${esc(nums[0][0])} is locked. Shake the phone, or press and hold here for 1.5 seconds, to unlock it."><span class="fill"></span><span>🔒 Shake to unlock</span><small>or press and hold</small></button>`}</div>`
     + (o.unlocked ? `<p class="note" role="status">Call button unlocked${o.how ? ` (${esc(o.how)})` : ''}. It locks again when you leave SOS.</p>` : '');

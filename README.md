@@ -128,7 +128,7 @@ your GPS position, the nearest emergency places and routes to them.
 What it cannot do: it does not contact emergency services for you, and it does not send
 your position anywhere. "Call" opens the phone dialler; "Share position" and "Text it"
 hand a message to the phone's own apps, which need a mobile signal. Emergency numbers are
-built in for about 50 countries; elsewhere it shows 112, which mobile networks in most
+built in for 69 countries, each checked against a government or regulator page (`js/sos-numbers.js`, December 2026); elsewhere it shows 112, which mobile networks in most
 countries connect to the local service. Places come from OpenStreetMap and can be
 missing or out of date.
 
