@@ -22,7 +22,7 @@ const PLACE = (name, lon, lat) => ({ type: 'Feature', geometry: { type: 'Point',
   const boot = () => page.waitForFunction(() => window.__datum && window.__datum.S);
   const S = (f, a) => page.evaluate(f, a);
   const lastPlaces = () => S(() => [...window.sent].reverse().find(m => m.places));
-  const search = async (text) => { await page.fill('#q', ''); await page.tap('#q'); await page.keyboard.type(text, { delay: 20 });
+  const search = async (text) => { if (!await page.isVisible('#q')) await page.tap('#tb-q'); await page.fill('#q', ''); await page.tap('#q'); await page.keyboard.type(text, { delay: 20 });
     await page.waitForFunction((t) => __datum.S.hitsFor === t && !__datum.S.searching, text); await page.evaluate(() => document.activeElement.blur()); };
   // results are sorted nearest first, so pick by name
   const openHit = async (name) => { const k = await S((n) => __datum.S.hits.findIndex(h => h.name === n), name); assert.ok(k >= 0, name + ' in the results');

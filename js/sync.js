@@ -61,7 +61,7 @@ async function open(k, data) {
 // the time each was last set or removed. Trips: the union, newest first.
 const placeKey = (c) => `${(+c.ll[0]).toFixed(5)},${(+c.ll[1]).toFixed(5)}`;
 const TOMB_DAYS = 120, MAX_SAVED = 200, MAX_TRIPS = 30;
-function empty() { return { v: 1, saved: [], home: null, work: null, stamp: { home: 0, work: 0 }, tomb: {}, trips: [] }; }
+function empty() { return { v: 1, saved: [], home: null, work: null, parked: null, profile: null, stamp: { home: 0, work: 0, parked: 0, profile: 0 }, tomb: {}, trips: [] }; }
 function merge(a, b, tripKey, now = Date.now()) {
   a = Object.assign(empty(), a); b = Object.assign(empty(), b);
   const out = empty();
@@ -76,7 +76,7 @@ function merge(a, b, tripKey, now = Date.now()) {
   }
   out.saved = [...byKey.values()].filter(x => (x.at || 0) > (out.tomb[placeKey(x)] || 0))
     .sort((x, y) => (y.at || 0) - (x.at || 0)).slice(0, MAX_SAVED);
-  for (const w of ['home', 'work']) {
+  for (const w of ['home', 'work', 'parked', 'profile']) {
     const sa = (a.stamp || {})[w] || 0, sb = (b.stamp || {})[w] || 0;
     const win = sb > sa ? b : a; out[w] = win[w] || null; out.stamp[w] = Math.max(sa, sb);
   }
