@@ -51,7 +51,7 @@ function photon(q, limit) {
   const settled = () => page.waitForFunction(() => !S.searching && (S.tab === 'search' ? S.hitsFor === S.q : S.suggestFor === S.draft));
 
   // 1. Find: a few suggestions pop up while typing, and the word is finished in grey
-  await page.click('#q'); await page.evaluate(() => { window.qEl = document.getElementById('q'); });
+  await page.tap('#tb-q'); await page.evaluate(() => { window.qEl = document.getElementById('q'); });
   await page.keyboard.type('ban', { delay: 40 });
   assert.ok(await page.isVisible('#pop-q'), 'pop-up opens as soon as there is text');
   await settled();
@@ -131,7 +131,7 @@ function photon(q, limit) {
 
   // 7. the pop-up shows in the collapsed phone sheet
   await page.evaluate(() => { S.tab = 'search'; S.q = ''; render(); document.getElementById('panel').classList.add('collapsed'); });
-  await page.tap('#q'); await page.keyboard.type('bank', { delay: 20 }); await settled();
+  await page.evaluate(() => document.getElementById('sheet').classList.remove('is-search')); await page.tap('#tb-q'); await page.keyboard.type('bank', { delay: 20 }); await settled();
   assert.ok(await page.isVisible('#pop-q [role=option]'), 'suggestions visible with the sheet collapsed');
   await shot('find-collapsed.png');
 

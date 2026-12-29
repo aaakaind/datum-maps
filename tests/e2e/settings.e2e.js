@@ -41,7 +41,7 @@ const PLACE = (name, lon, lat) => ({ type: 'Feature', geometry: { type: 'Point',
   assert.deepStrictEqual(await page.evaluate(() => [__datum.S.mode, __datum.S.opts.avoid.tolls, __datum.SET.units, __datum.NAV.mute]), ['car', true, 'imperial', true]);
 
   // miles in the results; word finish and pop-up switches
-  await page.tap('#q'); await page.keyboard.type('bridg', { delay: 30 });
+  await page.tap('#tb-q'); await page.keyboard.type('bridg', { delay: 30 });
   await page.waitForFunction(() => __datum.S.hitsFor === 'bridg' && !__datum.S.searching);
   assert.match(await page.textContent('#pop-q'), /\d mi/, 'distances in miles');
   assert.match(await page.evaluate(() => document.querySelector('#q').closest('.ta').querySelector('.gw').textContent), /^e/, 'grey word on by default');

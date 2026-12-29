@@ -502,6 +502,52 @@ button,a,[role="switch"]{-webkit-tap-highlight-color:transparent}
   .offline-flag{bottom:calc(var(--sheet-h,186px) + var(--bnav-h) + 36px)}
   .toast{top:calc(10px + env(safe-area-inset-top,0px))}
 }
+/* ---- phones: search bar and category buttons at the top of the map; tapping the bar opens a full-screen search */
+.topbar,.catbar,.sback{display:none}
+.about-card section h3{scroll-margin-top:76px}
+.settings-nav{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:none}
+.settings-nav::-webkit-scrollbar{display:none}
+.settings-nav .chip{flex:none}
+.acct{display:flex;align-items:center;gap:12px}
+.acct-av,.tb-me{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);background:var(--ochre);color:#1C1A17;display:grid;place-items:center;font:700 17px/1 var(--display);padding:0}
+.tb-me{cursor:pointer}
+.tb-me svg,.acct-av svg{width:22px;height:22px}
+.acct .field{flex:1}
+.mk.park{background:var(--blue);color:var(--card);width:26px;height:26px;font-size:13px}
+@media (max-width:720px){
+  .topbar{display:flex;position:absolute;z-index:4;left:10px;right:10px;top:calc(8px + env(safe-area-inset-top,0px));height:52px;align-items:center;gap:4px;padding:0 5px 0 0;background:var(--card);border:2px solid var(--ink);border-radius:var(--r-pill);box-shadow:var(--lift)}
+  .tb-q{flex:1;min-width:0;height:100%;border:0;background:transparent;color:var(--ink-2);display:flex;align-items:center;gap:10px;padding:0 4px 0 16px;font:500 16px/1 var(--body);text-align:left;cursor:pointer}
+  .tb-q svg{width:20px;height:20px;flex:none;color:var(--ink)}
+  .tb-q span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}
+  .tb-q.has{color:var(--ink)}
+  .tb-x{border:0;background:transparent;color:var(--ink);width:44px;height:44px;font-size:22px;cursor:pointer}
+  .tb-x[hidden]{display:none}
+  .catbar{display:flex;position:absolute;z-index:4;left:0;right:0;top:calc(66px + env(safe-area-inset-top,0px));gap:8px;padding:2px 10px 6px;overflow-x:auto;scrollbar-width:none}
+  .catbar::-webkit-scrollbar{display:none}
+  .catbar .chip{flex:none;min-height:38px;background:var(--card);box-shadow:0 2px 6px rgba(0,0,0,.16)}
+  .catbar .chip[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+  .tools{top:calc(118px + env(safe-area-inset-top,0px))}
+  .toast{top:calc(118px + env(safe-area-inset-top,0px))}
+  .measure-box{top:calc(118px + env(safe-area-inset-top,0px))}
+  .sheet[data-tab]:not([data-tab="search"]) .catbar,.sheet.is-nav :is(.topbar,.catbar),.sheet.is-search :is(.topbar,.catbar,.bnav,.tools,.matt),.pip :is(.topbar,.catbar){display:none}
+  .sheet:not(.is-search) .qfield,.sheet:not(.is-search) #qpop,.sheet:not(.is-search) .cats{display:none}
+  .sheet:has(#panel[data-snap="full"]) :is(.catbar,.tools){display:none}
+  .sheet.is-search .panel{top:0;bottom:var(--kb,0px);height:auto;max-height:none;z-index:9;border:0;border-radius:0;box-shadow:none;transition:none;padding-top:env(safe-area-inset-top,0px)}
+  .sheet.is-search .panel-head{display:none}
+  .sheet.is-search .panel-body{padding:0 14px 18px;overflow:auto;flex:1}
+  .sheet.is-search .qfield{position:sticky;top:0;z-index:3;margin:8px 0;padding:0 8px 0 2px;min-height:52px;flex:none;background:var(--card);box-shadow:0 -10px 0 var(--card)}
+  .sheet.is-search .qfield label{display:none}
+  .sheet.is-search .qfield input{font-size:16px}
+  .sheet.is-search .sback{display:grid;place-items:center;width:44px;height:44px;border:0;background:transparent;color:var(--ink);font-size:22px;cursor:pointer;flex:none}
+  #q::-webkit-search-cancel-button{display:none}
+  .sheet.is-search .pop{box-shadow:none;border:0;padding:0;border-radius:0}
+  .sheet.kb{--bnav-h:0px}
+  .sheet.kb .bnav{display:none}
+  .bnav{grid-template-columns:repeat(5,1fr)}
+  #settings{padding:0;background:var(--card);place-items:stretch}
+  #settings .about-card{border:0;border-radius:0;box-shadow:none;max-width:none;max-height:none;height:100%;padding:calc(12px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px))}
+  #settings .brand{position:sticky;top:calc(-12px - env(safe-area-inset-top,0px));z-index:3;background:var(--card);padding:8px 0;flex:none}
+}
 /* Transit itineraries, place details, speed limit sign and lane arrows */
 .modes{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
 .itins{display:flex;flex-direction:column;gap:6px}
@@ -545,7 +591,7 @@ button,a,[role="switch"]{-webkit-tap-highlight-color:transparent}
 .rep-fab{display:none;position:absolute;right:14px;bottom:calc(var(--navbot,110px) + 26px);z-index:6;width:58px;height:58px;border-radius:50%;border:2px solid var(--ink);background:var(--ochre);color:#1C1A17;cursor:pointer;place-items:center;box-shadow:var(--lift)}
 .rep-fab svg{width:28px;height:28px}
 .sheet.is-nav .rep-fab{display:grid}
-.sheet.no-rep .rep-fab,.sheet.no-rep #trep,.pip .rep-fab,.pip .rep-sheet,.sheet:not(.is-nav) #panel[data-snap="full"]~.rep-fab{display:none!important}
+.sheet.no-rep .rep-fab,.pip .rep-fab,.pip .rep-sheet{display:none!important}
 .rep-mk{width:34px;height:34px;padding:0;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;cursor:pointer;color:var(--card);background:var(--rep);box-shadow:0 2px 0 var(--ink)}
 .rep-mk svg{width:20px;height:20px}
 .rep-far .rep-mk{display:none}
@@ -565,9 +611,7 @@ button,a,[role="switch"]{-webkit-tap-highlight-color:transparent}
 .rep-big:hover{background:color-mix(in srgb,var(--ochre) 18%,var(--ground))}
 .rep-big:active{transform:translateY(1px)}
 @media (max-width:720px){
-  .rep-fab{display:grid;right:10px;bottom:calc(var(--sheet-h,186px) + var(--bnav-h) + 14px)}
-  .sheet.is-nav .rep-fab{bottom:calc(var(--navbot,110px) + 22px)}
-  #trep{display:none!important}
+  .sheet.is-nav .rep-fab{right:10px;bottom:calc(var(--navbot,110px) + 22px)}
   .rep-sheet{bottom:calc(var(--bnav-h) + 8px)}
   .sheet.is-nav .rep-sheet{bottom:8px}
 }
@@ -682,6 +726,12 @@ html[data-mapstyle="night-run"] #map::after{background:radial-gradient(ellipse a
     <div class="spec" id="spec">Z — · WGS 84 · 1:—</div>
   </div>
 
+  <div class="topbar" id="topbar">
+    <button class="tb-q" id="tb-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15 15l5.500 5.500" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span id="tb-t">Search here</span></button>
+    <button class="tb-x" id="tb-x" aria-label="Clear search" hidden>×</button>
+    <button class="tb-me" id="tb-me" aria-label="Account and settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4.5 20.5c1-4.5 4-6 7.5-6s6.500 1.500 7.5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="catbar" id="catbar" role="group" aria-label="Show on the map"></div>
   <section class="panel" id="panel" aria-label="Search and directions">
     <div class="panel-head">
       <button class="handle" id="handle" aria-label="Expand or collapse panel"></button>
@@ -703,6 +753,7 @@ html[data-mapstyle="night-run"] #map::after{background:radial-gradient(ellipse a
     <button data-go="dirs" id="bn-dirs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l9.5 9.5-9.5 9.5L2.5 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 14v-3h5m-2-2l2 2-2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Go</button>
     <button data-go="saved" id="bn-saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Saved</button>
     <button data-go="off" id="bn-off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11m-4.5-4.5L12 14.5l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v3.5h16V17" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Offline</button>
+    <button data-go="settings" id="bn-set"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4.5 20.5c1-4.5 4-6 7.5-6s6.500 1.500 7.5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>You</span></button>
   </nav>
   <button class="rep-fab" id="rep-fab" aria-label="Report on the road: police, crash, hazard…"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16v11.5h-9.5L5.5 20v-4H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 7.5v4.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="14" r="1.2" fill="currentColor"/></svg></button>
   <div class="rep-sheet" id="rep-sheet" role="dialog" aria-labelledby="rep-h" hidden></div>
@@ -717,7 +768,6 @@ html[data-mapstyle="night-run"] #map::after{background:radial-gradient(ellipse a
     <button class="tool opt" id="tterrain" aria-pressed="false" aria-label="Toggle terrain relief"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19.5l6.5-11 4 6.5 2.5-3.5 7 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
     <button class="tool opt" id="tsat" aria-pressed="false" aria-label="Toggle satellite photos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 5l5 5M21 19l-5-5M8.5 3.5L3.5 8.5M20.5 15.5L15.5 20.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button class="tool opt" id="tstyle" aria-haspopup="dialog" aria-label="Map style"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.4-1.2-1.6-1.2-2.8 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.5" cy="11" r="1.4" fill="currentColor"/><circle cx="10" cy="7" r="1.4" fill="currentColor"/><circle cx="15" cy="7.2" r="1.4" fill="currentColor"/></svg></button>
-    <button class="tool" id="trep" aria-label="Report on the road: police, crash, hazard…"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16v11.5h-9.5L5.5 20v-4H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 7.5v4.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="14" r="1.2" fill="currentColor"/></svg></button>
     <button class="tool" id="tmeasure" aria-pressed="false" aria-label="Measure distance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16.5L16.5 3l4.5 4.5L7.5 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7.4 12.1l2 2M10.1 9.4l2 2M12.8 6.7l2 2" stroke="currentColor" stroke-width="1.8"/></svg></button>
     <button class="tool opt" id="tset" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button class="tool" id="tinfo" aria-label="About DATUM">i</button>
@@ -777,7 +827,8 @@ html[data-mapstyle="night-run"] #map::after{background:radial-gradient(ellipse a
           <li>Starting driving navigation on a route from Valhalla sends the route's shape once more to the same FOSSGIS Valhalla server (trace_attributes) to read the speed limits along it.</li>
           <li>Terrain relief, when you switch it on, loads elevation tiles from the Terrain Tiles dataset on AWS Open Data.</li>
           <li>Home, Work, saved places, recent searches and your trip history are kept in this browser's local storage. In the Android app, Home, Work and saved places are also handed to the app on the same phone so Android Auto can offer them.</li>
-          <li>Sync is off unless you turn it on (Settings › Sync). When it is on, Home, Work, saved places and trips are encrypted on your device with AES-256 using a key only your devices hold, and only that sealed copy goes to DATUM's sync server on Vercel. The server cannot read it, and there is no account, email or password. Recent searches and settings are never synced. Clear trips from the Directions tab.</li>
+          <li>Category buttons (Gas, Food, Parking…) read the map on your screen and ask the search service what is near the centre of the map. Your parking spot stays on this device unless you create an account; it can be saved by itself when a drive ends (Settings).</li>
+          <li>Sync is off unless you turn it on (Settings › Account). When it is on, your name if you gave one, Home, Work, saved places, your parking spot and trips are encrypted on your device with AES-256 using a key only your devices hold, and only that sealed copy goes to DATUM's sync server on Vercel. The server cannot read it, and there is no account, email or password. Recent searches and settings are never synced. Clear trips from the Directions tab.</li>
           <li>Road reports (Settings › Directions › Road reports, on by default; off sends nothing). While on, the app asks DATUM's reports server on Vercel for reports in the map squares you are viewing or driving through (each about 40 km across), every two minutes while the app is open. When you send a report or answer Still there / Not there, the type, the position (your position, or the map centre if your location is off) and your direction of travel are sent, with a random id this install made for itself. There is no free text and no account; the server never stores IP addresses or that id, only a salted hash of it that changes every day, used to limit how many reports one device can send. Reports disappear when they expire (45 minutes for a jam up to 3 days for roadworks, or when drivers say they are gone) and are deleted from the server within a day after that.</li>
           <li>Phones near me (SOS, in Settings; Android app) is off unless you turn it on. While on, your chosen name, status and position are broadcast over Bluetooth to DATUM phones within range, with a random id that changes each time; it turns off after an hour. Nothing is sent over the internet.</li>
           <li>The address bar holds the view, place or route you are looking at, so a link you copy or share opens the same thing. That link is only sent where you send it.</li>
@@ -893,7 +944,7 @@ const CONFIG = {
   terrain: 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png',
   // Satellite photos: EOX Sentinel-2 cloudless 2016, the year released under CC BY 4.0 (later years are non-commercial).
   satellite: 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg',
-  // Sync (Settings › Sync): the website's own function; pages served from elsewhere (the Android app) use the website's.
+  // Sync (Settings › Account): the website's own function; pages served from elsewhere (the Android app) use the website's.
   syncSite: 'https://datum-maps.vercel.app/',
   // Live traffic is optional and needs the user's own key (Directions → Options). Nothing is requested without one.
   traffic: { route: 'https://api.tomtom.com/routing/1/calculateRoute', flow: 'https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?tileSize=256&key=', incidents: 'https://api.tomtom.com/traffic/map/4/tile/incidents/s3/{z}/{x}/{y}.png?tileSize=256&key=' },
@@ -950,18 +1001,21 @@ const pretty = (s) => s ? String(s).replace(/_/g, ' ').replace(/^./, c => c.toUp
 const EMPTY = { type:'FeatureCollection', features:[] };
 const fmtCount = (n) => n.toLocaleString('en-CA');
 
-const CHIPS = [
-  { label:'Coffee', cls:['cafe'], tok:'--p-food' },
-  { label:'Restaurants', cls:['restaurant','fast_food'], tok:'--p-food' },
-  { label:'Groceries', cls:['grocery'], tok:'--p-shop' },
-  { label:'Pharmacies', cls:['pharmacy'], tok:'--p-health' },
-  { label:'Parks', cls:['park'], tok:'--p-rec' },
-  { label:'Museums', cls:['museum','art_gallery'], tok:'--p-civic' },
-  { label:'Libraries', cls:['library'], tok:'--p-civic' },
-  { label:'Bars', cls:['bar','beer'], tok:'--p-food' },
-  { label:'Hotels', cls:['lodging'], tok:'--p-serv' },
-  { label:'Transit', cls:['railway','bus'], tok:'--p-transit' },
-  { label:'Fuel', cls:['fuel'], tok:'--p-serv' },
+const CHIPS = [ // cls: classes in the map tiles; tags: the same thing asked of the search server; ic: its picture on the map
+  { label:'Gas', cls:['fuel'], tags:['amenity:fuel'], ic:'fuel', tok:'--p-serv' },
+  { label:'Food', cls:['restaurant','fast_food'], tags:['amenity:restaurant','amenity:fast_food'], ic:'food', tok:'--p-food' },
+  { label:'Coffee', cls:['cafe'], tags:['amenity:cafe'], ic:'cup', tok:'--p-food' },
+  { label:'Groceries', cls:['grocery'], tags:['shop:supermarket','shop:convenience','shop:greengrocer'], ic:'cart', tok:'--p-shop' },
+  { label:'Stores', cls:['shop','clothing_store'], tags:['shop'], ic:'bag', tok:'--p-shop' },
+  { label:'Parking', cls:['parking'], tags:['amenity:parking'], ic:'parking', tok:'--p-transit' },
+  { label:'EV charging', cls:['charging_station'], tags:['amenity:charging_station'], ic:'bolt', tok:'--p-transit' },
+  { label:'Pharmacies', cls:['pharmacy'], tags:['amenity:pharmacy'], ic:'cross', tok:'--p-health' },
+  { label:'Hotels', cls:['lodging'], tags:['tourism:hotel','tourism:motel'], ic:'bed', tok:'--p-serv' },
+  { label:'Parks', cls:['park'], tags:['leisure:park'], ic:'tree', tok:'--p-rec' },
+  { label:'Bars', cls:['bar','beer'], tags:['amenity:bar','amenity:pub'], ic:'bar', tok:'--p-food' },
+  { label:'Museums', cls:['museum','art_gallery'], tags:['tourism:museum','tourism:gallery'], ic:'civic', tok:'--p-civic' },
+  { label:'Libraries', cls:['library'], tags:['amenity:library'], ic:'civic', tok:'--p-civic' },
+  { label:'Transit', cls:['railway','bus'], tags:['railway:station','railway:tram_stop','amenity:bus_station'], ic:'train', tok:'--p-transit' },
 ];
 const MODES = { walk:{ label:'Walk', bit:1, costing:'pedestrian' }, bike:{ label:'Bike', bit:2, costing:'bicycle' }, car:{ label:'Drive', bit:4, costing:'auto' } };
 
@@ -1046,13 +1100,14 @@ S.recent = store.get('recent', []).filter(x => x && Array.isArray(x.ll));
 // Home and Work: kept like saved places (this device only); the Android app gets a copy for Android Auto.
 for (const w of ['home', 'work']) { const v = store.get(w, null); S[w] = v && Array.isArray(v.ll) ? v : null; }
 // For sync: when Home and Work last changed, and which saved places were removed when (so another device does not bring them back).
-S.labelAt = Object.assign({ home: 0, work: 0 }, store.get('labelAt', {}));
+S.labelAt = Object.assign({ home: 0, work: 0, parked: 0, profile: 0 }, store.get('labelAt', {}));
+S.parked = store.get('parked', null); S.profile = store.get('profile', null); // where the car is; the name on this account
 S.tomb = store.get('tomb', {});
 const keyOf = (c) => `${(+c.ll[0]).toFixed(5)},${(+c.ll[1]).toFixed(5)}`;
 function slim(c) { return { name: c.name, ll: [+(+c.ll[0]).toFixed(6), +(+c.ll[1]).toFixed(6)], cat: c.cat || '', g: c.g || 'place', addr: c.addr || c.near || '', kind: c.kind === 'pin' ? 'pin' : (c.kind || 'place'), ...(c.osm ? { osm: c.osm } : {}) }; }
 // ---- settings: kept in this browser only
 const SET_DEF = { theme:'auto', units:'metric', world:'globe', three:false, terrain:false, sat:false, wordFinish:true, popup:true,
-  mode:'walk', avoid:{ tolls:false, highways:false, ferries:false }, voice:true, reports:true, wake:true, pip:true, keepRecent:true, keepTrips:true };
+  mode:'walk', avoid:{ tolls:false, highways:false, ferries:false }, voice:true, reports:true, wake:true, pip:true, keepRecent:true, keepTrips:true, autoPark:true };
 const SET = Object.assign({}, SET_DEF, store.get('settings', {}));
 SET.avoid = Object.assign({}, SET_DEF.avoid, SET.avoid);
 const saveSet = () => store.set('settings', SET);
@@ -1109,17 +1164,34 @@ function setLabel(w, c) {
   S.labelAt[w] = Date.now(); store.set('labelAt', S.labelAt); syncSoon();
   toast(was || !c ? `${LABEL[w]} removed` : `Set as ${LABEL[w]} on this device`);
 }
+// Where the car is parked: one spot, kept like Home and Work and synced with the account.
+function drawParked() { setMarker('park', S.parked ? { lon: S.parked.ll[0], lat: S.parked.ll[1] } : null, 'P', 'park'); }
+function setParked(ll, quiet) {
+  S.parked = ll ? { name: 'Parked car', ll: [+(+ll[0]).toFixed(6), +(+ll[1]).toFixed(6)], at: Date.now() } : null;
+  store.set('parked', S.parked); S.labelAt.parked = Date.now(); store.set('labelAt', S.labelAt); drawParked(); syncSoon();
+  if (!ll && S.card && S.card.parked) S.card = null;
+  if (!quiet) { render(); toast(ll ? 'Parking spot saved' : 'Parking spot removed'); buzz(12); }
+}
+function parkAction(a) {
+  if (a === 'clear') return setParked(null);
+  if (a === 'card') return setParked(S.card.ll);
+  if (a === 'show') { const c = { kind: 'place', src: 'saved', parked: true, name: 'Parked car', cat: `Parked ${ago(S.parked.at)}`, g: 'transit', ll: S.parked.ll }; openCard(c); reverse(c); return; }
+  if (S.me && locWatch != null) return setParked([S.me.lon, S.me.lat]);
+  if (!navigator.geolocation) return toast('Your location is not available. Press and hold the map where you parked, then tap Parked here', 5000);
+  toast('Finding where you are…');
+  navigator.geolocation.getCurrentPosition((p) => setParked([p.coords.longitude, p.coords.latitude]), () => toast('Could not find you. Press and hold the map where you parked, then tap Parked here', 5000), { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 });
+}
 // One tap: directions from where you are to Home or Work. Not set yet: search for it first.
 function goLabel(w) {
   const p = S[w];
-  if (!p) { S.labelFor = w; S.tab = 'search'; S.card = null; setMarker('sel', null); render(); toast(`Search for your ${w} address, then tap Set as ${LABEL[w]}`, 4000); const q = $('#q'); q && q.focus(); return; }
+  if (!p) { S.labelFor = w; S.tab = 'search'; S.card = null; setMarker('sel', null); render(); toast(`Search for your ${w} address, then tap Set as ${LABEL[w]}`, 4000); if (MOBILE.matches) openSearch(); else { const q = $('#q'); q && q.focus(); } return; }
   clearIso(); S.card = null; setMarker('sel', null);
   S.to = { lon: p.ll[0], lat: p.ll[1], label: LABEL[w] }; S.stops = []; S.tab = 'dirs'; S.activeField = null; S.suggest = [];
   if (navigator.geolocation) { S.from = null; render(); fromMyLocation(); } else { render(); planRoute(); const f = document.getElementById('from'); f && !S.from && f.focus(); }
 }
 const labelItems = () => ['home', 'work'].filter(w => S[w]).map(w => ({ ...S[w], name: LABEL[w], sub: [S[w].name, S[w].addr].filter(x => x && x !== LABEL[w]).join(' · '), src: w, m: geoDist(centerLL(), S[w].ll) }));
 function labelChipsHTML() {
-  return `<div class="chips labels">${['home', 'work'].map(w => `<button class="chip lbl" data-golabel="${w}"${S.labelFor === w ? ' aria-pressed="true"' : ''}>${w === 'home' ? '⌂' : '▣'} ${S[w] ? LABEL[w] : `Set ${LABEL[w]}`}</button>`).join('')}</div>`;
+  return `<div class="chips labels">${['home', 'work'].map(w => `<button class="chip lbl" data-golabel="${w}"${S.labelFor === w ? ' aria-pressed="true"' : ''}>${w === 'home' ? '⌂' : '▣'} ${S[w] ? LABEL[w] : `Set ${LABEL[w]}`}</button>`).join('')}<button class="chip lbl" data-park="${S.parked ? 'show' : 'here'}">P ${S.parked ? 'Parked car' : 'Save parking'}</button></div>`;
 }
 function addRecent(c) {
   if (!c || c.kind === 'pin' || !SET.keepRecent) return;
@@ -1189,6 +1261,27 @@ function palette() {
   return C;
 }
 const W = (pairs) => ['interpolate', ['exponential', 1.55], ['zoom'], ...pairs];
+// Pictures for places on the map: drawn here, so no image files are needed and they follow the theme.
+const PI_PATH = {
+  fuel:'M6 20V5h8v15M4.5 20h11M14 10h2.5v6.5a1.5 1.5 0 0 0 3 0V9l-2.5-2.5M8 9h4', cart:'M3 4h3l2.2 10.5h9L19.5 7.5H6.800M9.500 19h.01M16 19h.01',
+  food:'M7 3v18M4.500 3v5.500h5V3M16.500 21V3c-2.500 1.500-3 5-3 9h3', cup:'M5 8h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 9.500h1.500a2.300 2.300 0 0 1 0 4.600H16M5 21h11',
+  bar:'M5 4h14l-7 8zM12 12v8M8 20h8', bag:'M5 8h14l-1 12H6zM9 8V6.500a3 3 0 0 1 6 0V8', cross:'M12 5v14M5 12h14', bed:'M3 19V6M3 15h18v4M21 15v-2.500a3 3 0 0 0-3-3h-8V15M6.500 11h.01',
+  parking:'M8.500 20V4H13a4.500 4.500 0 0 1 0 9H8.500', tree:'M12 21v-5M12 3l-5 7h3l-4 6h12l-4-6h3z', train:'M7 4h10v11H7zM7 10h10M9 18l-2 3M15 18l2 3', bolt:'M13 3L6 13h5l-1 8 7-10h-5z',
+  civic:'M4 9l8-5 8 5zM6.500 9v8M10.200 9v8M13.800 9v8M17.5 9v8M4 20h16', dot:'M12 12h.01',
+};
+const PI_CLASS = { fuel:['fuel'], cart:['grocery','convenience'], food:['restaurant','fast_food','food_court','bakery','ice_cream'], cup:['cafe'], bar:['bar','beer','alcohol_shop'], cross:['hospital','pharmacy','doctors','dentist'],
+  bed:['lodging'], parking:['parking'], tree:['park','garden','playground'], train:['railway'], bolt:['charging_station'], civic:['museum','library','art_gallery','town_hall','theatre','college','school','place_of_worship'], bag:['shop','clothing_store','shoe','hardware','furniture','electronics','books','gift'] };
+const PI_GROUP = { fuel:'serv', cart:'shop', bag:'shop', food:'food', cup:'food', bar:'food', cross:'health', bed:'serv', parking:'transit', train:'transit', bolt:'transit', tree:'rec', civic:'civic', dot:'serv' };
+const PI_MAIN = ['fuel','cart','food','cup','cross','bed','parking','train','bolt','bag'].flatMap(k => PI_CLASS[k]);
+const PI_EXPR = ['case', ['==', ['get','subclass'], 'charging_station'], 'poi-bolt', ['match', ['get','class'], ...Object.entries(PI_CLASS).flatMap(([k, l]) => [l, 'poi-' + k]), 'poi-dot-i']];
+function poiPicture(id) {
+  const k = id === 'poi-dot-i' ? 'dot' : id.slice(4), d = PI_PATH[k]; if (!d) return null;
+  const n = 48, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'), r = k === 'dot' ? 9 : 21;
+  x.beginPath(); x.arc(n / 2, n / 2, r, 0, 7); x.fillStyle = tok('--p-' + PI_GROUP[k]); x.fill(); x.lineWidth = 3; x.strokeStyle = tok('--card'); x.stroke();
+  if (k !== 'dot') { x.translate(10, 10); x.scale(28 / 24, 28 / 24); x.lineWidth = 2.2; x.lineCap = x.lineJoin = 'round'; x.strokeStyle = tok('--card'); x.stroke(new Path2D(d)); }
+  return x.getImageData(0, 0, n, n);
+}
+function poiPictures() { for (const k of [...Object.keys(PI_PATH).filter(k => k !== 'dot'), 'dot-i']) { const id = 'poi-' + k, im = poiPicture(id); if (map.hasImage(id)) map.updateImage(id, im); else map.addImage(id, im, { pixelRatio: 2 }); } }
 const byClass = (v) => ['match', ['get','class'], ['motorway','trunk'], v.hwy, ['primary','secondary'], v.art, 'tertiary', v.ter, 'minor', v.min, ['service','track'], v.svc, 0];
 const NAME = ['coalesce', ['get','name:en'], ['get','name_en'], ['get','name']];
 const LOCALNAME = ['coalesce', ['get','name'], ['get','name:en']];
@@ -1311,8 +1404,8 @@ function buildStyle(C) {
       L('housenumber', 'symbol', 'housenumber', { minzoom: 17.2, layout: { 'text-field': ['get','housenumber'], 'text-font': RO, 'text-size': 9.5, 'text-padding': 3 } }),
       L('airport', 'symbol', 'aerodrome_label', { minzoom: 9, maxzoom: 14, layout: { 'text-field': ['coalesce', ['get','iata'], NAME], 'text-font': BO, 'text-size': 11, 'text-letter-spacing': .12 } }),
       L('poi-dot', 'circle', 'poi', { minzoom: 15, filter: ['all', ['<=', ['coalesce', ['get','rank'], 99], 40], ['!=', ['get','class'], 'bus']] }),
-      L('poi-label', 'symbol', 'poi', { minzoom: 15.6, maxzoom: 17, filter: ['all', ['has','name'], ['!=', ['get','class'], 'bus'], ['<=', ['coalesce', ['get','rank'], 99], 16]], layout: { 'text-field': LOCALNAME, 'text-font': RO, 'text-size': 11, 'text-anchor':'top', 'text-offset':[0, .7], 'text-max-width': 9, 'symbol-sort-key': ['coalesce', ['get','rank'], 99], 'text-optional': true } }),
-      L('poi-label-near', 'symbol', 'poi', { minzoom: 17, filter: ['all', ['has','name'], ['!=', ['get','class'], 'bus']], layout: { 'text-field': LOCALNAME, 'text-font': RO, 'text-size': 11, 'text-anchor':'top', 'text-offset':[0, .7], 'text-max-width': 9, 'symbol-sort-key': ['coalesce', ['get','rank'], 99], 'text-optional': true } }),
+      L('poi-label', 'symbol', 'poi', { minzoom: 14, maxzoom: 17, filter: ['all', ['has','name'], ['!=', ['get','class'], 'bus'], ['any', ['<=', ['coalesce', ['get','rank'], 99], 16], ['match', ['get','class'], PI_MAIN, true, false]]], layout: { 'icon-image': PI_EXPR, 'icon-padding': 3, 'text-field': LOCALNAME, 'text-font': RO, 'text-size': 11, 'text-anchor':'top', 'text-offset':[0, 1.15], 'text-max-width': 9, 'symbol-sort-key': ['coalesce', ['get','rank'], 99], 'text-optional': true } }),
+      L('poi-label-near', 'symbol', 'poi', { minzoom: 17, filter: ['all', ['has','name'], ['!=', ['get','class'], 'bus']], layout: { 'icon-image': PI_EXPR, 'icon-padding': 1, 'text-field': LOCALNAME, 'text-font': RO, 'text-size': 11, 'text-anchor':'top', 'text-offset':[0, 1.15], 'text-max-width': 9, 'symbol-sort-key': ['coalesce', ['get','rank'], 99], 'text-optional': true } }),
       L('place-minor', 'symbol', 'place', { minzoom: 11, filter: ['match', ['get','class'], ['suburb','quarter','neighbourhood','village','hamlet','island'], true, false],
         layout: { 'text-field': NAME, 'text-font': BO, 'text-transform':'uppercase', 'text-letter-spacing': .18, 'text-size': W([11, 10, 15, 13]), 'text-max-width': 7, 'symbol-sort-key': ['coalesce', ['get','rank'], 99] } }),
       L('place-city', 'symbol', 'place', { minzoom: 3, filter: ['match', ['get','class'], ['city','town'], true, false],
@@ -1324,18 +1417,20 @@ function buildStyle(C) {
       G('hits', 'circle', 'hits'),
       G('measure-line', 'line', 'measure', { filter: ['==', ['geometry-type'], 'LineString'], layout: { 'line-cap':'round', 'line-join':'round' } }),
       G('measure-pt', 'circle', 'measure', { filter: ['==', ['geometry-type'], 'Point'] }),
-      G('hits-label', 'symbol', 'hits', { layout: { 'text-field': ['get','n'], 'text-font': BO, 'text-size': 12, 'text-anchor':'top', 'text-offset':[0, .9], 'text-max-width': 10 } }),
+      G('hits-icon', 'symbol', 'hits', { filter: ['has', 'ic'], layout: { 'icon-image': ['concat', 'poi-', ['get','ic']], 'icon-size': 1.35, 'icon-allow-overlap': true, 'icon-ignore-placement': true } }),
+      G('hits-label', 'symbol', 'hits', { layout: { 'text-field': ['get','n'], 'text-font': BO, 'text-size': 12, 'text-anchor':'top', 'text-offset':['case', ['has','ic'], ['literal', [0, 1.4]], ['literal', [0, .9]]], 'text-max-width': 10 } }),
     ],
   });
 }
+let styleReady = false;
 function applyPalette() {
-  if (!map || !map.isStyleLoaded()) return;
+  if (!map || !styleReady) return; // not isStyleLoaded(): that is false whenever tiles are loading, and the change was lost
   const paint = paintFor(palette());
   for (const [id, props] of Object.entries(paint)) {
     if (!map.getLayer(id)) continue;
     for (const [k, v] of Object.entries(props)) { try { map.setPaintProperty(id, k, v); } catch {} }
   }
-  msReset(paint); msLayout();
+  poiPictures(); msReset(paint); msLayout();
   drawTicks();
 }
 
@@ -1621,18 +1716,52 @@ function chipSearch(chip) {
   if (!map || map.getZoom() < 13.5) return { needZoom: true, list: [] };
   const set = new Set(chip.cls), c = centerLL(), seen = new Set(), list = [];
   for (const f of map.querySourceFeatures('omt', { sourceLayer: 'poi' })) {
-    const pr = f.properties; if (!set.has(pr.class) || !pr.name || f.geometry.type !== 'Point') continue;
-    const ll = f.geometry.coordinates, key = pr.name + '|' + ll[0].toFixed(4) + ll[1].toFixed(4);
+    const pr = f.properties; const cls = pr.subclass === 'charging_station' ? 'charging_station' : pr.class; if (!set.has(cls) || f.geometry.type !== 'Point') continue;
+    const name = pr.name || (['parking', 'charging_station', 'fuel'].includes(cls) ? { parking: 'Parking', fuel: 'Gas station', charging_station: 'EV charger' }[cls] : ''); if (!name) continue;
+    const ll = f.geometry.coordinates, key = name + '|' + ll[0].toFixed(4) + ll[1].toFixed(4);
     if (seen.has(key)) continue; seen.add(key);
     const g = Object.entries(POI_GROUPS).find(([, l]) => l.includes(pr.class));
-    list.push({ src:'tiles', kind:'place', g: g ? g[0] : 'serv', name: pr.name, ll, cat: pretty(pr.subclass || pr.class), sub: pretty(pr.subclass || pr.class), m: geoDist(c, ll) });
+    list.push({ src:'tiles', kind:'place', g: g ? g[0] : 'serv', ic: chip.ic, name, ll, cat: pretty(pr.subclass || pr.class), sub: pretty(pr.subclass || pr.class), m: geoDist(c, ll) });
   }
   list.sort((a, b) => a.m - b.m);
-  return { needZoom: false, list: list.slice(0, 25) };
+  return { needZoom: false, list: list.slice(0, 60) };
+}
+// One category on the map: at once from the tiles on this device, then completed by the search server.
+// It follows the map: moving to another area looks there. Too far out, it first zooms in.
+let chipSeq = 0, chipT = null;
+function pickChip(i) {
+  S.chip = S.chip === i ? null : i; S.q = ''; S.card = null; S.hits = []; S.needZoom = false; S.qOpen = false; setMarker('sel', null); chipSeq++;
+  $('#sheet').classList.remove('is-search'); S.tab = 'search'; hideWorld();
+  if (S.chip == null) { setHits([]); render(); return; }
+  setSnap('peek');
+  if (map && map.getZoom() < 13.5) {
+    S.needZoom = true; render();
+    map.easeTo({ center: S.me ? [S.me.lon, S.me.lat] : map.getCenter(), zoom: 14.2, duration: 700 }); // moveend runs chipRefresh
+  } else chipRefresh();
+}
+async function chipRefresh() {
+  const i = S.chip, seq = ++chipSeq; if (i == null || S.card || NAV.on || S.tab !== 'search') return;
+  const chip = CHIPS[i], show = (r) => { S.hits = r.list; S.needZoom = r.needZoom; setHits(S.hits); render(); };
+  const first = chipSearch(chip); show(first);
+  if (first.needZoom || navigator.onLine === false) return;
+  try {
+    const b = map.getBounds(), c = centerLL(), km = Math.max(1, Math.min(10, geoDist(c, [b.getEast(), b.getNorth()]) / 1000));
+    const res = await net(`${CONFIG.search}/reverse?lon=${c[0].toFixed(4)}&lat=${c[1].toFixed(4)}&radius=${km.toFixed(1)}&limit=50&lang=en${chip.tags.map(t => `&osm_tag=${t}`).join('')}`, {}, 10000);
+    if (!res.ok) return; const j = await res.json(); if (seq !== chipSeq || S.chip !== i || S.card) return;
+    const list = chipSearch(chip).list;
+    for (const f of j.features || []) {
+      const h = photonToItem(f); if (!f.properties.name) h.name = { parking: 'Parking', fuel: 'Gas station', bolt: 'EV charger' }[chip.ic] || pretty(f.properties.osm_value || chip.label);
+      h.kind = 'place'; h.ic = chip.ic; h.m = geoDist(c, h.ll); h.sub = h.sub || h.cat;
+      const at = list.findIndex(x => geoDist(x.ll, h.ll) < 60 && (norm(x.name) === norm(h.name) || x.name === 'Parking' || h.name === 'Parking'));
+      if (at < 0) list.push(h);
+    }
+    list.sort((a, b) => a.m - b.m); show({ list: list.slice(0, 80), needZoom: false });
+  } catch {} // the places from the tiles stay
 }
 function setHits(list) {
   if (!map || !map.getSource('hits')) return;
-  map.getSource('hits').setData({ type:'FeatureCollection', features: list.map((h, k) => ({ type:'Feature', geometry:{ type:'Point', coordinates: h.ll }, properties:{ n: h.name, g: h.g, k } })) });
+  for (const id of ['poi-dot', 'poi-label', 'poi-label-near']) map.setLayoutProperty(id, 'visibility', S.chip != null ? 'none' : 'visible'); // one category at a time
+  map.getSource('hits').setData({ type:'FeatureCollection', features: list.map((h, k) => ({ type:'Feature', geometry:{ type:'Point', coordinates: h.ll }, properties:{ n: h.name, g: h.g, k, ...(h.ic ? { ic: h.ic } : {}) } })) });
 }
 
 // ================================================================== TYPE-AHEAD
@@ -1788,13 +1917,13 @@ function nearStreet(card) {
 }
 function openCard(card, fly = true) {
   clearIso(); S.card = card; S.tab = 'search';
+  if (MOBILE.matches) setSnap('half'); // before the map moves, so the place lands above the sheet
   setMarker('sel', { lon: card.ll[0], lat: card.ll[1] }, '', 'sel');
   if (fly && map) {
     hideWorld();
     if (card.extent && card.kind === 'area') { const [w, n, e, s] = card.extent; map.fitBounds([[w, s], [e, n]], { padding: pad(), maxZoom: 15, duration: 900 }); }
     else map.flyTo({ center: card.ll, zoom: card.zoom || (card.type === 'country' ? 4.5 : card.type === 'state' ? 6 : card.type === 'city' ? 11.5 : Math.max(map.getZoom(), 16.2)), padding: pad(), duration: 1100, essential: true });
   }
-  if (MOBILE.matches) setSnap('half');
   render();
 }
 function endpointFrom(card) { return { lon: card.ll[0], lat: card.ll[1], label: card.name }; }
@@ -2026,11 +2155,13 @@ function fitRoute() {
 }
 function pad() {
   const el = $('#panel');
-  return MOBILE.matches ? { top: 70, right: 60, bottom: Math.min(el.offsetHeight, 460) + ($('#bnav').offsetHeight || 0) + 24, left: 30 } : { top: 140, right: 90, bottom: 70, left: el.offsetWidth + 50 };
+  return MOBILE.matches ? { top: 124, right: 60, bottom: Math.min(snapPx(SNAP), 460) + ($('#bnav').offsetHeight || 0) + 24, left: 30 } : { top: 140, right: 90, bottom: 70, left: el.offsetWidth + 50 };
 }
 // ================================================================== PANEL RENDERING
 let enterT;
 function render() {
+  if (S.tab !== 'search' || S.card || NAV.on) $('#sheet').classList.remove('is-search');
+  $('#sheet').dataset.tab = S.tab; topbarSync();
   $('#tab-search').setAttribute('aria-selected', S.tab === 'search');
   $('#tab-dirs').setAttribute('aria-selected', S.tab === 'dirs');
   $('#tab-off').setAttribute('aria-selected', S.tab === 'off');
@@ -2047,6 +2178,31 @@ function render() {
   if (active && document.getElementById(active)) { const el = document.getElementById(active); el.focus(); if (caret != null && el.setSelectionRange) try { el.setSelectionRange(caret, caret); } catch {} }
   syncGhost(); sosLockSync(); queueURL();
 }
+// The search bar over the map (phones) shows what is searched for; the box itself lives in the search screen.
+function topbarSync() {
+  const t = S.chip != null ? CHIPS[S.chip].label : S.card && S.tab === 'search' ? S.card.name : S.q;
+  $('#tb-t').textContent = t || 'Search here'; $('#tb-q').classList.toggle('has', !!t); $('#tb-x').hidden = !t;
+  const cb = $('#catbar'); if (!cb.firstChild) cb.innerHTML = CHIPS.map((c, i) => `<button class="chip" data-cat="${i}"><span class="dot" style="background:var(${c.tok})"></span>${esc(c.label)}</button>`).join('');
+  for (const b of cb.children) b.setAttribute('aria-pressed', S.chip === +b.dataset.cat);
+  const n = ((S.profile && S.profile.name) || '').trim(), me = $('#tb-me'); if (me.dataset.n !== n) { if (!me.dataset.svg) me.dataset.svg = me.innerHTML; me.dataset.n = n; me.innerHTML = n ? esc([...n][0].toUpperCase()) : me.dataset.svg; }
+}
+function openSearch() {
+  if (S.chip != null) { S.chip = null; S.hits = []; chipSeq++; setHits([]); }
+  clearIso(); S.tab = 'search'; S.card = null; setMarker('sel', null);
+  if (MOBILE.matches) $('#sheet').classList.add('is-search');
+  if (S.q.trim()) S.qOpen = true;
+  render(); const q = $('#q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length);
+}
+function closeSearch() {
+  $('#sheet').classList.remove('is-search'); const a = document.activeElement; if (a && a.id === 'q') a.blur();
+  S.qOpen = false; render(); setSnap(S.q.trim() && S.hits.length ? 'half' : 'peek');
+}
+function clearSearch() { clearTimeout(deb); searchSeq++; S.q = ''; S.hits = []; S.hitsFor = ''; S.searching = false; S.chip = null; chipSeq++; S.card = null; S.pred = null; S.qOpen = false; clearIso(); setHits([]); setMarker('sel', null); S.tab = 'search'; render(); setSnap('peek'); }
+$('#tb-q').addEventListener('click', openSearch);
+$('#tb-x').addEventListener('click', clearSearch);
+$('#tb-me').addEventListener('click', () => openSettings());
+$('#catbar').addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (b) { pickChip(+b.dataset.cat); buzz(6); } });
+document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('#sback')) closeSearch(); });
 const markHTML = (it) => ['place','street','area','water'].includes(it.g) || it.kind !== 'place'
   ? `<span class="sq" style="background:var(${GROUP_TOK[it.g] || '--m-road'})"></span>` : `<span class="dot" style="background:var(${GROUP_TOK[it.g] || '--p-serv'})"></span>`;
 // Hand a place or a trip to another maps app. These open that app or its website and need a connection there.
@@ -2073,13 +2229,13 @@ function packHTML() {
     <div class="pack-row"><span class="label">${esc(pk.release)}</span>${btn}</div></div>`;
 }
 function searchHTML() {
-  const field = `<div class="field keep"><label for="q">Find</label>${taInput('q', S.q, 'type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Search the world"')}<button class="xbtn qx" id="qclear" aria-label="Clear search">CLEAR</button></div>`;
+  const field = `<div class="field keep qfield"><button class="sback" id="sback" aria-label="Back to the map">←</button><label for="q">Find</label>${taInput('q', S.q, 'type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Search the world"')}<button class="xbtn qx" id="qclear" aria-label="Clear search">CLEAR</button></div>`;
   return field + `<div class="pop-slot keep" id="qpop">${qPopHTML()}</div><div class="below" id="qbelow">${qBelowHTML()}</div>`;
 }
 // Under the Find field: the pop-up while typing, otherwise the chips and the full list.
 function qBelowHTML() {
   if (popOpen('q')) return '';
-  const chips = `<div class="chips">${CHIPS.map((c, i) => `<button class="chip" data-chip="${i}" aria-pressed="${S.chip === i}"><span class="dot" style="background:var(${c.tok})"></span>${esc(c.label)}</button>`).join('')}</div>`;
+  const chips = `<div class="chips cats">${CHIPS.map((c, i) => `<button class="chip" data-chip="${i}" aria-pressed="${S.chip === i}"><span class="dot" style="background:var(${c.tok})"></span>${esc(c.label)}</button>`).join('')}</div>`;
   let main = '', top = '';
   if (S.chip != null) {
     main = S.needZoom ? `<p class="note">Zoom in to a neighbourhood to list ${esc(CHIPS[S.chip].label.toLowerCase())} from the map.</p>`
@@ -2125,7 +2281,7 @@ function cardHTML(c) {
   const tag = c.kind === 'place' ? `<span class="label" style="display:flex;align-items:center;gap:8px"><span class="dot" style="background:var(${GROUP_TOK[c.g] || '--p-serv'})"></span>${esc(c.cat || 'Place')}</span>` : `<span class="label">${esc(c.cat || (c.kind === 'pin' ? 'Dropped pin' : 'Place'))}</span>`;
   return `<div class="card"><button class="back" id="back">← ${S.q || S.chip != null ? 'Results' : 'Search'}</button>${tag}<h2>${esc(c.name)}</h2><dl class="kv">${rows}</dl>
     <div class="btnrow"><button class="btn primary" id="go-to">Directions here</button><button class="btn" id="go-from">Start from here</button>${S.from && S.to && S.stops.length < MAX_STOPS ? '<button class="btn" id="go-stop">Add as stop</button>' : ''}${c.kind === 'area' || c.kind === 'pin' ? `<button class="btn" id="go-dl">Download this area</button>` : ''}</div>
-    <div class="btnrow"><button class="btn sm" id="save" aria-pressed="${isSaved(c)}">${isSaved(c) ? '★ Saved' : '☆ Save'}</button><button class="btn sm" id="share">Share</button>${['home', 'work'].map(w => `<button class="btn sm${S.labelFor === w ? ' primary' : ''}" data-setlabel="${w}" aria-pressed="${isLabel(c, w)}">${isLabel(c, w) ? `✓ ${LABEL[w]}` : `Set as ${LABEL[w]}`}</button>`).join('')}${S.iso ? '' : '<button class="btn sm" id="go-iso">Reachable from here</button>'}</div>${saveToHTML(c)}${isoHTML()}${handoffHTML({ lon: c.ll[0], lat: c.ll[1], label: c.name })}</div>`;
+    <div class="btnrow"><button class="btn sm" id="save" aria-pressed="${isSaved(c)}">${isSaved(c) ? '★ Saved' : '☆ Save'}</button><button class="btn sm" id="share">Share</button><button class="btn sm" data-park="${c.parked ? 'clear' : 'card'}">${c.parked ? 'Remove parking' : 'Parked here'}</button>${['home', 'work'].map(w => `<button class="btn sm${S.labelFor === w ? ' primary' : ''}" data-setlabel="${w}" aria-pressed="${isLabel(c, w)}">${isLabel(c, w) ? `✓ ${LABEL[w]}` : `Set as ${LABEL[w]}`}</button>`).join('')}${S.iso ? '' : '<button class="btn sm" id="go-iso">Reachable from here</button>'}</div>${saveToHTML(c)}${isoHTML()}${handoffHTML({ lon: c.ll[0], lat: c.ll[1], label: c.name })}</div>`;
 }
 function saveToHTML(c) {
   const e = savedEntry(c); if (!e) return '';
@@ -2577,9 +2733,7 @@ $('#body').addEventListener('click', (e) => {
   if (t.id === 'pop-all') { S.qOpen = false; S.popK = -1; render(); return; }
   if (t.id === 'qclear') { S.q = ''; S.hits = []; S.hitsFor = ''; S.qOpen = false; S.pred = null; S.pick = null; clearTimeout(deb); setHits([]); render(); $('#q') && $('#q').focus(); return; }
   if (d.try != null) { S.q = TRY[+d.try]; S.chip = null; render(); doSearch(S.q, 'q'); return; }
-  if (d.chip != null) { const i = +d.chip; S.chip = S.chip === i ? null : i; S.q = ''; S.card = null;
-    if (S.chip == null) { S.hits = []; S.needZoom = false; } else { const r = chipSearch(CHIPS[i]); S.hits = r.list; S.needZoom = r.needZoom; }
-    setHits(S.hits); render(); fitHits(); return; }
+  if (d.chip != null) { pickChip(+d.chip); return; }
   if (d.hit != null) { chooseHit(S.hits[+d.hit]); return; }
   if (d.sug != null) { chooseSuggestion(+d.sug); return; }
   if (d.saved != null) { openCard(cardFromSlim(S.saved[+d.saved])); return; }
@@ -2588,6 +2742,7 @@ $('#body').addEventListener('click', (e) => {
   if (t.id === 'save') { toggleSave(S.card); return; }
   if (d.setlabel) { setLabel(d.setlabel, S.card); return; }
   if (d.golabel) { goLabel(d.golabel); return; }
+  if (d.park) { parkAction(d.park); return; }
   if (t.id === 'label-cancel') { S.labelFor = null; render(); return; }
   if (t.id === 'share') { shareLink(S.card.name); return; }
   if (t.id === 'share-route') { shareLink(`Route to ${S.to ? S.to.label : 'destination'}`); return; }
@@ -2722,6 +2877,7 @@ $('#tab-saved').addEventListener('click', openSaved);
 const GO = { search: () => $('#tab-search').click(), dirs: () => $('#tab-dirs').click(), saved: openSaved, off: openOffline, sos: openSOS };
 $('#bnav').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-go]'); if (!b) return;
+  if (b.dataset.go === 'settings') { openSettings(); buzz(6); return; }
   const again = S.tab === b.dataset.go && !(S.tab === 'search' && S.card);
   if (b.dataset.go === 'search' && S.card) { clearIso(); S.card = null; setMarker('sel', null); }
   GO[b.dataset.go](); buzz(6);
@@ -2761,7 +2917,20 @@ function setSnap(s) {
   };
   head.addEventListener('pointerup', end); head.addEventListener('pointercancel', end);
 })();
-$('#body').addEventListener('focusin', (e) => { if (MOBILE.matches && e.target.matches('input[type=search],input:not([type]),textarea') && SNAP !== 'full') setSnap('full'); });
+$('#body').addEventListener('focusin', (e) => { if (e.target.id === 'q') { if (MOBILE.matches) $('#sheet').classList.add('is-search'); return; } if (MOBILE.matches && e.target.matches('input[type=search],input:not([type]),textarea') && SNAP !== 'full') setSnap('full'); });
+// The keyboard: Android makes the page shorter, iPhones and Chrome only cover it. Either way the sheet is
+// measured again, the bottom bar steps aside while typing, and the search screen ends above the keyboard.
+let tallest = innerHeight, wide = innerWidth;
+function onKeyboard() {
+  if (innerWidth !== wide) { wide = innerWidth; tallest = innerHeight; }
+  tallest = Math.max(tallest, innerHeight);
+  const vv = window.visualViewport, over = vv && vv.scale < 1.05 ? Math.max(0, innerHeight - vv.height - vv.offsetTop) : 0;
+  const a = document.activeElement, typing = !!(a && a.matches && a.matches('input,textarea'));
+  $('#sheet').classList.toggle('kb', MOBILE.matches && typing && (tallest - innerHeight > 150 || over > 150));
+  $('#sheet').style.setProperty('--kb', Math.round(over) + 'px');
+  setSnap(SNAP);
+}
+addEventListener('resize', onKeyboard); if (window.visualViewport) visualViewport.addEventListener('resize', onKeyboard);
 $('#tlayers').addEventListener('click', () => { const t = $('#tools'), o = !t.classList.contains('open'); t.classList.toggle('open', o); $('#tlayers').setAttribute('aria-expanded', o); });
 // ---- ideas and problems: posted by the user to the public GitHub tracker; a copy of each stays on this device
 const FB_REPO = 'https://github.com/aaakaind/datum-maps/issues/new';
@@ -2793,6 +2962,8 @@ window.datumBack = () => {
   if (!$('#rep-sheet').hidden) { repClose(); return true; }
   if ($('#tools').classList.contains('open')) { $('#tlayers').click(); return true; }
   if (NAV.on) { toast('Tap End to stop navigation'); return true; }
+  if ($('#sheet').classList.contains('is-search')) { closeSearch(); return true; }
+  if (S.tab === 'search' && !S.card && S.chip != null) { clearSearch(); return true; }
   if (S.tab === 'search' && S.card) { clearIso(); S.card = null; setMarker('sel', null); render(); return true; }
   if (S.tab !== 'search') { $('#tab-search').click(); setSnap('peek'); return true; }
   if (MOBILE.matches && SNAP !== 'peek') { setSnap('peek'); return true; }
@@ -2807,11 +2978,12 @@ const syncURL = () => (location.protocol === 'https:' && location.host !== 'appa
 let syncK = null, syncBusy = null, syncT = null, syncArm = null;
 const saveSync = () => store.set('sync', { key: SYNC.key, rev: SYNC.rev, last: SYNC.last, err: SYNC.err });
 const syncLink = () => `${CONFIG.syncSite}#sync=${SYNC.key}`;
-function localDoc() { return { v: 1, saved: S.saved, home: S.home, work: S.work, stamp: S.labelAt, tomb: S.tomb, trips: SET.keepTrips ? S.trips : [] }; }
+function localDoc() { return { v: 1, saved: S.saved, home: S.home, work: S.work, parked: S.parked, profile: S.profile, stamp: S.labelAt, tomb: S.tomb, trips: SET.keepTrips ? S.trips : [] }; }
 function applyDoc(d) {
-  S.saved = d.saved; S.home = d.home; S.work = d.work; S.labelAt = { ...d.stamp }; S.tomb = d.tomb;
+  S.saved = d.saved; S.home = d.home; S.work = d.work; S.parked = d.parked; S.profile = d.profile; S.labelAt = { ...d.stamp }; S.tomb = d.tomb;
   if (SET.keepTrips) S.trips = d.trips;
-  for (const k of ['saved', 'home', 'work', 'labelAt', 'tomb', 'trips']) store.set(k, S[k]);
+  for (const k of ['saved', 'home', 'work', 'parked', 'profile', 'labelAt', 'tomb', 'trips']) store.set(k, S[k]);
+  drawParked();
   syncAppPlaces(); render();
 }
 function syncSoon(ms = 1500) { if (!SYNC.key) return; clearTimeout(syncT); syncT = setTimeout(syncNow, ms); }
@@ -2866,11 +3038,11 @@ function syncHTML() {
   if (S.syncOffer) return `<p class="note">This link connects this device to a sync key. Home, Work, saved places and trips from your other devices will be merged with the ones here.</p>`
     + `<p class="sync-key">${esc(SY.groupKey(S.syncOffer))}</p><div class="btnrow"><button class="btn primary" data-sync="link">Link this device</button><button class="btn" data-sync="cancel">Not now</button></div>`;
   if (!SYNC.key) {
-    const intro = `<p class="note">Keep Home, Work, saved places and trips the same on your phone, computer and car. They are locked on this device with a key only your devices have before they are uploaded, so the sync server cannot read them. No email or password.</p>`;
+    const intro = `<p class="note">Create an account to keep Home, Work, saved places, your parking spot and trips the same on your phone, computer and car. They are locked on this device with a key only your devices have before they are uploaded, so the sync server cannot read them. No email or password.</p>`;
     if (S.syncEnter) return intro + `<label class="label" for="sync-key">Sync key from your other device</label><input id="sync-key" class="field" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX-X">`
       + (S.syncBad ? `<div class="err">That is not a sync key: it has 26 letters and digits.</div>` : '')
       + `<div class="btnrow"><button class="btn primary" data-sync="link">Link</button><button class="btn" data-sync="cancel">Cancel</button></div>`;
-    return intro + `<div class="btnrow"><button class="btn primary" data-sync="on">Turn on sync</button><button class="btn" data-sync="enter">I have a sync key</button></div>`;
+    return intro + `<div class="btnrow"><button class="btn primary" data-sync="on">Create my account</button><button class="btn" data-sync="enter">Sign in with my key</button></div>`;
   }
   const key = S.syncShow ? esc(SY.groupKey(SYNC.key)) : `${esc(SY.groupKey(SYNC.key).slice(0, 5))}-•••••-•••••-•••••-•••••-•`;
   return ROW('Sync is on', SYNC.err ? `<span class="err-t">${esc(SYNC.err)}</span>` : SYNC.last ? `Last synced ${ago(SYNC.last)}` : 'Not synced yet', `<button class="btn sm" data-sync="now">Sync now</button>`)
@@ -2908,11 +3080,22 @@ function diagReport() {
   ];
   return lines.join('\n');
 }
+function acctHTML() {
+  const n = (S.profile && S.profile.name) || '', kept = [S.home && 'Home', S.work && 'Work', `${S.saved.length} saved place${S.saved.length === 1 ? '' : 's'}`, S.parked && 'your parking spot'].filter(Boolean).join(', ');
+  const st = !SYNC.key ? 'On this device only' : SYNC.err || !SYNC.last ? 'Account on; not backed up yet' : `Backed up ${ago(SYNC.last)}`;
+  return `<div class="acct"><span class="acct-av" aria-hidden="true">${n ? esc([...n][0].toUpperCase()) : $('#tb-me').dataset.svg}</span><div class="field"><label for="acct-name">Name</label><input id="acct-name" autocomplete="off" maxlength="40" placeholder="Your name (optional)" value="${esc(n)}"></div></div>`
+    + `<p class="note"><b>${st}.</b> Holds ${kept}.</p>`;
+}
+document.addEventListener('change', (e) => {
+  if (e.target.id !== 'acct-name') return; const n = e.target.value.trim();
+  S.profile = n ? { name: n } : null; store.set('profile', S.profile); S.labelAt.profile = Date.now(); store.set('labelAt', S.labelAt); topbarSync(); syncSoon(); toast('Name saved');
+});
 function setHTML() {
   const n = { recent: S.recent.length, saved: S.saved.length, trips: S.trips.length };
   const clr = (k, what) => `<button class="btn sm" data-clr="${k}" ${n[k] ? '' : 'disabled'}>${clearArm === k ? `Tap again to clear ${n[k]}` : 'Clear'}</button>`;
   const avoid = `<div class="chips">${['tolls', 'highways', 'ferries'].map(k => `<button class="chip" data-savoid="${k}" aria-pressed="${SET.avoid[k]}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>`;
-  return `<section><h3>Emergency (SOS)</h3><p class="note">Your coordinates in large type, the emergency number for the country you are in, and the nearest hospitals, police, fire stations and shelters with one-tap directions. Works offline inside a downloaded area.</p><div class="btnrow"><button class="btn primary" id="set-sos">Open SOS</button></div>`
+  return `<section id="set-sync"><h3>Account</h3>` + acctHTML() + syncHTML()
+    + `</section><section><h3>Emergency (SOS)</h3><p class="note">Your coordinates in large type, the emergency number for the country you are in, and the nearest hospitals, police, fire stations and shelters with one-tap directions. Works offline inside a downloaded area.</p><div class="btnrow"><button class="btn primary" id="set-sos">Open SOS</button></div>`
     + `</section><section><h3>Appearance</h3>`
     + ROW('Theme', SET.theme === 'auto' ? 'Follows your device: light by day, dark at night if your phone is set that way' : '', SEG('theme', [['auto', 'Device'], ['light', 'Light'], ['dark', 'Dark']], 'Theme'))
     + ROW('Units', '', SEG('units', [['metric', 'Kilometres'], ['imperial', 'Miles']], 'Units'))
@@ -2929,6 +3112,7 @@ function setHTML() {
     + ROW('Travel by', 'Used for new directions', SEG('mode', Object.entries(MODES).map(([k, m]) => [k, m.label]), 'Default travel mode'))
     + `<div style="display:flex;flex-direction:column;gap:8px"><span>Avoid by default</span>${avoid}</div>`
     + ROW('Spoken directions', '', TOG('voice', 'Spoken directions'))
+    + ROW('Remember where I parked', 'Saves the spot when a drive ends', TOG('autoPark', 'Remember where I parked'))
     + ROW('Road reports', REP.unavail ? 'Not available on this server yet' : 'See and send police, crash, hazard, jam, construction and closure reports from drivers nearby. Off: no report requests at all', TOG('reports', 'Road reports'))
     + ROW('Keep the screen on during a trip', '', TOG('wake', 'Keep the screen on during a trip'))
     + ROW('Pop out when I leave the app', APP ? 'During a trip, the next turn stays on screen in a small window' : 'In the DATUM Android app, the next turn stays on screen in a small window during a trip', TOG('pip', 'Pop out when I leave the app'))
@@ -2936,19 +3120,20 @@ function setHTML() {
     + `<p class="note">DATUM shows on your car's screen with Android Auto: search, directions and turn-by-turn with voice. Because the app is installed from outside the Play Store, Android Auto needs one switch turned on first:</p>`
     + `<ol class="set-steps"><li>Open Android Auto settings (Settings › Connected devices › Android Auto${APP ? ', or the button below' : ''}).</li><li>Scroll to <b>Version</b> and tap it ten times, then allow developer settings.</li><li>From the ⋮ menu choose <b>Developer settings</b> and turn on <b>Unknown sources</b>.</li><li>Connect to your car. DATUM is in the app list; allow location on the phone when asked.</li></ol>`
     + (APP ? `<div class="btnrow"><button class="btn primary" id="set-auto">Open Android Auto</button></div>` : `<p class="note">Android Auto needs the DATUM Android app; this page alone cannot show on a car screen.</p>`)
-    + `</section><section id="set-sync"><h3>Sync</h3>` + syncHTML()
-    + `</section><section><h3>Your data</h3><p class="note">${SYNC.key ? 'Home, Work, saved places and trips are also kept, sealed, on the sync server (see Sync). Everything else stays on this device.' : 'All of this stays on this device; none of it is sent anywhere.'}</p>`
+    + `</section><section><h3>Your data</h3><p class="note">${SYNC.key ? 'Home, Work, saved places, parking and trips are also kept, sealed, on the sync server (see Account). Everything else stays on this device.' : 'All of this stays on this device; none of it is sent anywhere.'}</p>`
     + ROW('Remember recent searches', '', TOG('keepRecent', 'Remember recent searches'))
     + ROW('Remember trips', 'Used to show how long trips really took', TOG('keepTrips', 'Remember trips'))
     + ROW(`Recent searches <small>${n.recent} kept</small>`, '', clr('recent'))
     + ['home', 'work'].map(w => ROW(`${LABEL[w]} <small>${S[w] ? esc(S[w].name) : 'not set'}</small>`, '', S[w] ? `<button class="btn sm" data-unlabel="${w}">Remove</button>` : `<button class="btn sm" data-golabel="${w}">Set</button>`)).join('')
+    + ROW(`Parking <small>${S.parked ? `parked ${ago(S.parked.at)}` : 'not set'}</small>`, '', S.parked ? `<button class="btn sm" data-park="clear">Remove</button>` : `<button class="btn sm" data-park="here">Save here</button>`)
     + ROW(`Saved places <small>${n.saved} kept</small>`, '', clr('saved'))
     + ROW(`Trip history <small>${n.trips} kept</small>`, '', clr('trips'))
     + ROW('Offline areas', 'Maps kept on this device for use with no connection', `<button class="btn sm" id="set-off">Manage</button>`)
     + ROW('Diagnostics', `${diagCount() ? `${diagCount()} problem${diagCount() === 1 ? '' : 's'} noted since this page opened.` : 'No problems noted since this page opened.'} Copy a short report for a bug report; nothing is sent`, `<button class="btn sm" id="set-diag">Copy</button>`)
     + `</section><section><div class="btnrow"><button class="btn" id="set-reset">Reset all settings</button><button class="btn" id="set-about">About DATUM</button></div></section>`;
 }
-const drawSet = () => { const b = $('#set-body'), y = b.parentElement.scrollTop; b.innerHTML = setHTML(); b.parentElement.scrollTop = y; };
+const drawSet = () => { const b = $('#set-body'), y = b.parentElement.scrollTop; b.innerHTML = setHTML(); b.parentElement.scrollTop = y;
+  b.insertAdjacentHTML('afterbegin', `<nav class="settings-nav" aria-label="Settings sections">${[...b.querySelectorAll('section h3')].map((h, i) => `<button class="chip" data-jump="${i}">${esc(h.textContent)}</button>`).join('')}</nav>`); };
 function openSettings() { clearArm = null; drawSet(); $('#settings').hidden = false; $('#set-close').focus(); }
 const closeSettings = () => { $('#settings').hidden = true; };
 // Apply one changed setting right away.
@@ -2985,6 +3170,8 @@ $('#settings').addEventListener('click', (e) => {
   }
   if (d.unlabel) { setLabel(d.unlabel, null); return drawSet(); }
   if (d.sync) { syncAction(d.sync); return; }
+  if (d.park) { parkAction(d.park); return drawSet(); }
+  if (d.jump != null) { $('#set-body').querySelectorAll('section h3')[+d.jump].scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
   if (d.golabel) { closeSettings(); goLabel(d.golabel); return; }
   if (t.id === 'set-auto') { appSay({ openAuto: true }); return; }
   if (t.id === 'set-off') { closeSettings(); openOffline(); return; }
@@ -3016,7 +3203,7 @@ $('#about').addEventListener('click', (e) => { if (e.target.id === 'about') $('#
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { $('#about').hidden = true; $('#mstyle').hidden = true; closeSettings(); closeCtx(); if (S.measure) stopMeasure(); }
   const typing = e.target.closest && e.target.closest('input, textarea, select, [contenteditable]');
-  if (e.key === '/' && !typing && !NAV.on && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); S.tab = 'search'; S.card = null; setMarker('sel', null); $('#panel').classList.remove('collapsed'); render(); const q = $('#q'); q && q.focus(); }
+  if (e.key === '/' && !typing && !NAV.on && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); S.tab = 'search'; S.card = null; $('#panel').classList.remove('collapsed'); openSearch(); }
 });
 $('#zin').addEventListener('click', () => { if (!map) return; if (S.world) { enterMap(worldCentre(), 2.6); return; } map.zoomIn(); });
 $('#zout').addEventListener('click', () => { if (!map || S.world) return; if (SET.world === 'flat' && map.getZoom() <= 2.05) showWorld(); else map.zoomOut(); });
@@ -3436,6 +3623,7 @@ function navPaint(st, speed) {
 }
 function endNav() {
   if (!NAV.on) return;
+  if (NAV.arrived && !NAV.sim && S.mode === 'car' && SET.autoPark && S.me) { setParked([S.me.lon, S.me.lat], true); toast('Parking spot saved', 3000); }
   NAV.on = false; if (NAV.timer) clearInterval(NAV.timer); NAV.timer = null;
   if (NAV.watch != null) { navigator.geolocation.clearWatch(NAV.watch); NAV.watch = null; }
   try { if (NAV.wake) NAV.wake.release(); } catch {} NAV.wake = null;
@@ -3610,7 +3798,6 @@ $('#measure-done').addEventListener('click', stopMeasure);
 $('#measure-undo').addEventListener('click', () => { if (S.measure) { S.measure.pop(); syncMeasure(); } });
 
 // ================================================================== TERRAIN (hillshade + 3D relief)
-let styleReady = false;
 function setTerrain(on, ease = true) {
   if (!map) return;
   if (!styleReady) { map.once('load', () => setTerrain(on, ease)); return; }
@@ -3744,6 +3931,7 @@ try { map = new maplibregl.Map({
 }); } catch (e) { map = null; bootError('map', e); }
 if (map) {
 map.touchZoomRotate.disableRotation();
+map.on('styleimagemissing', (e) => { if (e.id.startsWith('poi-') && !map.hasImage(e.id)) { const im = poiPicture(e.id); if (im) map.addImage(e.id, im, { pixelRatio: 2 }); } });
 map.on('move', () => { updateReadout(); drawTicks(); });
 map.on('zoomend', (e) => { if (SET.world === 'flat' && !S.world && e.originalEvent && map.getZoom() < 1.6) showWorld(); });
 map.on('resize', drawTicks);
@@ -3755,8 +3943,8 @@ map.on('click', (e) => {
   if (S.measure) { S.measure.push([((e.lngLat.lng + 540) % 360) - 180, e.lngLat.lat]); syncMeasure(); return; }
   const alt = map.queryRenderedFeatures([[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]], { layers: ['route-alt-case'] })[0];
   if (alt) { S.alt = alt.properties.k; syncRoute(); render(); return; }
-  const f = map.queryRenderedFeatures(e.point, { layers: ['hits', 'poi-dot', 'poi-label', 'poi-label-near'] })[0];
-  if (f && f.layer.id === 'hits') { chooseHit(S.hits[f.properties.k]); return; }
+  const f = map.queryRenderedFeatures(e.point, { layers: ['hits-icon', 'hits', 'poi-dot', 'poi-label', 'poi-label-near'] })[0];
+  if (f && f.layer.id.startsWith('hits')) { chooseHit(S.hits[f.properties.k]); return; }
   if (f && f.properties.name) {
     const ll = f.geometry.type === 'Point' ? f.geometry.coordinates : [e.lngLat.lng, e.lngLat.lat];
     const g = Object.entries(POI_GROUPS).find(([, l]) => l.includes(f.properties.class));
@@ -3770,6 +3958,7 @@ map.on('movestart', (e) => { if (e.originalEvent) closeCtx(); });
 let shownPack = null;
 map.on('moveend', () => {
   if (!NAV.on) queueURL();
+  if (S.chip != null) { clearTimeout(chipT); chipT = setTimeout(chipRefresh, 350); }
   // the region pack offered on the Search tab follows the map
   const pk = featuredPack(), id = pk && pk.id;
   if (id !== shownPack) { shownPack = id; if (S.tab === 'search' && !S.card) render(); }
@@ -3785,12 +3974,12 @@ map.on('moveend', () => {
   cv.addEventListener('touchmove', (e) => { if (lp && Math.hypot(e.touches[0].clientX - lp.x, e.touches[0].clientY - lp.y) > 10) { clearTimeout(lp.t); lp = null; } }, { passive: true });
   cv.addEventListener('touchend', () => { if (lp) clearTimeout(lp.t); lp = null; }, { passive: true });
 }
-for (const id of ['poi-dot', 'poi-label', 'poi-label-near', 'hits']) {
+for (const id of ['poi-dot', 'poi-label', 'poi-label-near', 'hits', 'hits-icon']) {
   map.on('mouseenter', id, () => { if (!S.measure) map.getCanvas().style.cursor = 'pointer'; });
   map.on('mouseleave', id, () => { if (!S.measure) map.getCanvas().style.cursor = ''; });
 }
 map.on('error', (e) => console.warn('DATUM map error:', e && e.error ? (e.error.message || e.error) : e));
-map.once('load', () => { styleReady = true; updateReadout(); drawTicks(); syncAreas(); syncRoute(); syncIso(); syncMeasure(); });
+map.once('load', () => { styleReady = true; applyPalette(); drawParked(); updateReadout(); drawTicks(); syncAreas(); syncRoute(); syncIso(); syncMeasure(); });
 } // if (map)
 for (const pk of PACKS) packCached(pk).then(c => { if (c) loadPack(pk.id); });
 DARK.addEventListener('change', () => { applyPalette(); drawWorld(); });
@@ -3941,7 +4130,6 @@ function repAhead(st) {
   }
 }
 $('#rep-fab').addEventListener('click', repPick);
-$('#trep').addEventListener('click', repPick);
 $('#rep-sheet').addEventListener('click', (e) => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.rep === 'close') repClose();
@@ -3960,7 +4148,7 @@ if (map) {
   map.once('load', () => repFetch());
 }
 repFetch();
-window.__datum = { REP, repFetch, repPick, repCard, repTile, S, NAV, SET, SYNC, syncNow, openSettings, goLabel, setLabel, nearSet, OFF, render, removePack, chooseHit, get LOCAL() { return LOCAL; }, bestStopOrder, urlState, reachFrom, setTerrain, startMeasure, openCtx, openSOS, sosRefresh, get map() { return map; }, doSearch, planRoute, loadPack, startNav, endNav, navFix, setTarget, startDownload, pickCatalog, openOffline, activeRoute, CONFIG, showWorld, hideWorld, get worldReady() { return !!WORLD; }, get worldProj() { return worldProj; } };
+window.__datum = { pickChip, openSearch, setParked, applyDoc, localDoc, REP, repFetch, repPick, repCard, repTile, S, NAV, SET, SYNC, syncNow, openSettings, goLabel, setLabel, nearSet, OFF, render, removePack, chooseHit, get LOCAL() { return LOCAL; }, bestStopOrder, urlState, reachFrom, setTerrain, startMeasure, openCtx, openSOS, sosRefresh, get map() { return map; }, doSearch, planRoute, loadPack, startNav, endNav, navFix, setTarget, startDownload, pickCatalog, openOffline, activeRoute, CONFIG, showWorld, hideWorld, get worldReady() { return !!WORLD; }, get worldProj() { return worldProj; } };
 })();
 </script>
 </body>

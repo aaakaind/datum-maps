@@ -68,11 +68,10 @@ const enc = (coords) => { // polyline6
   const g = gets()[0], tiles = new URL(ORIGIN + g.url).searchParams.get('tiles').split(',');
   assert.ok(tiles.includes('10/296/366') && tiles.length <= 16, 'only the zoom-10 tiles in view: ' + tiles);
   assert.strictEqual(g.install, null, 'reading sends no id');
-  assert.strictEqual(await page.isVisible('#rep-fab'), true, 'the Report button floats above the sheet on a phone');
-  assert.strictEqual(await page.isVisible('#trep'), false, 'the desktop tool button is not used on a phone');
+  assert.strictEqual(await page.isVisible('#rep-fab'), false, 'no Report button outside the drive screen');
 
   // 2. report a hazard from the quick picker (location off: at the map centre)
-  await page.tap('#rep-fab');
+  await S(page, () => __datum.repPick());
   assert.strictEqual(await page.locator('#rep-sheet .rep-big').count(), 6, 'six large choices');
   assert.match(await page.textContent('#rep-sheet'), /At the centre of the map/);
   await shot(page, 'reports-picker.png');
@@ -113,7 +112,7 @@ const enc = (coords) => { // polyline6
   await S(page, () => { const S = __datum.S; S.mode = 'car'; S.from = { lon: -75.75, lat: 45.42, label: 'West' }; S.to = { lon: -75.65, lat: 45.42, label: 'East' }; S.tab = 'dirs'; __datum.render(); return __datum.planRoute(); });
   await page.waitForFunction(() => __datum.S.route && __datum.S.route.coords);
   await S(page, () => __datum.startNav(true));
-  assert.strictEqual(await page.isVisible('#rep-fab'), true, 'the Report button stays during navigation');
+  assert.strictEqual(await page.isVisible('#rep-fab'), true, 'the Report button shows in the drive screen');
   await page.waitForFunction(() => window.spoken.some(t => /reported ahead/.test(t)), null, { timeout: 30000 });
   await shot(page, 'reports-nav.png');
   const say = await S(page, () => window.spoken.filter(t => /reported ahead/.test(t)));
@@ -143,9 +142,9 @@ const enc = (coords) => { // polyline6
 
   // 6. offline: the button goes; nothing fails
   await ctx.setOffline(true);
-  await page.waitForFunction(() => !document.querySelector('#rep-fab').checkVisibility());
+  await page.waitForFunction(() => document.querySelector('#sheet').classList.contains('no-rep'));
   await ctx.setOffline(false);
-  await page.waitForFunction(() => document.querySelector('#rep-fab').checkVisibility());
+  await page.waitForFunction(() => !document.querySelector('#sheet').classList.contains('no-rep'));
   assert.deepStrictEqual(page.errors, []);
 
   // 7. a server without storage: no button, Settings says so, no errors
@@ -153,15 +152,13 @@ const enc = (coords) => { // polyline6
   const b = await context({ viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false });
   await b.page.goto(ORIGIN + '/#map=14/45.4215/-75.6972', { waitUntil: 'domcontentloaded' });
   await b.page.waitForFunction(() => window.__datum && __datum.map && __datum.REP.unavail, null, { timeout: 60000 });
-  assert.strictEqual(await b.page.isVisible('#trep'), false, 'desktop tool button hidden');
+  assert.ok(await S(b.page, () => document.querySelector('#sheet').classList.contains('no-rep')), 'no Report button without a server');
   assert.strictEqual(await b.page.locator('.rep-mk').count(), 0);
   await S(b.page, () => __datum.openSettings());
   assert.match(await b.page.textContent('#set-body'), /Road reports\s*Not available on this server yet/);
   assert.deepStrictEqual(b.page.errors, []);
-  // and the desktop tool button with a working server
   down = false;
   await S(b.page, () => { __datum.REP.unavail = false; __datum.REP.tiles.clear(); return __datum.repFetch(); });
-  assert.strictEqual(await b.page.isVisible('#trep'), true, 'desktop: a tool button');
   assert.strictEqual(await b.page.isVisible('#rep-fab'), false, 'desktop: no floating button outside navigation');
 
   await browser.close();
