@@ -75,7 +75,7 @@ final class GeoBridge: NSObject, CLLocationManagerDelegate {
             if wanted { manager.requestWhenInUseAuthorization() }
         case .denied, .restricted:
             manager.stopUpdatingLocation()
-            failAll(code: 1, message: "Location is off for DATUM. Turn it on in Settings, DATUM, Location.")
+            failAll(code: 1, message: "Location is off for Hachure. Turn it on in Settings, Hachure, Location.")
         default:
             if wanted { manager.startUpdatingLocation() } else { manager.stopUpdatingLocation() }
         }
@@ -99,7 +99,7 @@ final class GeoBridge: NSObject, CLLocationManagerDelegate {
         let code = (error as? CLError)?.code
         if code == .locationUnknown { return } // temporary: Core Location keeps trying
         if code == .denied {
-            failAll(code: 1, message: "Location is off for DATUM. Turn it on in Settings, DATUM, Location.")
+            failAll(code: 1, message: "Location is off for Hachure. Turn it on in Settings, Hachure, Location.")
             return
         }
         for id in pendingOnce { fail(id, code: 2, message: "Your position is unavailable right now.") }

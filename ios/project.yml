@@ -34,7 +34,7 @@ targets:
     info:
       path: DATUM/Info.plist
       properties:
-        CFBundleDisplayName: DATUM
+        CFBundleDisplayName: Hachure
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSRequiresIPhoneOS: true
@@ -47,11 +47,11 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         NSLocationWhenInUseUsageDescription: >-
-          DATUM shows where you are on the map, starts directions from your position and
-          follows you during navigation. Your location stays on this iPhone; DATUM sends it
+          Hachure shows where you are on the map, starts directions from your position and
+          follows you during navigation. Your location stays on this iPhone; Hachure sends it
           nowhere unless you ask for a route or share it yourself.
         NSLocationAlwaysAndWhenInUseUsageDescription: >-
-          During turn-by-turn navigation DATUM keeps following you when the screen is off or
+          During turn-by-turn navigation Hachure keeps following you when the screen is off or
           you switch apps, so the next turn is still announced. It stops when the trip ends.
           Your location stays on this iPhone.
         # location: keep guidance running with the screen off during a trip.

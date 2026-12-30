@@ -114,7 +114,7 @@ async function axeScan(page, label) {
   await page.click('#set-diag');
   await page.waitForFunction(() => /Diagnostics copied/.test(document.querySelector('#toast').textContent));
   const report = await page.evaluate(() => navigator.clipboard.readText());
-  assert.match(report, /^DATUM Maps/); assert.match(report, /Problems noted: [1-9]/); assert.match(report, /did not answer within 12 s/); assert.match(report, /maplibre-gl/);
+  assert.match(report, /^Hachure Maps/); assert.match(report, /Problems noted: [1-9]/); assert.match(report, /did not answer within 12 s/); assert.match(report, /maplibre-gl/);
   await page.evaluate(() => { document.querySelector('#settings').hidden = true; });
 
   // 5. motion: a new tab eases in; reduced motion stops it

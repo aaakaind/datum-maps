@@ -1,6 +1,6 @@
 # Map servers: decision memo
 
-**For:** the owner of DATUM Maps · **Decision needed before:** a public commercial launch
+**For:** the owner of Hachure Maps · **Decision needed before:** a public commercial launch
 **Short answer:** self-host search and routing now (Canada first), self-host tiles at the same
 time, keep the public servers only for development. Kit: [deploy/](../deploy/README.md).
 

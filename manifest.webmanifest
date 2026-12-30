@@ -1,6 +1,6 @@
 {
-  "name": "DATUM Maps",
-  "short_name": "DATUM",
+  "name": "Hachure Maps",
+  "short_name": "Hachure",
   "description": "A free, open map of the world with offline areas, on-device directions and turn-by-turn navigation.",
   "start_url": "./",
   "scope": "./",

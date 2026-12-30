@@ -1,6 +1,6 @@
-# DATUM Maps · self-hosted map servers
+# Hachure Maps · self-hosted map servers
 
-This folder runs everything DATUM needs from the network on servers you control: map tiles and
+This folder runs everything Hachure needs from the network on servers you control: map tiles and
 label fonts, search (Photon), and routing, reachable areas and travel-time matrices (Valhalla),
 behind one HTTPS host with CORS, caching headers and per-IP rate limits (Caddy).
 
@@ -33,7 +33,7 @@ actions, the services' admin ports) answers 404 or is not published.
   image, so `photon/Dockerfile` wraps the jar. The database is GraphHopper's weekly prebuilt
   export (Photon README, "Setting photon up with the release binaries and extracts").
 - **Tiles: OpenFreeMap's weekly PMTiles planet, served by go-pmtiles from local disk.**
-  DATUM's map style reads the **OpenMapTiles schema** (layers such as `transportation`,
+  Hachure's map style reads the **OpenMapTiles schema** (layers such as `transportation`,
   `poi`, `place`), which is what OpenFreeMap serves today. OpenFreeMap publishes each weekly
   planet build as `https://btrfs.openfreemap.com/areas/planet/<version>/tiles.pmtiles`
   (OpenFreeMap README, "Full planet downloads"), so the self-hosted map looks exactly like the
@@ -42,7 +42,7 @@ actions, the services' admin ports) answers 404 or is not published.
   | Option | Verdict |
   |---|---|
   | Self-host OpenFreeMap's own stack (Btrfs images + nginx) | Fastest serving, but it is Docker-free by design, needs root to mount disk images, and wants 200-400 GB for a planet (OpenFreeMap `docs/self_hosting.md`). More moving parts for us. |
-  | Protomaps basemap PMTiles | **Different schema** (Protomaps layers, not OpenMapTiles): DATUM's style and its offline area builder would have to be rewritten. Rejected. |
+  | Protomaps basemap PMTiles | **Different schema** (Protomaps layers, not OpenMapTiles): Hachure's style and its offline area builder would have to be rewritten. Rejected. |
   | PMTiles on object storage (R2/S3) + CDN | Cheap and serverless, but the browser would need the PMTiles JS library or a Worker to turn range requests into z/x/y; OpenFreeMap's author reports poor range-request latency on 90 GB files on R2 and surprise egress bills on AWS (OpenFreeMap README, "What about PMTiles and using the Cloud?"). Possible later: `pmtiles serve --bucket=...` serves the same URLs from a bucket. |
   | **go-pmtiles on the same server, local NVMe** (chosen) | One file, one small container, z/x/y URLs and a TileJSON the app already understands, a CDN can sit in front for caching. A region is a `pmtiles extract --bbox` of the planet file. |
 

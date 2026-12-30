@@ -1,4 +1,4 @@
-# Bringing DATUM to iPhone
+# Bringing Hachure to iPhone
 
 The Android app is a thin native shell around the web app in this repository
 (`index.html` + `js/`), plus a native Android Auto app. That split is what makes an
@@ -68,5 +68,5 @@ interface needs to differ.
 ## 4. Store requirements to plan for
 
 - Apple developer account for AKA IND, bundle id (for example `ca.akaind.datum`), App Store Connect listing.
-- Privacy labels: no data collected by DATUM; location used on device; optional sync stores only an encrypted copy.
+- Privacy labels: no data collected by Hachure; location used on device; optional sync stores only an encrypted copy.
 - Apple guideline 4.2 (minimum functionality) is met because the app works offline with native location, background guidance and CarPlay, not as a wrapped website.

@@ -51,7 +51,7 @@ const ROOT = path.join(__dirname, '..', '..'), ORIGIN = 'https://datum.test';
   const rows = await p.$$eval('[data-nearpeer]', els => els.map(e => e.textContent.replace(/\s+/g, ' ').trim()));
   assert.strictEqual(rows.length, 2, 'junk ignored');
   assert.match(rows[0], /Sam.*SOS.*just now.*±10 m.*60 m/);
-  assert.match(rows[1], /A DATUM phone.*OK.*40 s ago.*90 m/);
+  assert.match(rows[1], /A Hachure phone.*OK.*40 s ago.*90 m/);
   assert.match(await p.textContent('.near'), /Broadcasting over Bluetooth/);
 
   // tap a phone: directions to it
