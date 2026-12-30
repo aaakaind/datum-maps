@@ -1,4 +1,4 @@
-# DATUM Maps
+# Hachure Maps
 
 A free, open map of the world. Search places, get walking, cycling and driving
 directions with turn-by-turn navigation, and keep **any part of the world** on your
@@ -6,7 +6,7 @@ device to use with no connection. No account, no ads, no analytics.
 
 `DTM-04 · v0.4 · build 2026-11-20` — an AI² Lab project by AKA IND Technologies Inc.
 
-![DATUM: Louvre to Eiffel Tower walking route](docs/screenshots/paris-route.png)
+![Hachure: Louvre to Eiffel Tower walking route](docs/screenshots/paris-route.png)
 
 | Globe | Region pack on a phone | 3D buildings |
 |---|---|---|
@@ -33,19 +33,19 @@ device to use with no connection. No account, no ads, no analytics.
 | Best time to leave | For a driving route with typical traffic, a chart of the predicted trip time for departures every 15 minutes over three hours; tap a bar to plan for that time | Nothing sent |
 | Live traffic (optional) | With your own TomTom key: traffic-aware driving routes and a flow and incident overlay | TomTom, only once a key is saved |
 | Search anywhere | Photon geocoder, biased to the map centre; falls back to downloaded areas and the city catalog when offline | Photon (komoot public server) |
-| Type-ahead in address fields | In Find, From, To and stop fields the rest of the word being typed shows greyed (Tab, → or a tap takes it, and after a space it offers the next word, such as the street type or the city), up to three whole words or street names sit above the suggestions as chips, and a few places pop up under the field (↑↓ and Enter on a keyboard). Words come from the suggestions on screen, saved and recent places, the region pack and places seen this session (`js/predict.js`). Enter only takes a suggestion that fits what was typed; otherwise it searches the text first | Nothing extra: the words come from searches DATUM already makes |
+| Type-ahead in address fields | In Find, From, To and stop fields the rest of the word being typed shows greyed (Tab, → or a tap takes it, and after a space it offers the next word, such as the street type or the city), up to three whole words or street names sit above the suggestions as chips, and a few places pop up under the field (↑↓ and Enter on a keyboard). Words come from the suggestions on screen, saved and recent places, the region pack and places seen this session (`js/predict.js`). Enter only takes a suggestion that fits what was typed; otherwise it searches the text first | Nothing extra: the words come from searches Hachure already makes |
 | Settings | Gear button (or Settings in the footer): theme (follow the device, light or dark), kilometres or miles (screen and voice), world view (3D globe by default, or the flat Equal Earth map), 3D buildings and terrain on start, type-ahead switches, default travel mode and what to avoid, spoken directions, keeping the screen on, the pop-out window, Android Auto setup, and your data: remember or clear recent searches, saved places and trip history | Nothing: settings stay in the browser (`datum.settings`) |
 | Map styles | Six looks for the map (the app around it keeps its own theme): **Classic** paper and ink (follows light and dark), and five original looks after game genres: **Open World** (sunny city, bold white roads), **Night Run** (neon streets with a glow), **8-Bit** (flat retro colours, square line ends), **Atlas Quest** (fantasy parchment, dashed paths) and **Tactical HUD** (vector lines on a dark grid). Routes keep a contrast of at least 3:1 against the land in every style. Pick one from the layers button (phones) or Settings › Map; the choice is kept | Nothing extra: the same OpenFreeMap tiles and Noto Sans glyphs |
-| Phones near me, no signal (Android app, in SOS) | Phones within about 50–100 m share a name, an OK / Need help / SOS status and their position over a Bluetooth Low Energy beacon, with no network, pairing, account or Google services. Others show on the map and in a list with distance; tap one for directions. Off by default; turns itself off after an hour; a new random id each time | Nothing goes over the internet. The beacon is public by design: any DATUM phone in range can read it while it is on |
+| Phones near me, no signal (Android app, in SOS) | Phones within about 50–100 m share a name, an OK / Need help / SOS status and their position over a Bluetooth Low Energy beacon, with no network, pairing, account or Google services. Others show on the map and in a list with distance; tap one for directions. Off by default; turns itself off after an hour; a new random id each time | Nothing goes over the internet. The beacon is public by design: any Hachure phone in range can read it while it is on |
 | Satellite photos | Cloud-free Sentinel-2 photos of the whole world under the roads and names (map button or Settings › Map; about 10 m per pixel). Kept on with the setting and in shared links (`layers=satellite`) | Satellite tiles are fetched from EOX (tiles.maps.eox.at) while the layer is on |
 | Sync across devices (Settings › Account) | Home, Work, saved places, your parking spot and trips, merged between your phone, computer and car. A 26-character sync key is the account (no email or password); link a device by typing it or opening the share link. Removals and later changes win; nothing is lost when two devices change things at once | Only an AES-256-GCM sealed copy goes to `/api/sync` (a Vercel Function with a private Blob store). The server sees an id, a revision and ciphertext. Off by default |
 | Road reports (Waze-style) | Drivers report police, crashes, hazards, traffic jams, construction and road closures with one tap (the Report button in the drive screen). Everyone nearby sees them as symbols on the map; tap one for its age, distance and **Still there** / **Not there**. During navigation a report on the route within about 1 km is spoken once ("Police reported ahead in 600 metres"). Each type has a lifetime (police 1 h, jam 45 min, hazard 2 h, crash 3 h, construction and closures 3 days); "still there" extends it, enough "not there" removes it. No free text. Settings › Directions › Road reports turns it off | `/api/reports` (a Vercel Function with the private Blob store sync uses): the map squares in view or along the route, about every 2 minutes while the app is open. Sending a report or vote adds its type, position, heading and a random per-install id. On by default; off sends nothing |
 | Pop-out during a trip (Android app) | Leave the app while navigating and the next turn stays on screen in a small picture-in-picture window; the app also follows the phone's dark mode live, without restarting a trip | Nothing |
 | Directions anywhere | Valhalla routing with turn-by-turn steps and alternatives, when the trip is not inside one downloaded area | Valhalla on the FOSSGIS public server |
-| World view in the Equal Earth projection | Zoomed out, the world is drawn with d3-geo in Equal Earth, the area-true projection the UN General Assembly backed on 4 September 2026 | DATUM's own site (`data/world.json`) |
+| World view in the Equal Earth projection | Zoomed out, the world is drawn with d3-geo in Equal Earth, the area-true projection the UN General Assembly backed on 4 September 2026 | Hachure's own site (`data/world.json`) |
 | When a service is slow or down | Every request to an outside service has a time limit (10–25 s). Search, directions and reachable areas then say which service did not answer and offer **Try again**; downloaded areas keep working. If the map library itself does not download, a card says so with **Try again** and **Hide**, and search, directions and offline areas still work | Nothing extra |
 | Diagnostics for a bug report | Settings › Your data › Diagnostics counts the problems noted since the page opened (failed downloads, errors, services that did not answer) and **Copy** puts a short report on the clipboard: browser, screen, map state and those problems. Kept in this tab only | Nothing: it is only sent if you paste it somewhere |
-| Installable, starts offline | Web app manifest and a service worker that keeps the app shell | DATUM's own site |
+| Installable, starts offline | Web app manifest and a service worker that keeps the app shell | Hachure's own site |
 | Shareable links | The address bar holds the view, the open place, a route (with stops, mode and avoid options) or a search; **Share** copies it or opens the phone's share sheet. See [Link format](#link-format) | Nowhere, unless you send the link |
 | Map point menu (right-click, or long-press on touch) | What's here, directions from or to here, add as a stop, reachable from here, measure, share, copy coordinates | Photon to name the point, or the device inside a downloaded area |
 | Multi-stop routes (up to 5 stops) | Each leg goes through the same chain as any route (live traffic, on-device, Valhalla) and the legs are joined; navigation announces each stop and a reroute skips stops already reached | As for each leg |
@@ -148,7 +148,7 @@ missing or out of date.
 
 ## Traffic
 
-There is no free, keyless live traffic feed for the whole world, so DATUM is explicit
+There is no free, keyless live traffic feed for the whole world, so Hachure is explicit
 about what it shows:
 
 - **Typical traffic** (default for driving): a rush-hour curve by time and
@@ -158,7 +158,7 @@ about what it shows:
   the page. Each driving route carries its *road mix* (free-flow seconds by road class and
   urban/rural, in driving order), so the page predicts the trip at other departure times
   without routing again. On-device routes know each road's class; Valhalla's public server
-  returns none, so DATUM guesses the class of each manoeuvre from Valhalla's speed. Those
+  returns none, so Hachure guesses the class of each manoeuvre from Valhalla's speed. Those
   times are rougher, and the panel says so. On a multi-stop route each leg is timed for
   when you reach it.
 - **Live traffic**: paste a TomTom API key under Directions → Options. Driving routes
@@ -183,14 +183,14 @@ Every external service is in the `CONFIG` block at the top of the script in
   before sending real traffic.
 - **Transitous** (`transit`, <https://transitous.org>): a community-run MOTIS server built from open
   GTFS feeds, run by volunteers with no availability guarantee. The apps it serves today are free and
-  open-source ones (as DATUM is, AGPL); it asks API users to credit Transitous and the feed publishers
+  open-source ones (as Hachure is, AGPL); it asks API users to credit Transitous and the feed publishers
   and to keep traffic reasonable. **Check its current API policy at <https://transitous.org/api/> and
   ask the project before relying on it for a commercial product**: the page could not be fetched from
   the build machine, so this note is from the project's guidance as known when it was written. Set
   `transit.base` to a self-hosted MOTIS (open source, MIT) or `transit.enabled: false` to hide the mode.
 - **Overpass API** on overpass-api.de (`details`): free for any purpose within its usage policy
   (roughly under 10,000 queries and 1 GB a day per user; <https://dev.overpass-api.de/overpass-doc/en/preface/commons.html>).
-  DATUM asks for one object's tags when a place card opens and keeps the answer for the session.
+  Hachure asks for one object's tags when a place card opens and keeps the answer for the session.
   The OpenStreetMap editing API (api.openstreetmap.org) is not used: its usage policy reserves it for
   editing, not for reading data to display in another app.
 - **Valhalla trace_attributes** (`trace`): the same FOSSGIS server and terms as routing; one request per
@@ -278,7 +278,7 @@ not used: the UN website licenses them for personal, non-commercial use only.
 
 ## Android app and Android Auto
 
-`android/` builds DATUM for Android, package `ca.akaind.datum` (Android 8 and up).
+`android/` builds Hachure for Android, package `ca.akaind.datum` (Android 8 and up).
 
 - **On the phone** it is this web app, bundled in the APK and served to a WebView from
   `https://appassets.androidplatform.net`, a secure origin, so region packs and "locate
@@ -288,14 +288,14 @@ not used: the UN website licenses them for personal, non-commercial use only.
   same servers as the web app. The build copies `index.html`, `data/` and `packs/` from
   the repository root, so the app always ships the current site.
 - **In the car** it is a native Android Auto navigation app built on the Car App
-  Library 1.7.0. The car screen draws DATUM's own map style (exported from the web app
+  Library 1.7.0. The car screen draws Hachure's own map style (exported from the web app
   by `tools/export_car_style.py`) with MapLibre Native 13.6.1. It has search and five
   nearby categories (gas, EV charging, parking, food, coffee), read from the map tiles
   already on the phone with Photon as the fallback. Route preview offers up to three
   routes from Valhalla. Guidance is turn by turn, with spoken instructions on the
   navigation audio stream, rerouting when the car leaves the route, and arrival. Trip
   details go to the instrument cluster or head-up display where the car has one.
-  "Navigate to…" from Assistant and other apps opens DATUM directly. Location comes
+  "Navigate to…" from Assistant and other apps opens Hachure directly. Location comes
   from Android's own location service, with no Google Play services.
 
 Build (JDK 17 or newer, Android SDK 36):
@@ -342,7 +342,7 @@ Everything after `#` is the state of the page, so any view can be bookmarked or 
 | `q` | `q=coffee+ottawa` | a search |
 | `layers` | `layers=terrain` | terrain relief on |
 
-Without `map`, DATUM fits the map to the shared place or route. Inside the Android app the page
+Without `map`, Hachure fits the map to the shared place or route. Inside the Android app the page
 runs from `appassets.androidplatform.net`, so links shared from there do not open the public site yet.
 
 ## Attribution (required wherever the map is shown)

@@ -68,7 +68,7 @@ class MainActivity : ComponentActivity() {
     private val askNearby = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         val m = nearbyAsk; nearbyAsk = null
         if (m != null && result.values.all { it }) startNearby(m)
-        else web.evaluateJavascript("window.datumNearby && datumNearby({on:false,error:'Allow Nearby devices for DATUM to use this',peers:[]})", null)
+        else web.evaluateJavascript("window.datumNearby && datumNearby({on:false,error:'Allow Nearby devices for Hachure to use this',peers:[]})", null)
     }
 
     private val askLocation = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
