@@ -10,7 +10,7 @@
     "test:e2e": "fail=0; for f in tests/e2e/*.e2e.js; do echo \"- $f\"; node \"$f\" || fail=1; done; exit $fail"
   },
   "dependencies": {
-    "@vercel/blob": "2.9.0"
+    "@vercel/blob": "3.0.1"
   },
   "overrides": {
     "zod": "4.6.7"
